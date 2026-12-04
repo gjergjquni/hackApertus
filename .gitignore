@@ -44,3 +44,7 @@ build/
 /.claude/
 /.pytest_cache/
 /.ruff_cache/
+
+# LLM response cache and run outputs
+cache/
+out/
