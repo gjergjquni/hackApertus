@@ -20,7 +20,8 @@ def reference_findings(f: dict) -> list[str]:
     r = ar.get("total_over_subtotal")
     if r and r > 1.082: out.append("TOTAL_INFLATED")
     if ar["rows"]:
-        if abs(float(ar["total_minus_(subtotal_plus_vat)"])) > 0.02: out.append("VAT_NOT_ADDED_UP")
+        gap = ar.get("total_minus_(subtotal_plus_vat)")  # absent when subtotal or total was not read
+        if gap is not None and abs(float(gap)) > 0.02: out.append("VAT_NOT_ADDED_UP")
         if any(x["difference"] and abs(float(x["difference"])) > 0.02 for x in ar["rows"]): out.append("VAT_WRONG_AMOUNT")
     return out
 
