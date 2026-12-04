@@ -1,0 +1,5 @@
+out/predictions_apertus-v1-5-70b.jsonl: 80/80 valid
+sources and vetoes: {'auditor': 80, 'vetoed': 0}
+model_decision  n=80 BA=0.9468 pay_recall=1.000 not_pay_recall=0.894 false_payments=5 false_holds=0
+final           n=80 BA=0.9468 pay_recall=1.000 not_pay_recall=0.894 false_payments=5 false_holds=0
+agreement with executed rulebook on val: 75/80
