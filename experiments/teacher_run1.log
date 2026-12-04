@@ -1,0 +1,31 @@
+{
+ "extraction_source": "gold",
+ "teacher": "apertus-v1-5-70b",
+ "train_records": 687,
+ "real_dev_invoices": 240,
+ "train_label_counts": {
+  "pay": 361,
+  "not_pay": 326
+ },
+ "teacher_stats": {
+  "quarantined_not_pay_real": 40,
+  "kept_teacher_attempt0": 499,
+  "quarantined_pay_real": 23,
+  "kept_teacher_attempt1": 188,
+  "quarantined_pay_irrelevant": 68,
+  "quarantined_pay_repair": 5,
+  "quarantined_not_pay_irrelevant": 79,
+  "quarantined_not_pay_decisive": 47,
+  "quarantined_not_pay_repair": 1
+ },
+ "quarantined": 263,
+ "val_invoices": 80,
+ "test_prompts": 0,
+ "final_invoices_written": 0,
+ "sha256": {
+  "train.jsonl": "31714ccd1958c93d88ab50ff14700a66f3748e58c9203426f67367ebda9adde2",
+  "val.jsonl": "1762ee5762a83336bccc308666035f5569f14ec472184a5fef62298da6f6845e",
+  "infer.jsonl": "7df883261b90c0b07bda217d89890ca408dbfd67c3696c6e89fd0ba15a986077"
+ }
+}
+NOTE: no --pred-csv with test predictions, so infer.jsonl holds val only. Run the Reader on data/test and pass --pred-csv to add the 200 test prompts.

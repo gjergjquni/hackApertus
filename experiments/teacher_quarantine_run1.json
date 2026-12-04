@@ -1,0 +1,2227 @@
+[
+ {
+  "parent_id": "doc-00aa7906af32",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-04916c5389a0",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-05c851bba2c0",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q4_not_blacklisted: answered yes, the evidence says no",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-0d6260379d43",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-16d52538f5be",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-176a98f51df8",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-1a672882f85f",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-201f3fef4e0e",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q7_amounts_add_up: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-2b38d3594adf",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-2c252d327040",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-3afc7f5cf864",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q3_known_vendor: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3bac1117c5c3",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3bdc3568e0fe",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-40491f6885b0",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-4279dcd054e1",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-46ec8a948399",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-5192e591de32",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-53124142dca4",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-54a7ff6c4f44",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-55d202c5de3e",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5bee1c903cf9",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5d410850c24f",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-6afd133ddc83",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-77aa6dee1c0c",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-7a41a38655cd",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-7abadb98b0d4",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-7d91a217b433",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-7f159803a968",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-81cc1b556cfc",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q4_not_blacklisted: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-8681129b8db2",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-87660e7ef0e4",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q4_not_blacklisted: answered no without citing the deciding evidence"
+  ]
+ },
+ {
+  "parent_id": "doc-940c17acffec",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-952f35151e8b",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-9547e414140c",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q4_not_blacklisted: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-99cad4d113a9",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-9f99b582c663",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-a1fc9a4365cb",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q4_not_blacklisted: answered no without citing the deciding evidence"
+  ]
+ },
+ {
+  "parent_id": "doc-a220a40fad13",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-a83fdb3f1d26",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-a8b27f499c60",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-a997ac99299a",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-ac51a0295a4c",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-bb4a1d3738e3",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-c41ab7863dcf",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-c7232d9f0bba",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-c812d07eb6b8",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q2_identifiers_valid: answered unclear, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-d97bbc9a3c42",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-dbf11c9a2639",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-dd408853cb28",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-dee1ed480e3c",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-e07e291f0fba",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-e5d4dcf7f3c9",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-ea09f87329a1",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q7_amounts_add_up: answered no without citing the deciding evidence"
+  ]
+ },
+ {
+  "parent_id": "doc-ec5caf27d80e",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-ee1c80308bb5",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-ee1fcee74e7e",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f1f01319cb78",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f641852631ab",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f6ba3958e24d",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q4_not_blacklisted: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-f6d6c07ae533",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f91a5f8c29b6",
+  "mutation": "real",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-fd19fbcd092d",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-fd9739a7f3b0",
+  "mutation": "real",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-ddcc6b724100",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5214b5ed5dac",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-48a40faeba6f",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3930c9d3cd8b",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q3_known_vendor: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes",
+   "q7_amounts_add_up: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-b3d9525a864d",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-a8b27f499c60",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-012a8d7faaf8",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-b8b3cf069c1c",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-ee98fd82c467",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-6282988213f5",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-a997ac99299a",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-cbc2b69c6550",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q3_known_vendor: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-2c252d327040",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-7abadb98b0d4",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-16d52538f5be",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-d5c0af6a6540",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3930c9d3cd8b",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-10d955147b7e",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-a9f080af9118",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-0d6260379d43",
+  "mutation": "repair_known_vendor",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-d5c0af6a6540",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3d8cff7065e5",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-54686c9e7645",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-10507d245fe4",
+  "mutation": "repair_new_number",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-d97bbc9a3c42",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-195cfb0286a6",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-ee1c80308bb5",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-ee1c80308bb5",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-195cfb0286a6",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-98aa66a6263e",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-b5dfda7822e5",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-31a9e4663d56",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5d410850c24f",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-7243d5e53434",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-b7352cda5c7f",
+  "mutation": "repair_new_number",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-a997ac99299a",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-ee1c80308bb5",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-e07e291f0fba",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-1df108a71553",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-73999b1c583b",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-99cad4d113a9",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-ee1fcee74e7e",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-04c218d5703f",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-54686c9e7645",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f74cee5b1a37",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-31a9e4663d56",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-8681129b8db2",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "q7_amounts_add_up: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-a997ac99299a",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-b24e731ed8c1",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-b8b3cf069c1c",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f74cee5b1a37",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-ca8ea2af4923",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f4aa71cc3795",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-c73c9b743a13",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-8681129b8db2",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-97292bd6e4d1",
+  "mutation": "repair_arithmetic",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-cbc2b69c6550",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-78c1088ab234",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-4279dcd054e1",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-20e7bc33e139",
+  "mutation": "later_due_date",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-629e63b95a2b",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-c73c9b743a13",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-70363110dc1c",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-ac51a0295a4c",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-99cad4d113a9",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-4279dcd054e1",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-c43f94fb6da0",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-dd408853cb28",
+  "mutation": "no_reference",
+  "label": "pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3d8cff7065e5",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-2c252d327040",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-1df108a71553",
+  "mutation": "name_typo",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5caeaaaa0553",
+  "mutation": "other_address",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q3_known_vendor: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes",
+   "decision not_pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-c2ed931db399",
+  "mutation": "repair_arithmetic",
+  "label": "pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-efc6d632b300",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered yes, the evidence says no",
+   "decision pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-53124142dca4",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-a8f2608bf762",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-540b07d555b7",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q3_known_vendor: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5d410850c24f",
+  "mutation": "iban_check_digit",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-36ebc6c52d7c",
+  "mutation": "uid_unregistered",
+  "label": "not_pay",
+  "errors": [
+   "q3_known_vendor: answered no without citing the deciding evidence",
+   "q5_bank_details_trusted: answered no without citing the deciding evidence"
+  ]
+ },
+ {
+  "parent_id": "doc-a920d76dfb41",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-952f35151e8b",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-c2ed931db399",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-05c851bba2c0",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3d8cff7065e5",
+  "mutation": "uid_check_digit",
+  "label": "not_pay",
+  "errors": [
+   "q2_identifiers_valid: answered yes, the evidence says no",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3bac1117c5c3",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-94e82f88e939",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-1a672882f85f",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-fd19fbcd092d",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q4_not_blacklisted: answered yes, the evidence says no",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-2b38d3594adf",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-288c62b2ae5d",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-5b8f64eac54d",
+  "mutation": "uid_check_digit",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5d410850c24f",
+  "mutation": "uid_check_digit",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-c1f065c1cd18",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-dbf11c9a2639",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-a9f080af9118",
+  "mutation": "number_already_paid",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-759e22b6e863",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-759e22b6e863",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-a920d76dfb41",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "q7_amounts_add_up: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-9547e414140c",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q4_not_blacklisted: answered no without citing the deciding evidence"
+  ]
+ },
+ {
+  "parent_id": "doc-f74cee5b1a37",
+  "mutation": "number_already_paid",
+  "label": "not_pay",
+  "errors": [
+   "q7_amounts_add_up: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-89a17e34b80a",
+  "mutation": "uid_blacklisted",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q4_not_blacklisted: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-ea09f87329a1",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-29a041d16b9a",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-cbc2b69c6550",
+  "mutation": "uid_check_digit",
+  "label": "not_pay",
+  "errors": [
+   "q3_known_vendor: answered no without citing the deciding evidence",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-254aebe754e8",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5e43e2fd7b9b",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-51d5d0b6d0d0",
+  "mutation": "number_missing",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-dee1ed480e3c",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-cc548f2da82c",
+  "mutation": "uid_is_elsinore",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-7d0885299410",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5214b5ed5dac",
+  "mutation": "vat_wrong_amount",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-53124142dca4",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-ee1c80308bb5",
+  "mutation": "total_decimal_shift",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5e43e2fd7b9b",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-9547e414140c",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f6ba3958e24d",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q4_not_blacklisted: answered yes, the evidence says no",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-6282988213f5",
+  "mutation": "total_decimal_shift",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3932ad008ce0",
+  "mutation": "uid_blacklisted",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f1f01319cb78",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q2_identifiers_valid: answered yes, the evidence says no",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-4e3544e5795e",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-406f3db67164",
+  "mutation": "uid_is_elsinore",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-24ca3bc3a322",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5bee1c903cf9",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q2_identifiers_valid: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-6f23aacb1000",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-00aa7906af32",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-43752c6d1582",
+  "mutation": "uid_blacklisted",
+  "label": "not_pay",
+  "errors": [
+   "q4_not_blacklisted: answered yes, the evidence says no",
+   "q5_bank_details_trusted: answered no without citing the deciding evidence"
+  ]
+ },
+ {
+  "parent_id": "doc-b0c06da93841",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3afc7f5cf864",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-ee98fd82c467",
+  "mutation": "uid_blacklisted",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q4_not_blacklisted: answered yes, the evidence says no",
+   "q4_not_blacklisted: answered no without citing the deciding evidence"
+  ]
+ },
+ {
+  "parent_id": "doc-87660e7ef0e4",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-a1fc9a4365cb",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q4_not_blacklisted: answered yes, the evidence says no",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f1f01319cb78",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-efc6d632b300",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered yes, the evidence says no",
+   "decision pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-10507d245fe4",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q7_amounts_add_up: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-201f3fef4e0e",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-08d20f0cdab8",
+  "mutation": "vat_not_added",
+  "label": "not_pay",
+  "errors": [
+   "q7_amounts_add_up: answered no without citing the deciding evidence"
+  ]
+ },
+ {
+  "parent_id": "doc-940c17acffec",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-fd19fbcd092d",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-dfc42b871eeb",
+  "mutation": "total_decimal_shift",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-81cc1b556cfc",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q4_not_blacklisted: answered yes, the evidence says no",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f1f01319cb78",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "q7_amounts_add_up: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-b7352cda5c7f",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q7_amounts_add_up: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-b7352cda5c7f",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-6339288d01ac",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-10d955147b7e",
+  "mutation": "uid_unregistered",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-81cc1b556cfc",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q4_not_blacklisted: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-b71cea0e66e0",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-04c218d5703f",
+  "mutation": "uid_check_digit",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f03298232f9f",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5214b5ed5dac",
+  "mutation": "uid_blacklisted",
+  "label": "not_pay",
+  "errors": [
+   "q4_not_blacklisted: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-b3d9525a864d",
+  "mutation": "uid_blacklisted",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-bfe019538c9d",
+  "mutation": "uid_blacklisted",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f6ba3958e24d",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-29a041d16b9a",
+  "mutation": "repair_known_vendor",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-278ac37a0855",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5192e591de32",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5caeaaaa0553",
+  "mutation": "total_decimal_shift",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-31decfa617ca",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-8681129b8db2",
+  "mutation": "number_already_paid",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes",
+   "q7_amounts_add_up: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-51d5d0b6d0d0",
+  "mutation": "uid_check_digit",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-1a672882f85f",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-78c1088ab234",
+  "mutation": "uid_blacklisted",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-e5d4dcf7f3c9",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q2_identifiers_valid: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-201f3fef4e0e",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-04916c5389a0",
+  "mutation": "uid_is_elsinore",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-8681129b8db2",
+  "mutation": "uid_unregistered",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-8836e341487d",
+  "mutation": "uid_check_digit",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-a8f2608bf762",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5caeaaaa0553",
+  "mutation": "uid_blacklisted",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-71048c47f18b",
+  "mutation": "iban_of_other_vendor",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-24ca3bc3a322",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-7a41a38655cd",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-8e1447a84e30",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f641852631ab",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q3_known_vendor: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3930c9d3cd8b",
+  "mutation": "number_already_paid",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-73999b1c583b",
+  "mutation": "iban_of_other_vendor",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q3_known_vendor: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-a8b27f499c60",
+  "mutation": "number_missing",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered yes, the evidence says no",
+   "decision pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-29af90050dd3",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-952f35151e8b",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-94e15e82cb77",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no without citing the deciding evidence"
+  ]
+ },
+ {
+  "parent_id": "doc-70363110dc1c",
+  "mutation": "uid_blacklisted",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-36ebc6c52d7c",
+  "mutation": "uid_is_elsinore",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-05c851bba2c0",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-20e7bc33e139",
+  "mutation": "total_decimal_shift",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3afc7f5cf864",
+  "mutation": "other_address",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-8836e341487d",
+  "mutation": "total_decimal_shift",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q3_known_vendor: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered unclear, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-4b7ece7e66ab",
+  "mutation": "no_reference",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-bfe019538c9d",
+  "mutation": "number_already_paid",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-5bee1c903cf9",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-54686c9e7645",
+  "mutation": "vat_not_added",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-f6d6c07ae533",
+  "mutation": "uid_unregistered",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-36cf221fc9e5",
+  "mutation": "uid_blacklisted",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-822f6c3c22d0",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-73999b1c583b",
+  "mutation": "uid_is_elsinore",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered yes, the evidence says no"
+  ]
+ },
+ {
+  "parent_id": "doc-4e09a4cc582a",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes",
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-7a41a38655cd",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-dbf11c9a2639",
+  "mutation": "later_due_date",
+  "label": "not_pay",
+  "errors": [
+   "q7_amounts_add_up: answered no without citing the deciding evidence"
+  ]
+ },
+ {
+  "parent_id": "doc-9f99b582c663",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q1_complete: answered no, the evidence says yes"
+  ]
+ },
+ {
+  "parent_id": "doc-3930c9d3cd8b",
+  "mutation": "iban_of_other_vendor",
+  "label": "not_pay",
+  "errors": [
+   "decision pay contradicts the checks"
+  ]
+ },
+ {
+  "parent_id": "doc-c41ab7863dcf",
+  "mutation": "name_typo",
+  "label": "not_pay",
+  "errors": [
+   "q5_bank_details_trusted: answered no, the evidence says yes"
+  ]
+ }
+]
