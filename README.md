@@ -9,6 +9,30 @@ things in the same place.
 Submissions must use the v1.5 Apertus model family.
 The submission must comply with the [HackApertus T&C](https://hackapertus.ch/terms-and-conditions) and the [model and challenge requirements](https://hackapertus.notion.site/basel-challenges-model-requirements)
 
+## Our solution in short
+
+Deterministic reading (PDF text layer, open-weights EasyOCR for scans, the Swiss QR-bill)
+→ **Apertus v1.5** extracts the fields from the page images and text → deterministic checks
+(check digits, arithmetic) → pay / not_pay by nine rules against the company database, each
+decision with its reasons. Details, models and numbers: [technical_report.md](technical_report.md).
+
+```shell
+make install && make download-data
+export LLM_NAME=swiss-ai/Apertus-v1.5-70B LLM_BASE_URL=... LLM_API_KEY=...
+make predict          # data/test/*.pdf -> out/submission.csv, checked with utils/
+make evaluate         # 60 dev invoices of train, scored with utils/ (MODE=rules: baseline)
+make app              # optional web app: http://127.0.0.1:8765
+```
+
+Our code is in `src/invoice` (pipeline) and `src/webapp` (app); notes in `docs/`.
+
+Example of the structured JSON built for one invoice (a training invoice, scanned):
+[docs/example_structured.json](docs/example_structured.json) — invoice, supplier, customer,
+line items, tax summary, totals, payment, validation, the evidence of every value and the raw OCR.
+The structured JSON of all 200 test invoices is in [structured/test/](structured/test/), one file per
+invoice (same name as the PDF); `uv run python -m invoice.structure --ocr ocr_output/test --pdfs
+data/test --out structured/test` rebuilds it.
+
 ## 🎯 The Challenge
 
 **To Pay, or Not to Pay, that is the question.**

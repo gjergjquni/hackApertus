@@ -31,3 +31,16 @@ build/
 
 # The log files of your runs
 /logs/
+
+# What the pipeline generates (rebuilt by `make predict`)
+/ocr_output/
+/out/
+/structured/
+/cache/
+/app_data*/
+/test/
+
+# local editor / agent config
+/.claude/
+/.pytest_cache/
+/.ruff_cache/
