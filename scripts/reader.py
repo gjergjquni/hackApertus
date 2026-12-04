@@ -42,6 +42,10 @@ PROMPT_RULES = """
   1 to 3 rows, one per rate: rate in percent (8.1), taxable base, VAT amount as printed. NOT the line
   items. Empty list if no VAT summary is printed.
 - vat_amount: the total VAT amount as printed; vat_rate: the main rate in percent.
+- subtotal: the amount printed next to the subtotal label (Subtotal / Zwischensumme / Total excl. VAT /
+  Sous-total HT / Totale imponibile), even if it does not add up; NOT the base of one VAT rate.
+- total: the total to pay as printed in the invoice. Never compute it; null if the invoice prints none.
+- currency: from the amounts as printed ("Fr."/"CHF" = CHF, "€"/"EUR" = EUR), not from the vendor's country.
 - due_on: these invoices always print a due date (Fällig am / Zahlbar bis / Échéance / Scadenza /
   Due date): return it, even when a payment term ("30 Tage netto") is printed as well."""
 
@@ -199,6 +203,10 @@ def read(doc):
     consistent_subtotal(ex, rows, notes)
     due_from_term(ex, text, notes)
     house_number(ex, text, notes)
+    grounded_amounts(ex, text, q, rows, notes)
+    grounded_reference(ex, text, notes)
+    printed_currency(ex, text, notes)
+    city_after_zip(ex, text, notes)
     return ex, rows, raw, notes
 
 
@@ -230,7 +238,8 @@ def consistent_subtotal(ex, rows, notes):
         return
     vat, bases = sum(r["amount"] for r in rows), round(sum(r["base"] for r in rows), 2)
     closes = lambda x: x is not None and abs(x + vat - tot) <= 0.02  # noqa: E731
-    if not closes(st) and closes(bases):
+    one_base = st is not None and len(rows) > 1 and any(abs(r["base"] - st) <= 0.005 for r in rows)
+    if one_base and not closes(st) and closes(bases):
         notes.append(f"subtotal {st} -> {bases} (sum of VAT bases; subtotal + VAT = total)")
         ex["subtotal"] = bases
 
@@ -257,6 +266,89 @@ def house_number(ex, text, notes):
     if m:
         a["house_number"] = m.group(1).replace(" ", "")
         notes.append("house_number found after the street in the text")
+
+
+AMT = r"(\d{1,3}(?:[' ’.,\s]\d{3})*(?:[.,]\d{2})|\d+[.,]\d{2})"
+SUBTOTAL_LABEL = re.compile(r"(?i)(sub\s?-?total|zwischensumme|nettobetrag|total\s+(?:excl|exkl|hors|net|before|ohne|senza|imponibile|ht)|"
+                            r"sous-total|totale\s+imponibile|imponibile\s+totale|netto\s?total|total\s+netto)[^\d\n]{0,40}" + AMT)
+
+
+def amount(s):
+    s = re.sub(r"[' ’\s]", "", s)
+    if re.fullmatch(r"\d{1,3}(\.\d{3})+,\d{2}", s) or re.fullmatch(r"\d+,\d{2}", s):
+        s = s.replace(".", "").replace(",", ".")
+    return float(s.replace(",", ""))
+
+
+def amount_printed(x, text):
+    """Grounding for amounts: x occurs in the text in some thousands/decimal writing."""
+    if x is None:
+        return False
+    for m in re.finditer(AMT, text.translate(OCR_DIGIT)):
+        try:
+            if abs(amount(m.group(1)) - x) < 0.005:
+                return True
+        except ValueError:
+            pass
+    return False
+
+
+def grounded_amounts(ex, text, q, rows, notes):
+    labelled = []
+    for m in SUBTOTAL_LABEL.finditer(text):
+        try:
+            labelled.append(amount(m.group(2)))
+        except ValueError:
+            pass
+    vat_amounts = {round(r["amount"], 2) for r in rows if r.get("amount") is not None}
+    labelled = sorted({x for x in labelled if round(x, 2) not in vat_amounts})  # a net amount is never the VAT
+    if len(labelled) == 1 and ex.get("subtotal") != labelled[0]:
+        notes.append(f"subtotal {ex.get('subtotal')} -> {labelled[0]} (printed next to the subtotal label)")
+        ex["subtotal"] = labelled[0]
+    tot = ex.get("total")
+    q_amt = float(q["amount"]) if q and q.get("amount") else None
+    if tot is not None and not amount_printed(tot, text) and (q_amt is None or abs(q_amt - tot) > 0.005):
+        notes.append(f"total {tot} is printed nowhere (not grounded) -> null")
+        ex["total"] = None
+
+
+REF_RE = re.compile(r"RF\d{2}(?:\s?[0-9A-Z]{1,4}){1,7}|\d{2}(?:\s?\d{5}){5}")
+
+
+def grounded_reference(ex, text, notes):
+    if ex["payment"]["reference"]:
+        return
+    for m in REF_RE.finditer(text):
+        c = compact(m.group(0))
+        if reference_ok(c):
+            ex["payment"]["reference"] = c
+            notes.append(f"reference {c} printed in the text (check digits valid)")
+            return
+
+
+def printed_currency(ex, text, notes):
+    chf = len(re.findall(r"\bCHF\b|\bS?Fr\.", text))
+    eur = len(re.findall(r"\bEUR\b|€", text))
+    want = "CHF" if chf and not eur else "EUR" if eur and not chf else None
+    if want and ex.get("currency") != want:
+        notes.append(f"currency {ex.get('currency')} -> {want} (amounts printed in {want})")
+        ex["currency"] = want
+
+
+def city_after_zip(ex, text, notes):
+    a = ex["issuer"]["address"]
+    z, city = a.get("zip"), a.get("city")
+    if not z or not city:
+        return
+    import difflib
+    for m in re.finditer(r"(?<!\d)" + re.escape(z) + r"\s+([A-Za-zÀ-ÿ'’.\- ]+?)(?:\s{2,}|\s*[·|,•]|$)", text, re.M):
+        cand = m.group(1).strip()
+        if cand and cand != city and difflib.SequenceMatcher(None, cand.lower(), city.lower()).ratio() >= 0.75:
+            notes.append(f"city {city!r} -> {cand!r} (as printed after the postcode)")
+            a["city"] = cand
+            return
+        if cand == city:
+            return
 
 
 def load_ocr(paths):
