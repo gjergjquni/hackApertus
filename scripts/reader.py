@@ -38,8 +38,12 @@ PROMPT_RULES = """
 - The text below comes from OCR of scans/photos: characters can be misread (O/0, l/1, S/5, g/9).
   Prefer the value whose check digits or arithmetic are consistent. The QR-bill payload, when given,
   was decoded from the machine-readable code and is exact for IBAN, reference, amount and currency.
-- vat_rows: every row of the VAT table as printed: rate in percent (8.1), taxable base, VAT amount.
-  Empty list if the invoice prints no VAT table."""
+- vat_rows: the rows of the VAT SUMMARY (MWST/TVA/IVA/VAT recap: rate, taxable base, VAT amount), usually
+  1 to 3 rows, one per rate: rate in percent (8.1), taxable base, VAT amount as printed. NOT the line
+  items. Empty list if no VAT summary is printed.
+- vat_amount: the total VAT amount as printed; vat_rate: the main rate in percent.
+- due_on: these invoices always print a due date (Fällig am / Zahlbar bis / Échéance / Scadenza /
+  Due date): return it, even when a payment term ("30 Tage netto") is printed as well."""
 
 S = {"type": ["string", "null"]}
 N = {"type": ["number", "null"]}
@@ -119,7 +123,36 @@ def messages(doc):
 
 
 # ------------------------------------------------------------------ verification
-def verify(ex, q):
+UID_RE = re.compile(r"CHE[\s\-\.]*(\d{3})[\s\.\-]*(\d{3})[\s\.\-]*(\d{3})")
+ELSINORE = "030006295"
+
+
+OCR_DIGIT = str.maketrans({"O": "0", "o": "0", "D": "0", "l": "1", "I": "1", "|": "1", "S": "5", "B": "8", "g": "9"})
+
+
+def digits_in_text(digits, text):
+    """Grounding: the digit sequence occurs in the source (separators and OCR look-alikes ignored)."""
+    flat = re.sub(r"\D", "", text.translate(OCR_DIGIT))
+    return digits in flat
+
+
+def swiss_uid(uid, doc_text, notes):
+    m = UID_RE.search(uid or "")
+    if m and "".join(m.groups()) != ELSINORE:
+        if digits_in_text("".join(m.groups()), doc_text):
+            return "CHE-{}.{}.{}".format(*m.groups())
+        notes.append(f"uid {uid!r} does not occur in the text (not grounded)")
+    found = [g for g in (("".join(x.groups()), x) for x in UID_RE.finditer(doc_text)) if g[0] != ELSINORE]
+    if found:
+        g = found[0][1].groups()
+        notes.append(f"uid {uid!r} -> CHE number printed in the text")
+        return "CHE-{}.{}.{}".format(*g)
+    if uid:
+        notes.append(f"uid {uid!r} is not a Swiss UID and none is printed -> null")
+    return None
+
+
+def verify(ex, q, doc_text=""):
     notes = []
     pay = ex["payment"]
     if pay["iban"]:
@@ -130,20 +163,24 @@ def verify(ex, q):
     if q_iban and iban_ok(q_iban) and not iban_ok(pay["iban"]):
         notes.append(f"iban {pay['iban']} -> QR {q_iban}")
         pay["iban"] = q_iban
-    ref = pay["reference"]
-    if ref and reference_ok(ref):
-        pay["reference"] = compact(ref)
+    # Payment reference = a structured creditor reference (27-digit QR reference or ISO 11649 RF):
+    # on all 260 train invoices that print one it passes its check digits; a free-text message,
+    # an invoice number or "Fattura ..." is not a reference.
+    ref = compact(pay["reference"]) if pay["reference"] else None
     q_ref = compact(q.get("reference")) if q and q.get("reference") else None
-    if q_ref and reference_ok(q_ref) and not (pay["reference"] and reference_ok(pay["reference"])):
+    if ref and reference_ok(ref):
+        pay["reference"] = ref
+    elif q_ref and reference_ok(q_ref):
         notes.append(f"reference {pay['reference']} -> QR {q_ref}")
         pay["reference"] = q_ref
-    uid = ex["issuer"]["uid"]
-    if uid:
-        fixed, ok = clean_uid(uid)
-        if fixed and re.sub(r"\D", "", fixed) == "030006295":  # Elsinore's own number: not the issuer's
-            ex["issuer"]["uid"], notes = None, notes + ["uid was Elsinore's own"]
-        elif ok:
-            ex["issuer"]["uid"] = fixed
+    else:
+        if pay["reference"]:
+            notes.append(f"reference {pay['reference']!r} is not a structured reference -> null")
+        pay["reference"] = None
+    # Issuer UID = the Swiss enterprise number CHE-xxx.xxx.xxx (all 371 train UIDs); a foreign VAT
+    # number (IE..., ATU...) is not it. Printed check-digit faults are kept as printed (they are
+    # what the invoice says, and a reason to refuse it); only the format is normalised.
+    ex["issuer"]["uid"] = swiss_uid(ex["issuer"]["uid"], doc_text, notes)
     if ex["currency"] is None and q and q.get("currency") in ("CHF", "EUR"):
         ex["currency"] = q["currency"]
         notes.append("currency from QR")
@@ -156,9 +193,70 @@ def read(doc):
     if not raw:
         return None, [], raw, ["unparsable"]
     ex, _ = normalise(raw)
-    ex, notes = verify(ex, q)
-    rows = [r for r in (raw.get("vat_rows") or []) if isinstance(r, dict)]
+    text = "\n".join(page_text(p) for p in doc["pages"])
+    ex, notes = verify(ex, q, text)
+    rows = vat_rows(raw, ex, notes)
+    consistent_subtotal(ex, rows, notes)
+    due_from_term(ex, text, notes)
+    house_number(ex, text, notes)
     return ex, rows, raw, notes
+
+
+def vat_rows(raw, ex, notes):
+    """VAT summary rows; a summary's bases add up to the subtotal (else they are line items or misreads)."""
+    rows = [r for r in (raw.get("vat_rows") or []) if isinstance(r, dict) and r.get("base") is not None]
+    st = ex.get("subtotal")
+    tot = ex.get("total")
+    if rows and len(rows) <= 4:
+        b = sum(r["base"] for r in rows)
+        a = sum((r.get("amount") or 0) for r in rows)
+        if (st and abs(b - st) <= max(1.0, 0.002 * st)) or (tot and abs(b + a - tot) <= 0.02):
+            return rows
+    amount, rate = raw.get("vat_amount"), raw.get("vat_rate")
+    if rate is not None and rate < 1:
+        rate = rate * 100
+    if st and amount is not None:
+        if rows:
+            notes.append(f"{len(rows)} VAT rows do not add up to the subtotal -> one row from the VAT total")
+        return [{"rate_percent": rate, "base": st, "amount": amount}]
+    return rows if len(rows) <= 4 else []
+
+
+def consistent_subtotal(ex, rows, notes):
+    """Two readings of the net amount compete: keep the one with which subtotal + VAT = total closes.
+    If neither closes (an invoice whose arithmetic is wrong), the reading stays as printed."""
+    st, tot = ex.get("subtotal"), ex.get("total")
+    if not rows or tot is None or any(r.get("amount") is None for r in rows):
+        return
+    vat, bases = sum(r["amount"] for r in rows), round(sum(r["base"] for r in rows), 2)
+    closes = lambda x: x is not None and abs(x + vat - tot) <= 0.02  # noqa: E731
+    if not closes(st) and closes(bases):
+        notes.append(f"subtotal {st} -> {bases} (sum of VAT bases; subtotal + VAT = total)")
+        ex["subtotal"] = bases
+
+
+TERM_RE = re.compile(r"(\d{1,3})\s*(?:Tage|Tagen|jours|giorni|days)", re.I)
+
+
+def due_from_term(ex, text, notes):
+    if ex.get("due_on") or not ex.get("issued_on"):
+        return
+    m = TERM_RE.search(text)
+    if m:
+        import datetime as dt
+        d = dt.date.fromisoformat(ex["issued_on"]) + dt.timedelta(days=int(m.group(1)))
+        ex["due_on"] = d.isoformat()
+        notes.append(f"due_on from term '{m.group(0)}'")
+
+
+def house_number(ex, text, notes):
+    a = ex["issuer"]["address"]
+    if a.get("house_number") or not a.get("street"):
+        return
+    m = re.search(re.escape(a["street"]) + r"\s*,?\s*(\d{1,4}\s?[a-zA-Z]?)\b", text)
+    if m:
+        a["house_number"] = m.group(1).replace(" ", "")
+        notes.append("house_number found after the street in the text")
 
 
 def load_ocr(paths):

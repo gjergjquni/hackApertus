@@ -27,3 +27,12 @@ def reference_findings(f: dict) -> list[str]:
 
 
 HARD_VETO = {"BLACKLISTED", "ALREADY_PAID", "IBAN_CHECK_DIGIT", "UID_CHECK_DIGIT", "IBAN_BELONGS_TO_OTHER_VENDOR"}
+
+# Payment controls: every finding above is verifiable by code alone (a lookup in the vendor master,
+# blacklist or payment history, a check digit, a mandatory payment field that is absent, or
+# arithmetic on the printed amounts). With ELSINORE_VETO=controls the guardrail blocks a payment on
+# any of them; the default "hard" blocks only on HARD_VETO. Code never approves a payment.
+CONTROL_VETO = {"MISSING_NUMBER", "MISSING_TOTAL", "MISSING_ISSUER_UID", "MISSING_IBAN", "IBAN_CHECK_DIGIT",
+                "UID_CHECK_DIGIT", "BLACKLISTED", "UNKNOWN_VENDOR", "IBAN_DIFFERS_FROM_REGISTERED",
+                "IBAN_BELONGS_TO_OTHER_VENDOR", "ALREADY_PAID", "TOTAL_INFLATED", "VAT_NOT_ADDED_UP",
+                "VAT_WRONG_AMOUNT"}

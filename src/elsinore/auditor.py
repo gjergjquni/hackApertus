@@ -125,8 +125,12 @@ def parse_verdict(text: str) -> str | None:
 
 
 def final_decision(apertus_decision: str, case_file: dict) -> tuple[str, list[str]]:
-    """The veto: code may block a payment on a hard fact. It never approves."""
-    hard = [f for f in reference_findings(case_file) if f in HARD_VETO]
+    """The veto: code may block a payment on a verifiable fact. It never approves.
+    ELSINORE_VETO=hard (default): HARD_VETO only; =controls: every payment control (CONTROL_VETO)."""
+    import os
+    from .reference_policy import CONTROL_VETO
+    veto_set = CONTROL_VETO if os.environ.get("ELSINORE_VETO", "hard") == "controls" else HARD_VETO
+    hard = [f for f in reference_findings(case_file) if f in veto_set]
     if apertus_decision == "pay" and hard:
         return "not_pay", hard
     return apertus_decision, []
