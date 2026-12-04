@@ -38,7 +38,7 @@ PROMPT_RULES = """
 - The text below comes from OCR of scans/photos: characters can be misread (O/0, l/1, S/5, g/9).
   Prefer the value whose check digits or arithmetic are consistent. The QR-bill payload, when given,
   was decoded from the machine-readable code and is exact for IBAN, reference, amount and currency.
-- vat_rows: the rows of the VAT SUMMARY (MWST/TVA/IVA/VAT recap: rate, taxable base, VAT amount), usually
+- vat_rows: ALL rows of the VAT SUMMARY, one per rate, including 0% rows (MWST/TVA/IVA/VAT recap: rate, taxable base, VAT amount), usually
   1 to 3 rows, one per rate: rate in percent (8.1), taxable base, VAT amount as printed. NOT the line
   items. Empty list if no VAT summary is printed.
 - vat_amount: the total VAT amount as printed; vat_rate: the main rate in percent.
@@ -127,7 +127,7 @@ def messages(doc):
 
 
 # ------------------------------------------------------------------ verification
-UID_RE = re.compile(r"CHE[\s\-\.]*(\d{3})[\s\.\-]*(\d{3})[\s\.\-]*(\d{3})")
+UID_RE = re.compile(r"CHE[\s\-\.]*(\d{3})[\s\.\-,]*(\d{3})[\s\.\-,]*(\d{3})")
 ELSINORE = "030006295"
 
 
@@ -201,6 +201,9 @@ def read(doc):
     ex, notes = verify(ex, q, text)
     rows = vat_rows(raw, ex, notes)
     consistent_subtotal(ex, rows, notes)
+    missing_vat_base(ex, raw, rows, text, notes)
+    date_order(ex, notes)
+    grounded_iban(ex, text, q, notes)
     due_from_term(ex, text, notes)
     house_number(ex, text, notes)
     grounded_amounts(ex, text, q, rows, notes)
@@ -244,6 +247,74 @@ def consistent_subtotal(ex, rows, notes):
         ex["subtotal"] = bases
 
 
+def missing_vat_base(ex, raw, rows, text, notes):
+    """The net read is one rate's base and a rate row was skipped: total - VAT - net = the skipped base,
+    accepted only if that base is printed on the invoice (grounded arithmetic)."""
+    st, tot = ex.get("subtotal"), ex.get("total")
+    vat = raw.get("vat_amount")
+    if vat is None and rows and all(r.get("amount") is not None for r in rows):
+        vat = sum(r["amount"] for r in rows)
+    if st is None or tot is None or vat is None or not any(abs((r.get("base") or -1) - st) <= 0.005 for r in rows):
+        return
+    gap = round(tot - vat - st, 2)
+    if gap > 0.005 and amount_printed(gap, text):
+        ex["subtotal"] = round(st + gap, 2)
+        rows.append({"rate_percent": None, "base": gap, "amount": round(vat - sum((r.get("amount") or 0) for r in rows), 2)})
+        notes.append(f"subtotal {st} -> {ex['subtotal']} (skipped VAT base {gap} is printed)")
+
+
+def date_order(ex, notes):
+    i, d = ex.get("issued_on"), ex.get("due_on")
+    if i and d and d < i:
+        ex["issued_on"], ex["due_on"] = d, i
+        notes.append("issued_on/due_on swapped (a due date never precedes the issue date)")
+
+
+IBAN_RE = re.compile(r"\b([A-Z]{2}\s?\d{2}(?:\s?[0-9A-Z]{2,4}){3,8})")
+IBAN_LEN = {"CH": 21, "LI": 21, "DE": 22, "AT": 20, "FR": 27, "IT": 27, "SM": 27, "BE": 16, "NL": 18, "LU": 20,
+            "IE": 22, "PT": 25, "GR": 27, "ES": 24, "FI": 18, "GB": 22, "MC": 27}
+
+
+DIGIT_BBAN = {"CH", "LI", "DE", "AT", "BE", "PT", "FI", "ES"}  # BBAN of digits only (as printed on these invoices)
+
+
+def ocr_iban(c):
+    """Undo OCR look-alikes only where the IBAN format requires a digit (check digits; digit-only BBANs;
+    Italian/San Marino BBAN after the CIN letter)."""
+    head = c[:2] + c[2:4].translate(OCR_DIGIT)
+    if c[:2] in DIGIT_BBAN:
+        return head + c[4:].translate(OCR_DIGIT)
+    if c[:2] in ("IT", "SM"):
+        return head + c[4] + c[5:].translate(OCR_DIGIT)
+    return head + c[4:]
+
+
+def grounded_iban(ex, text, q, notes):
+    """IBAN as printed: if Apertus' IBAN fails its check digits, take a printed IBAN that passes them and
+    differs by OCR look-alikes or extra trailing characters; a printed faulty IBAN stays as printed."""
+    iban = ex["payment"]["iban"]
+    if not iban or iban_ok(iban):
+        return
+    cands = []
+    for m in IBAN_RE.finditer(text):
+        c = compact(m.group(1))
+        n = IBAN_LEN.get(c[:2])
+        if n and len(c) >= n:
+            c = c[:n]
+            fixed = ocr_iban(c)
+            for x in (c, fixed):
+                if iban_ok(x):
+                    cands.append(x)
+    n = IBAN_LEN.get(iban[:2])
+    if n and len(iban) > n and iban_ok(iban[:n]):
+        cands.insert(0, iban[:n])
+    import difflib
+    best = max(cands, key=lambda c: difflib.SequenceMatcher(None, c, iban).ratio(), default=None)
+    if best and difflib.SequenceMatcher(None, best, iban).ratio() >= 0.8:
+        notes.append(f"iban {iban} -> {best} (printed, check digits valid)")
+        ex["payment"]["iban"] = best
+
+
 TERM_RE = re.compile(r"(\d{1,3})\s*(?:Tage|Tagen|jours|giorni|days)", re.I)
 
 
@@ -268,13 +339,14 @@ def house_number(ex, text, notes):
         notes.append("house_number found after the street in the text")
 
 
-AMT = r"(\d{1,3}(?:[' ’.,\s]\d{3})*(?:[.,]\d{2})|\d+[.,]\d{2})"
+AMT = r"(\d{1,3}(?:[' ’.,\s]\d{3})*(?:[.,]\d{2}|\.[-–])|\d+(?:[.,]\d{2}|\.[-–]))"  # "12'500.-" = whole francs
 SUBTOTAL_LABEL = re.compile(r"(?i)(sub\s?-?total|zwischensumme|nettobetrag|total\s+(?:excl|exkl|hors|net|before|ohne|senza|imponibile|ht)|"
                             r"sous-total|totale\s+imponibile|imponibile\s+totale|netto\s?total|total\s+netto)[^\d\n]{0,40}" + AMT)
 
 
 def amount(s):
     s = re.sub(r"[' ’\s]", "", s)
+    s = re.sub(r"\.[-–]$", ".00", s)
     if re.fullmatch(r"\d{1,3}(\.\d{3})+,\d{2}", s) or re.fullmatch(r"\d+,\d{2}", s):
         s = s.replace(".", "").replace(",", ".")
     return float(s.replace(",", ""))
@@ -312,13 +384,13 @@ def grounded_amounts(ex, text, q, rows, notes):
         ex["total"] = None
 
 
-REF_RE = re.compile(r"RF\d{2}(?:\s?[0-9A-Z]{1,4}){1,7}|\d{2}(?:\s?\d{5}){5}")
+REF_RE = re.compile(r"RF\d{2}(?:\s{0,3}[0-9A-Z]{1,4}){1,7}|\d{2}(?:\s{0,3}\d{5}){5}")
 
 
 def grounded_reference(ex, text, notes):
     if ex["payment"]["reference"]:
         return
-    for m in REF_RE.finditer(text):
+    for m in sorted(REF_RE.finditer(text), key=lambda m: -len(m.group(0))):
         c = compact(m.group(0))
         if reference_ok(c):
             ex["payment"]["reference"] = c

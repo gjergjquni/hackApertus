@@ -19,7 +19,7 @@ Apertus still gives every answer: it reads this text. Born-digital pages use the
     --pdf-root /repo/pdf --shard 0 --shards 6 --hub ORG/elsinore-sft
 
 Per document: {"id", "split", "pages": [{"page", "width", "height", "source": "text_layer"|"ocr",
-"text_layer", "lines": [[text, score, [x0, y0, x1, y1]], ...], "qr": [payload, ...]}]}.
+"text_layer", "lines": [[text, score, [x0, y0, x1, y1], [[x, y] x4 polygon]], ...], "qr": [payload, ...]}]}.
 """
 
 import argparse
@@ -87,8 +87,9 @@ def do_doc(args):
             rec["source"] = "ocr"
             res = _ocr.predict(np.array(img)[:, :, ::-1])
             for r in res:
-                for t, s, b in zip(r["rec_texts"], r["rec_scores"], r["rec_boxes"]):
-                    rec["lines"].append([t, round(float(s), 3), [int(v) for v in b]])
+                for t, s, b, q in zip(r["rec_texts"], r["rec_scores"], r["rec_boxes"], r["rec_polys"]):
+                    rec["lines"].append([t, round(float(s), 3), [int(v) for v in b],
+                                         [[int(x), int(y)] for x, y in q]])
         pages.append(rec)
         page.close()
     doc.close()
@@ -116,7 +117,7 @@ def main():
             if n % 10 == 0:
                 print(json.dumps({"done": n, "min": round((time.time() - t0) / 60, 1)}), flush=True)
     from huggingface_hub import HfApi
-    HfApi().upload_file(path_or_fileobj=out, path_in_repo=f"ocr/ppocrv5/shard{a.shard:02d}-of-{a.shards:02d}.jsonl",
+    HfApi().upload_file(path_or_fileobj=out, path_in_repo=f"ocr/ppocrv5b/shard{a.shard:02d}-of-{a.shards:02d}.jsonl",
                         repo_id=a.hub, repo_type="dataset")
     print(json.dumps({"DONE": len(docs), "min": round((time.time() - t0) / 60, 1)}), flush=True)
 
