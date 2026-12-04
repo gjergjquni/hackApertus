@@ -1,0 +1,2 @@
+timestamp_utc,run_id,step,model,split,n,metric,value,notes
+2026-12-04T20:10:25Z,probe-1,gateway_probe,apertus-v1-5-8b/70b/70b-thinking,-,3,strict_schema_ok,3/3,"latency 0.42/0.77/0.80 s; no rate-limit headers returned"

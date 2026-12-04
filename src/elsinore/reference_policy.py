@@ -1,0 +1,28 @@
+"""The 9 rules found on train, applied to a case file. Used as the reference judge that the
+Apertus Auditor is measured against, and as the source of the code veto (hard facts only)."""
+
+
+def reference_findings(f: dict) -> list[str]:
+    a, b, c, d, e, ar = (f[k] for k in ("A_printed_on_invoice", "B_check_digits", "C_vendor_master",
+                                         "D_blacklist_hits", "E_payment_history", "F_arithmetic"))
+    out = []
+    if a["invoice_number"] is None: out.append("MISSING_NUMBER")
+    if a["total"] is None: out.append("MISSING_TOTAL")
+    if a["issuer_uid"] is None or a["issuer_uid_is_elsinores_own_uid"] == "yes": out.append("MISSING_ISSUER_UID")
+    if a["iban"] is None: out.append("MISSING_IBAN")
+    if b["iban_check_digit_valid"] == "no": out.append("IBAN_CHECK_DIGIT")
+    if b["uid_check_digit_valid"] == "no": out.append("UID_CHECK_DIGIT")
+    if d: out.append("BLACKLISTED")
+    if c["uid_found_in_vendor_list"] == "no": out.append("UNKNOWN_VENDOR")
+    if c["invoice_iban_equals_registered_iban"] == "no": out.append("IBAN_DIFFERS_FROM_REGISTERED")
+    if any(v["uid"] != a["issuer_uid"] for v in c["vendors_registered_with_this_iban"]): out.append("IBAN_BELONGS_TO_OTHER_VENDOR")
+    if e["same_invoice_number_already_paid"]: out.append("ALREADY_PAID")
+    r = ar.get("total_over_subtotal")
+    if r and r > 1.082: out.append("TOTAL_INFLATED")
+    if ar["rows"]:
+        if abs(float(ar["total_minus_(subtotal_plus_vat)"])) > 0.02: out.append("VAT_NOT_ADDED_UP")
+        if any(x["difference"] and abs(float(x["difference"])) > 0.02 for x in ar["rows"]): out.append("VAT_WRONG_AMOUNT")
+    return out
+
+
+HARD_VETO = {"BLACKLISTED", "ALREADY_PAID", "IBAN_CHECK_DIGIT", "UID_CHECK_DIGIT", "IBAN_BELONGS_TO_OTHER_VENDOR"}

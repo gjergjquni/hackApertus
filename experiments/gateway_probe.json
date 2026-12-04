@@ -1,0 +1,69 @@
+{
+  "probed_at_utc": "2026-12-04T20:10:11Z",
+  "base_url": "https://gateway.keera.ch/api/v1",
+  "results": [
+    {
+      "model": "apertus-v1-5-8b",
+      "http": 200,
+      "ratelimit_headers": {},
+      "content": "{\"a_evidence\": \"E1 the vendor IBAN is on the blacklist.\", \"z1_decision\": \"not_pay\"}",
+      "strict_schema_ok": true,
+      "key_order": [
+        "a_evidence",
+        "z1_decision"
+      ],
+      "usage": {
+        "prompt_tokens": 57,
+        "total_tokens": 88,
+        "completion_tokens": 31,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      },
+      "latency_s": 0.42
+    },
+    {
+      "model": "apertus-v1-5-70b",
+      "http": 200,
+      "ratelimit_headers": {},
+      "content": "{\n  \"a_evidence\": \"E1 the vendor IBAN is on the blacklist\",\n  \"z1_decision\": \"not_pay\"\n}",
+      "strict_schema_ok": true,
+      "key_order": [
+        "a_evidence",
+        "z1_decision"
+      ],
+      "usage": {
+        "prompt_tokens": 57,
+        "total_tokens": 92,
+        "completion_tokens": 35,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      },
+      "latency_s": 0.77
+    },
+    {
+      "model": "apertus-v1-5-70b-thinking",
+      "http": 200,
+      "ratelimit_headers": {},
+      "content": "{\n  \"a_evidence\": \"E1 the vendor IBAN is on the blacklist\",\n  \"z1_decision\": \"not_pay\"\n}",
+      "strict_schema_ok": true,
+      "key_order": [
+        "a_evidence",
+        "z1_decision"
+      ],
+      "usage": {
+        "prompt_tokens": 57,
+        "total_tokens": 92,
+        "completion_tokens": 35,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      },
+      "latency_s": 0.8
+    }
+  ]
+}
