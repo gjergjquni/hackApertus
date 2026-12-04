@@ -1,2 +1,4 @@
 timestamp_utc,run_id,step,model,split,n,metric,value,notes
 2026-12-04T20:10:25Z,probe-1,gateway_probe,apertus-v1-5-8b/70b/70b-thinking,-,3,strict_schema_ok,3/3,"latency 0.42/0.77/0.80 s; no rate-limit headers returned"
+2026-12-04T20:26:17Z,R4b,baseline_val,apertus-v1-5-70b (prompted),val,80,BA model/final,0.9468/0.9468,"pay_recall 1.000 not_pay_recall 0.894; false_payments 5 false_holds 0; valid 80/80; vetoes 0; agrees with rulebook 75/80"
+2026-12-04T20:26:17Z,R4,baseline_val,apertus-v1-5-8b (prompted),val,80,BA model/final,0.7660/0.8723,"model: false_payments 22; after guardrail: false_payments 12 false_holds 0; valid 80/80; vetoes 10; agrees with rulebook 58/80"
