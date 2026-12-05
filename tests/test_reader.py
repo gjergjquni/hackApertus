@@ -242,3 +242,17 @@ def test_glued_invoice_number_label_is_stripped():
     d = draft("Invoice No. INV-2025-001", ex)
     R.glued_number_label(d)
     assert d.ex["number"] == "INV-2025-001"
+
+
+def test_date_under_its_label_in_a_header_table():
+    from elsinore.reader.geometry import dates_under_labels
+    page = {"source": "ocr", "lines": [
+        ["ÉCHÉANCE", 0.99, [2117, 1319, 2310, 1374]],
+        ["DATE D'ÉMISSION", 0.99, [1745, 1329, 2055, 1388]],
+        ["03.02.2026", 0.99, [2117, 1368, 2293, 1418]],
+        ["20.01.2026", 0.99, [1751, 1380, 1923, 1430]],
+        ["31.12.2025", 0.99, [1422, 1391, 1596, 1443]],
+        ["Date of issue", 0.99, [423, 1497, 659, 1554]],
+        ["Due date 02.01.2025", 0.99, [494, 1542, 873, 1612]],   # another label with its value: not a value
+    ]}
+    assert dates_under_labels({"pages": [page]}) == {"issued_on": "2026-01-20", "due_on": "2026-02-03"}

@@ -74,3 +74,34 @@ OTHER_NUMBER_RE = re.compile(r"(?i)\b(?:" + _alt(OTHER_NUMBER_LABELS) + r")[ \t]
 TOTAL_LINE_RE = re.compile(r"(?i)" + _alt(TOTAL_LABELS))
 TERM_RE = re.compile(r"(\d{1,3})\s*(?:" + _alt(DAY_WORDS) + r")", re.I)
 RATE_RE = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?)\s?%")
+
+# Month names (accents stripped; OCR drops them), German, French, Italian, English.
+MONTHS = {
+    "januar": 1, "janvier": 1, "gennaio": 1, "january": 1, "jan": 1,
+    "februar": 2, "fevrier": 2, "febbraio": 2, "february": 2, "feb": 2,
+    "marz": 3, "maerz": 3, "mars": 3, "marzo": 3, "march": 3, "mar": 3,
+    "april": 4, "avril": 4, "aprile": 4, "apr": 4,
+    "mai": 5, "maggio": 5, "may": 5,
+    "juni": 6, "juin": 6, "giugno": 6, "june": 6, "jun": 6,
+    "juli": 7, "juillet": 7, "luglio": 7, "july": 7, "jul": 7,
+    "august": 8, "aout": 8, "agosto": 8, "aug": 8,
+    "september": 9, "septembre": 9, "settembre": 9, "sep": 9, "sept": 9,
+    "oktober": 10, "octobre": 10, "ottobre": 10, "october": 10, "oct": 10, "okt": 10,
+    "november": 11, "novembre": 11, "nov": 11,
+    "dezember": 12, "decembre": 12, "dicembre": 12, "december": 12, "dec": 12, "dez": 12,
+}
+
+# Labels of the issue date and the due date, as printed over a header-table column (accents stripped,
+# lower case). Bare "date"/"datum" are left out: they also head delivery and order dates.
+ISSUE_DATE_LABELS = (
+    "rechnungsdatum", "fakturadatum", "ausstellungsdatum", "belegdatum",
+    "date d'emission", "date demission", "date de facture", "date de facturation", "date facture",
+    "data fattura", "data emissione", "data documento", "data di emissione",
+    "invoice date", "issue date", "date of issue", "issued on",
+)
+DUE_DATE_LABELS = (
+    "fallig am", "faellig am", "falligkeit", "faelligkeit", "falligkeitsdatum", "zahlbar bis",
+    "echeance", "date d'echeance", "payable jusqu'au", "a payer avant le",
+    "scadenza", "data di scadenza", "scadenza pagamento", "pagabile entro",
+    "due date", "due on", "pay by", "payment due", "payable by", "payable until",
+)
