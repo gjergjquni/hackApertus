@@ -48,7 +48,7 @@
 <circle cx="98" cy="504" r="9" fill="#B4232A"/>
 <text x="120" y="510" font-size="19" font-weight="700" fill="#B4232A">Apertus 70B</text>
 <text x="260" y="510" font-size="17" fill="#1C2430">94% of the 3,000 field values are exactly what it returned;</text>
-<text x="260" y="534" font-size="17" fill="#5B6676"> the other 6% were corrected by rules, always to a value printed on the invoice or its QR code.</text>
+<text x="260" y="534" font-size="17" fill="#5B6676"> the other 6% were changed by rules: mostly to a value printed on the invoice, or to empty when printed nowhere.</text>
 <circle cx="98" cy="576" r="9" fill="#B4232A"/>
 <text x="120" y="582" font-size="19" font-weight="700" fill="#B4232A">Apertus 8B</text>
 <text x="260" y="582" font-size="17" fill="#1C2430">made all 200 pay / hold decisions, each with evidence and a reason;</text>

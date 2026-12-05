@@ -75,7 +75,7 @@ th{color:#5b6676;font-weight:600}
 <section class="s">
  <h2>Apertus gives the answer; code verifies it</h2>
  <div class="cols" style="margin-bottom:30px">
-  <div class="card ap"><div class="big">94%</div><div class="lbl">of the 3,000 test field values are exactly what <b>Apertus 70B</b> returned. Rules corrected the rest, always to a value printed on the invoice.</div></div>
+  <div class="card ap"><div class="big">94%</div><div class="lbl">of the 3,000 test field values are exactly what <b>Apertus 70B</b> returned. Rules changed the other 6%: 120 to a value printed on the invoice, 57 to empty (the model's value was printed nowhere), 4 completed from the company records.</div></div>
   <div class="card ap"><div class="big">200/200</div><div class="lbl">pay / hold decisions made by <b>Apertus 8B</b>, fine-tuned by us, each with evidence and a reason.</div></div>
   <div class="card"><div class="big" style="color:#3d4a5c">0</div><div class="lbl">payments approved by code. The guardrail can block a payment, never approve one.</div></div>
  </div>
@@ -95,7 +95,7 @@ th{color:#5b6676;font-weight:600}
   <div><b>7 Amounts add up?</b> subtotal + VAT = total</div>
   <div style="color:#b4232a"><b>Pay only if all seven are yes.</b></div>
  </div>
- <p style="margin-top:26px;font-size:20px"><span class="tag">real hold</span>"The issuer's UID is not in Elsinore's vendor list, even though the name matches a registered vendor." <span style="color:#5b6676">(a fake vendor using a real company's name)</span></p>
+ <p style="margin-top:26px;font-size:20px"><span class="tag">real hold</span>"The issuer's UID is not in Elsinore's vendor list, even though the name matches a registered vendor." <span style="color:#5b6676">(same name as a registered vendor, different UID, IBAN registered to another vendor)</span></p>
  <div class="foot"><span>Questions and reason text from the system; example: test invoice doc-ea01</span><span>6</span></div>
 </section>
 
@@ -105,8 +105,8 @@ th{color:#5b6676;font-weight:600}
   <tr><th></th><th>Score</th></tr>
   <tr><td>Kaggle public leaderboard (extraction x decision accuracy)</td><td><b>0.99884</b></td></tr>
   <tr><td>Field extraction on 320 labelled invoices (dev / validation)</td><td>0.9997 / 0.9990</td></tr>
-  <tr><td>Honest estimate on 80 locked-away invoices, opened once</td><td>0.98 extraction, 0.91 decisions</td></tr>
-  <tr><td>Starting point: classic OCR + rules</td><td>0.86 extraction, 0.88 decisions</td></tr>
+  <tr><td>Honest estimate on 80 locked-away invoices, opened once (v5)</td><td>0.98 extraction, 0.91 decisions (rule check)</td></tr>
+  <tr><td>Starting point: classic OCR + rules (60 dev invoices)</td><td>0.86 extraction, 0.88 decisions</td></tr>
  </table>
  <ul style="margin-top:26px">
   <li>Every number is a row of <code>experiments/log.csv</code>, failures included.</li>

@@ -24,7 +24,7 @@ block a payment, never approve one.
 | Kaggle public score, committed `submission.csv` (v8) | **0.99884** | `experiments/log.csv` (kaggle-8) |
 | Extraction, dev 240 / held-out val 80 | 0.9997 / 0.9990 | log.csv (reader-v8) |
 | Extraction and decision, final lockbox 80, opened once (v5) | 0.9798 / BA 0.914: our honest generalisation estimate | log.csv (final-lockbox) |
-| Decision balanced accuracy, val 80, end to end from PDFs | 1.000 | log.csv (infer-rd-test) |
+| Decision balanced accuracy, val 80, end to end from PDFs | 1.000 with the guardrail; Auditor alone 0.926 (7 false payments) | log.csv (infer-rd-test) |
 | Test decisions in `submission.csv` | 92 pay / 108 not_pay | `submission.csv` |
 
 ## 2. Architecture

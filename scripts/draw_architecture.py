@@ -39,7 +39,7 @@ fy=Y+BH+70; fw=X0+4*(BW+G)-G-X0
 o.append(f'<rect x="{X0}" y="{fy}" width="{fw}" height="300" rx="14" fill="#FFFFFF" stroke="{LINE}" stroke-width="1.5"/>')
 o.append(f'<text x="{X0+28}" y="{fy+42}" font-size="22" font-weight="700" fill="{INK}">How much of the answer comes from Apertus (200 test invoices, measured)</text>')
 facts=[
- (AP,"Apertus 70B","94% of the 3,000 field values are exactly what it returned;"," the other 6% were corrected by rules, always to a value printed on the invoice or its QR code."),
+ (AP,"Apertus 70B","94% of the 3,000 field values are exactly what it returned;"," the other 6% were changed by rules: mostly to a value printed on the invoice, or to empty when printed nowhere."),
  (AP,"Apertus 8B","made all 200 pay / hold decisions, each with evidence and a reason;"," the guardrail turned 12 of its \"pay\" answers into \"hold\", and can never approve."),
  (GR,"Code","check digits, arithmetic, database lookups: exact, free and auditable;"," it verifies Apertus, it does not replace it."),
 ]

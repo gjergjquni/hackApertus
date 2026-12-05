@@ -24,8 +24,8 @@ checks one thing instead of re-reading the invoice. Kaggle public score 0.99884.
 2. Apertus v1.5 70B reads the text and fills the invoice form (number, dates, vendor, address, UID, IBAN,
    reference, amounts).
 3. About 35 rules verify every value with check digits, the QR code, arithmetic and label positions, and
-   correct it only to a value printed on the invoice. 94% of the test field values are exactly what Apertus
-   returned.
+   change it only on evidence: to a value printed on the invoice, or to empty when the model's value is printed
+   nowhere. 94% of the test field values are exactly what Apertus returned.
 4. A case file is built from the company database: vendor list, blacklist, payment history.
 5. Apertus v1.5 8B, fine-tuned by us with LoRA, answers seven questions (complete, identifiers valid, known
    vendor, not blacklisted, bank details trusted, not already paid, amounts add up) and decides. It made all
