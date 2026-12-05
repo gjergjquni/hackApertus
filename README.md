@@ -2,7 +2,7 @@
 
 # Hack Apertus Basel — Challenge Partner: Artificialy
 
-`team name`
+**InnovateZ** — Gjergj, Jeta, Egzona, Ardi, Olta
 
 Template repository for [Hack Apertus](https://hackapertus.ch/) submissions.
 Every project keeps the same layout, so organizers and judges find the same

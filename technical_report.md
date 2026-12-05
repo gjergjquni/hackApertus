@@ -7,7 +7,7 @@ the failures, is a row of [experiments/log.csv](experiments/log.csv).
 - **Challenge partner:** Artificialy
 - **Challenge:** To Pay, or Not to Pay, that is the question
 - **Event:** On-site Basel
-- **Team:** InnovateZ — `member`, `member`, `member`
+- **Team:** InnovateZ — Gjergj, Jeta, Egzona, Ardi, Olta
 - **Demo:** `link to video`
 - **Fine-tuned model (HF hub):** https://huggingface.co/aaaaardi/apertus-v1.5-8b-elsinore-auditor (revision `8fb7851c5559bd6d81c8f31c7cbc7394083fd38c`; `TODO: make public before submitting`)
 
@@ -256,13 +256,18 @@ make evaluate           # extraction on val 80
 make test
 ```
 
-`make reproduce` rebuilds `submission.csv` from the committed Reader output and audit trail and checks
-it byte for byte; when the OCR, the Reader cache and the Auditor answers are committed too, it replays
-the Reader from its cache and the guardrail from the Auditor answers, with no network. `make predict`
+`make reproduce` rebuilds `submission.csv` (v8) from `artefacts/test/` and checks it byte for byte, with no
+model and no network. Committed there: the v8 Reader output (`rd_test.csv`, the extractions exactly as
+submitted), the fine-tuned 8B's answers of the fresh rerun (`preds_test.jsonl`) and the audit trail. Level 1
+(writer) is byte-identical (sha256 `fb675e0f…`); level 3 (case files from the records + guardrail, replayed
+from the 8B's answers) gives the same 200 decisions. Level 2, replaying the Reader from its answer cache, is
+skipped: the cache of the v8 run was not committed (`artefacts/test/README.md`). `make predict`
 from the PDFs can differ in: the Reader's answers when its cache is not present (gateway or server
-nondeterminism, above), PP-OCRv5 floating point on another CPU, and the Auditor's greedy decoding on
-another GPU or batch size (bf16). The guardrail and the submission writer are deterministic.
-Pipeline code as rerun on 2026-12-05: commit `2cc59cc` (branch `claude/wonderful-mendel-5sg1nt`); later commits change only documents.
+nondeterminism, above; one uncached rerun on 2026-12-05 returned a PO number as the invoice number of
+doc-ab2d), PP-OCRv5 floating point on another CPU, and the Auditor's greedy decoding on another GPU or batch
+size (bf16). The guardrail and the submission writer are deterministic.
+Pipeline code as rerun on 2026-12-05: commit `2cc59cc` (branch `claude/wonderful-mendel-5sg1nt`); commit
+`83b5372` adds the v10 rule (`total_line_amount`), `backup/submission_v10.csv` is v10.
 
 ## License
 
