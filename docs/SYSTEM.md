@@ -7,11 +7,11 @@ block a payment, never approve one.
 
 | | Result |
 |---|---|
-| Kaggle public leaderboard | **0.97923** (was 0.53879 before this architecture) |
-| Extraction accuracy, held-out val (80 invoices) | **0.998** |
-| Extraction accuracy, dev (240 invoices) | 0.993 |
+| Kaggle public leaderboard | **0.99653** (0.53879 → 0.97923 → 0.99392 → 0.99546 → 0.99653) |
+| Extraction accuracy, held-out val (80 invoices) | **0.999** |
+| Extraction accuracy, dev (240 invoices) | 0.9995 |
 | Pay / not_pay balanced accuracy, val, end-to-end from PDFs | **1.000** |
-| Same, dev | 0.982 |
+| Same, dev (rulebook over the Reader's case files) | 0.995 |
 | Time per invoice | about 40 s (OCR ~30 s on one CPU core, Reader ~7 s, Auditor ~4 s) |
 | Cost per 200 invoices | about 1.8 USD (OCR 0.20 + Auditor GPU 1.60; the Reader runs on the provided gateway) |
 
@@ -57,11 +57,14 @@ flowchart LR
   PDF[Invoice PDF] --> P{Text layer?}
   P -- yes --> T[PDF text]
   P -- no --> O[PP-OCRv5<br/>lines + boxes]
-  PDF --> Q[QR-bill decode<br/>OpenCV]
+  PDF --> Q[Payment-code decode<br/>Swiss QR-bill / EPC SEPA QR]
   T --> R[Apertus-70B Reader<br/>strict JSON schema]
-  O --> R
+  O --> L[Two views<br/>rows + layout]
+  L --> R
+  O --> GEO[Header tables<br/>date under its label]
+  GEO --> G
   Q --> R
-  R --> G[Grounding rules<br/>code, 21 rules]
+  R --> G[Grounding rules<br/>code, 26 rules]
   G --> E[Extraction<br/>to Kaggle]
   G --> C[Case file<br/>facts A–F from records]
   C --> A[Fine-tuned Apertus-8B<br/>Auditor]
@@ -74,8 +77,9 @@ Each box is one module with one job:
 | Stage | What it does | Code |
 |---|---|---|
 | Perception | Text of every page: the PDF text layer if the page has one (>200 chars), else PP-OCRv5 OCR at 300 dpi; QR codes decoded on every page | `scripts/ocr_job.py` |
-| Text | OCR boxes regrouped into visual rows (top→bottom, left→right); QR payload parsed by the SIX spec | `elsinore/reader/text.py` |
-| Reader | Apertus-70B reads the text + QR payload and fills a strict JSON schema | `elsinore/reader/prompt.py`, `pipeline.py` |
+| Text | OCR boxes regrouped into visual rows (top→bottom, left→right) and, for the layout view, cells kept at their horizontal position; payment codes parsed (Swiss QR-bill by the SIX spec, EPC SEPA QR by EPC069-12) | `elsinore/reader/text.py`, `paymentcodes.py` |
+| Geometry | In header tables (labels in one row, values under them) the date right under an issue/due label, from the OCR boxes | `elsinore/reader/geometry.py` |
+| Reader | Apertus-70B reads the text + payment code and fills a strict JSON schema; on OCR pages it reads twice (rows view, layout view) and the invoice number comes from the layout view | `elsinore/reader/prompt.py`, `pipeline.py` |
 | Grounding | Code checks every value against what is printed and against the standards | `elsinore/reader/rules.py` |
 | Case file | Facts with sources: printed values, check digits, vendor master, blacklist, payment history, VAT arithmetic | `elsinore/casefile.py`, `tools.py` |
 | Auditor | Fine-tuned Apertus-8B answers a 7-question checklist, citing evidence lines, then decides | `elsinore/auditor.py`, `traces.py`, `scripts/infer_job.py` |
@@ -112,6 +116,15 @@ their payload is machine-exact for the IBAN, reference, amount and currency.
   * An uncached rerun of v2 gave the same score, though only 205 of 229 raw answers were identical. The
     grounding rules absorb the model's small run-to-run variation.
 
+* **Two views of an OCR page** (`Reader.read`): the rows view (cells of a visual row joined left to
+  right) is the base reading of every field. The layout view (each cell at its x position, like
+  `pdftotext -layout`) is read too, and wins for the invoice number, which sits in header tables
+  with the value under its label. A layout-view number printed after a PO/order/delivery/customer
+  label is ignored (`is_other_number`). On dev the layout view was right on 3/3 number disagreements
+  and the rows view on 8/0 date disagreements, hence the split.
+* **Payment codes**: Swiss QR-bill (`SPC`) and the EPC QR code of SEPA transfers (`BCD`, used on EU
+  invoices; 32 train / 23 test invoices) are both decoded and given to the Reader as exact facts.
+
 ### 3.3 Grounding rules: the heart of the reliability
 Three principles, applied field by field (`rules.py`; every change is written to the invoice's
 `notes`, so each extraction carries its own audit trail):
@@ -147,6 +160,14 @@ Three principles, applied field by field (`rules.py`; every change is written to
 | `reference_in_text`, `number_after_label` | reference / invoice number printed after its label, when the model returned none | "Beleg-Nr. 2026-0001" |
 | `printed_currency` | the currency the amounts are printed in, when only one is | |
 | `city_as_printed` | the spellings after the postcode vote: a printed typo repeats, an OCR misread does not | "Zürch" ×3 kept, "Locamo" ×1 rejected |
+| `date_under_label` | a header-table date printed right under its issue/due label (OCR boxes, `geometry.py`) outranks the model's pairing; only a cell holding a bare date counts | "DATE D'ÉMISSION / ÉCHÉANCE" over "20.01.2026 03.02.2026"; 48/48 right on dev |
+| `iban_grounded` | an IBAN printed nowhere (not in the text, not in the payment code) is nulled | IBAN "CH47 7943…" made from "RF34 7943 6080 4607" → null |
+| `swiss_uid` grounding | a UID counts as printed only if its digits follow a printed "CHE"; long payment references contain almost any 9-digit run | "10 68001 57907…" is not CHE-106.800.157 |
+| `reference_in_text` (wrapped) | an RF reference continued on the next line, at its start or in one of its cells; mod-97 checked | "Causale: RF58 0852" / "… 3495 0993" |
+| `glued_number_label` | an invoice-number label glued to the number by OCR is stripped when the rest is printed | "INV0ICEN0.2025-0027" → "2025-0027" |
+| `zip_before_city` | a missing postcode is the one printed before the city | "2163 Luxemburg" |
+| `legal_form` | a legal form misread by one accent | "Särl", "Sårl" → "Sàrl" |
+| `subtotal_from_bases` after `reconciled_vat` | the subtotal is rechecked once the VAT rows are rebuilt | 15'350 (one base) → 18'682 (printed net total) |
 
 All language-dependent words are in **one file**, `lexicon.py`. All tolerances are in `amounts.py`:
 
@@ -255,19 +276,26 @@ accuracy of 1.000. On test the Auditor and the controls agree on all 200 invoice
 | Fine-tuned 8B Auditor | val (gold extractions) | balanced accuracy 0.957 |
 | Full system from PDFs (Reader + Auditor + guardrail) | val 80 | **balanced accuracy 1.000** |
 | Kaggle 1: structured baseline + fine-tuned Auditor | test (public) | 0.539 |
-| Kaggle 2: this system | test (public) | **0.979** |
+| Kaggle 2: this system | test (public) | 0.979 |
+| Layout view for the invoice number | dev 240 / val 80 | 0.9948 / 0.9979 extraction |
+| EPC QR + wrapped RF references (Kaggle 3) | dev / test (public) | 0.9964 / 0.99392 |
+| Dates by position, subtotal recheck, glued labels (Kaggle 4) | dev / test (public) | 0.9985 / 0.99546 |
+| IBAN/UID grounding, zip before city (Kaggle 5) | dev / val / test (public) | **0.9995 / 0.9990 / 0.99653** |
 
-Remaining dev errors (what a next version would address):
-* a header table whose values sit one row below their labels;
-* one subtotal misread;
-* one UID the OCR garbled beyond recovery;
-* a logo read as an invoice number.
+Remaining errors (what a next version would address):
+* dev: one UID the OCR garbled beyond recovery ("CHE-89.8.19-Pleofuico"), which also flips that
+  invoice to not_pay (missing UID);
+* val: one UID with one digit misread by OCR (409 for 609). It can't be told apart from a printed
+  check-digit fault without the image, so it stays as read.
+
+Every change was measured on dev first, then once on val, and kept only with zero regressions on both.
+Test predictions were only checked for whether a rule fired correctly, never tuned against.
 
 ## 8. Cost and time
 
 | Item | Amount |
 |---|---|
-| HF Jobs spend to date | about 6.5 USD of the 10 USD budget (fine-tune 2.70, smoke tests ~0.5, 2 Auditor inference runs 3.1, OCR ~0.4) |
+| HF Jobs spend to date | about 7.1 USD of the 10 USD budget (fine-tune 2.70, smoke tests ~0.5, 2 full Auditor inference runs 3.1, OCR ~0.4, ~8 delta Auditor runs on changed cases only, ~0.06 each on an A10G) |
 | Reader | gateway (provided) |
 | Wall time for 200 invoices | OCR ~15 min (24 CPU jobs in parallel) + Reader ~3 min (8 parallel requests) + Auditor ~20 min (one H200, model load included) |
 | One invoice, end to end | under a minute |
@@ -282,7 +310,7 @@ make audit-prompts SPLIT=test # 3. case files + Auditor prompts (uploaded to the
 make audit-job SPLIT=test     # 4. fine-tuned Auditor on an H200 job
 make decide SPLIT=test        # 5. Auditor answers + guardrail -> out/audit_trail.jsonl
 make submission SPLIT=test    # 6. submission.csv, validated with the organisers' reader
-make unit                     # offline unit tests of the Reader (25 tests; 67 with the organisers' scorer tests)
+make unit                     # offline unit tests of the Reader (38 tests)
 ```
 
 * **Configuration** lives in `src/elsinore/settings.py`; nothing else hard-codes a company, path or model.
@@ -297,13 +325,15 @@ make unit                     # offline unit tests of the Reader (25 tests; 67 w
 src/elsinore/
   settings.py         buyer profile, paths, model ids (env-overridable)
   reader/             the Reader
-    text.py           perception output -> page text, QR-bill
+    text.py           perception output -> page text (rows / layout views), payment code
+    paymentcodes.py   Swiss QR-bill + EPC SEPA QR -> one shape
+    geometry.py       header tables: the date under its label (OCR boxes)
     prompt.py         instructions + strict JSON schema
     lexicon.py        DE/FR/IT/EN labels (one place)
     amounts.py        money parsing + tolerances
     identifiers.py    IBAN registry / UID / references
-    rules.py          21 grounding rules, in order
-    pipeline.py       Reader (injectable LLM)
+    rules.py          26 grounding rules, in order
+    pipeline.py       Reader (injectable LLM, two views)
   casefile.py, tools.py, evidence.py   case file from the records
   auditor.py, traces.py                Auditor checklist + prompts
   reference_policy.py                  the payment controls (guardrail)
