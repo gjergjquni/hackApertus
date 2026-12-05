@@ -384,3 +384,21 @@ def test_subtotal_that_is_the_vat_amount():
     d.rows = [{"rate_percent": 8.1, "base": 74933.8, "amount": 6069.64}]
     R.subtotal_not_the_vat(d)
     assert d.ex["subtotal"] == 74933.8
+
+
+def test_slashed_zero_uid_restored_on_scans_only():
+    ex = blank(); ex["issuer"]["uid"] = "CHE-835.838.541"
+    d = draft("UID-Nr.: CHE-835.838.541 MNST", ex); d.scanned = True
+    R.slashed_zero_uid(d)
+    assert d.ex["issuer"]["uid"] == "CHE-035.838.541"
+    ex = blank(); ex["issuer"]["uid"] = "CHE-835.838.541"
+    d = draft("UID: CHE-835.838.541", ex)            # text layer: printed exactly, a fault stays
+    R.slashed_zero_uid(d)
+    assert d.ex["issuer"]["uid"] == "CHE-835.838.541"
+
+
+def test_slashed_zero_uid_keeps_misprint_of_registered_uid():
+    ex = blank(); ex["issuer"]["uid"] = "CHE-835.838.541"
+    d = draft("UID: CHE-835.838.541", ex, registered=[("CHE-835.838.542", "Known AG")]); d.scanned = True
+    R.slashed_zero_uid(d)
+    assert d.ex["issuer"]["uid"] == "CHE-835.838.541"

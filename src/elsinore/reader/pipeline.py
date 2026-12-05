@@ -76,7 +76,8 @@ class Reader:
             return Reading(doc["id"], None, raw=raw, notes=["unparsable"])
         ex, _ = normalise(raw)
         d = Draft(ex=ex, raw=raw, text=document_text(doc), qr=qr_bill(doc),
-                  buyer=self.settings.buyer, registered=self.registered, dates_by_position=dates_under_labels(doc))
+                  buyer=self.settings.buyer, registered=self.registered, dates_by_position=dates_under_labels(doc),
+                  scanned=any(p["source"] != "text_layer" for p in doc["pages"]))
         for rule in RULES:
             rule(d)
         return Reading(doc["id"], d.ex, d.rows, raw, d.notes)

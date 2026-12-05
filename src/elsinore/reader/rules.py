@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from invoice.checks import clean_iban, compact, iban_ok, reference_ok
 
 from ..settings import Buyer
+from ..tools import uid_valid
 from .amounts import ROUNDED_VAT, SAME_AMOUNT, SUMS_CLOSE, is_printed, parse_amount, printed_amounts, vat_of
 from .identifiers import (IBAN_LENGTH, UID_FRAGMENT_RE, UID_RE, digits_in_text, format_uid, is_subsequence,
                           iban_printed, printed_ibans, printed_reference, printed_uids)
@@ -52,6 +53,7 @@ class Draft:
     registered: list = field(default_factory=list)   # (uid, name) of known companies (vendors, blacklist)
     rows: list = field(default_factory=list)         # VAT summary rows {rate_percent, base, amount}
     dates_by_position: dict = field(default_factory=dict)   # geometry.dates_under_labels of the document
+    scanned: bool = False                                    # some page was read by OCR (not a text layer)
     notes: list = field(default_factory=list)
 
     def note(self, msg: str) -> None:
@@ -113,6 +115,24 @@ def swiss_uid(d: Draft) -> None:
     if uid:
         d.note(f"uid {uid!r} is not a Swiss UID and none is printed -> null")
     d.ex["issuer"]["uid"] = None
+
+
+def slashed_zero_uid(d: Draft) -> None:
+    """Some invoice fonts print a slashed zero, which OCR reads as 8 ('CHE-835.838.541' for 035.838.541).
+    A scanned UID that fails its check digit takes the one reading with an 8 turned back into 0 that
+    passes it, unless it is one digit from a registered company's UID: a misprint of a known company's
+    number is a printed fault to refuse, not an OCR slip (all 11 faulty UIDs in the labelled data are)."""
+    uid = d.ex["issuer"]["uid"]
+    if not d.scanned or not uid or uid_valid(uid) is not False:
+        return
+    digits = re.sub(r"\D", "", uid)
+    if any(sum(a != b for a, b in zip(digits, re.sub(r"\D", "", u or ""))) <= 1 for u, _ in d.registered):
+        return
+    fixed = {digits[:i] + "0" + digits[i + 1:] for i, c in enumerate(digits) if c == "8"}
+    fixed = [f for f in fixed if uid_valid(f)]
+    if len(fixed) == 1:
+        d.note(f"uid {uid} -> {format_uid(fixed[0])} (slashed zero read as 8; check digit valid)")
+        d.ex["issuer"]["uid"] = format_uid(fixed[0])
 
 
 def currency_from_qr(d: Draft) -> None:
@@ -556,7 +576,7 @@ def city_as_printed(d: Draft) -> None:
 
 
 RULES = (
-    iban_from_qr, structured_reference, swiss_uid, currency_from_qr,       # identifiers vs QR payload
+    iban_from_qr, structured_reference, swiss_uid, slashed_zero_uid, currency_from_qr,       # identifiers vs QR payload
     vat_summary, subtotal_from_bases, skipped_vat_base,                    # VAT rows and net amount
     date_under_label, date_order, printed_iban, the_printed_iban, iban_grounded, due_from_term, house_number,
     labelled_subtotal, vat_column_slip, printed_total, total_not_the_subtotal,   # amounts as printed
