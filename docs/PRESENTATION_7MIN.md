@@ -186,14 +186,16 @@ measured.
 
 ---
 
-## Slide 9: Why a company would buy it (6:00 – 6:25)
+## Slide 9: What is real, and what is mocked (6:00 – 6:25)
 
 **Say:**
-"Why would a company buy this? Mid-size Swiss companies process thousands of invoices a month by hand. We save
-the typing, we catch wrong and duplicate payments and bank-detail fraud, and every hold comes with a reason an
-auditor can follow. And it runs on their own servers with Swiss open models, so no invoice and no supplier
-data leaves the company. That's exactly what finance teams under Swiss data protection need. The business
-model is an on-prem licence by invoice volume, plus setup and ERP connection."
+"To be clear about what is real. Real and measured: Apertus 70B reads every invoice and our fine-tuned
+Apertus 8B audits it. The OCR, the QR decoding, the 35 rules and the 14 controls are real code, running end to
+end on 600 invoices with no manual step. Mocked or not built yet: the invoices and the company are the
+organisers' synthetic data, and a SQLite file stands in for the ERP. During the event the 70B ran on the
+event server and the 8B on rented cloud GPUs. The on-prem path is written but not yet run on our own GPUs.
+There is no clerk screen or ERP link yet: the output is a CSV and an audit-trail file. The memory figures
+are estimates."
 
 ---
 
@@ -202,7 +204,8 @@ model is an on-prem licence by invoice volume, plus setup and ERP connection."
 **Say:**
 "With four more weeks: a review screen where the clerk approves or corrects in one click, and every
 correction becomes new training data; OCR on GPU; connectors to SAP, Abacus and Bexio. Nothing in our code is
-specific to Elsinore: another company plugs in its own database.
+specific to Elsinore: another company plugs in its own database. Why buy it: clerks only review exceptions,
+bank-detail fraud is caught before payment, and no invoice leaves the building.
 
 To sum up: **Apertus reads every invoice and explains every decision; code checks, and can only block.**
 Thank you!"

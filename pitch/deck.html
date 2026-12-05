@@ -132,13 +132,23 @@ th{color:#5b6676;font-weight:600}
 </section>
 
 <section class="s">
- <h2>Why a company would buy it</h2>
+ <h2>What is real, and what is mocked</h2>
  <div class="cols">
-  <div><p style="font-weight:700;font-size:25px">Time</p><p>Clerks stop retyping invoices and only review the doubtful ones, each with its reason.</p></div>
-  <div><p style="font-weight:700;font-size:25px">Money</p><p>Catches changed bank details, fake vendors, duplicates and wrong totals before payment.</p></div>
-  <div><p style="font-weight:700;font-size:25px">Trust</p><p>Every value and decision is logged with its evidence: ready for auditors and compliance.</p></div>
+  <div class="card ap"><p style="font-size:25px;font-weight:700;margin-bottom:10px" class="k">Real: runs end to end, measured</p>
+   <ul style="padding-left:22px">
+    <li style="font-size:20px">Apertus 70B reads every invoice; our fine-tuned Apertus 8B (public weights) audits it</li>
+    <li style="font-size:20px">OCR, QR decoding, 35 checking rules, 14 payment controls: real code</li>
+    <li style="font-size:20px">600 invoices, PDF to decision, no manual step; Kaggle 0.998</li>
+    <li style="font-size:20px">Every speed measured; rerun from scratch on 2026-12-05</li>
+   </ul></div>
+  <div class="card"><p style="font-size:25px;font-weight:700;margin-bottom:10px">Mocked or not yet built</p>
+   <ul style="padding-left:22px">
+    <li style="font-size:20px">Invoices and company are synthetic (organisers' data); a SQLite file stands in for the ERP</li>
+    <li style="font-size:20px">During the event the 70B ran on the event server and the 8B on rented cloud GPUs; the on-prem path is written but not yet run on our own GPUs</li>
+    <li style="font-size:20px">No clerk screen, ERP link or payment release yet: output is a CSV and an audit-trail file</li>
+    <li style="font-size:20px">Memory figures are estimates</li>
+   </ul></div>
  </div>
- <p style="margin-top:34px">Sovereign by design: Swiss open models on the customer's own hardware. Adapts to another company by swapping its database and buyer profile, no code change.</p>
  <div class="foot"><span>InnovateZ</span><span>9</span></div>
 </section>
 
@@ -150,7 +160,8 @@ th{color:#5b6676;font-weight:600}
   <li><b>Faster and smaller:</b> OCR on GPU, a quantised 70B on one GPU, shorter Auditor answers. Re-measure accuracy before adopting each.</li>
   <li><b>Connect to the ERP</b> (SAP, Abacus, Bexio) for vendor data and payment release.</li>
  </ul>
- <p style="margin-top:36px;font-size:26px"><b>Thank you.</b> InnovateZ: Jeta, Gjergj, Egzona, Ardi, Olta</p>
+ <p style="margin-top:26px">Why buy it: clerks only review exceptions, fraud like changed bank details is caught before payment, and no invoice leaves the building.</p>
+ <p style="margin-top:26px;font-size:26px"><b>Thank you.</b> InnovateZ: Jeta, Gjergj, Egzona, Ardi, Olta</p>
  <div class="foot"><span>github.com/gjergjquni/hackApertus</span><span>10</span></div>
 </section>
 </body></html>
