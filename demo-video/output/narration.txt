@@ -1,0 +1,33 @@
+InnovateZ: demo narration (ElevenLabs-ready). Voice: ElevenLabs Daniel (eleven_multilingual_v2, speed 1.1). Delivery: calm, documentary;
+pauses after "asks a question", before "Payment held", and before "To pay, or not to pay".
+Each paragraph starts at the time shown; one WAV per scene keeps the sync (see README).
+
+[00:00:00  hook]
+Every invoice asks a question. But not every invoice deserves to be paid.
+
+[00:00:08  problem]
+Hundreds of documents arrive, in different formats and four languages. Behind them, duplicate payments, incorrect amounts, and changed bank accounts can hide in plain sight.
+
+[00:00:21  reveal]
+Meet InnovateZ. An intelligent invoice auditor, powered by Apertus.
+
+[00:00:27  read]
+First, we read digital documents, scans, and payment QR codes. Apertus 70B transforms their contents into structured financial data.
+
+[00:00:38  verify]
+35 deterministic rules check every extracted value against the printed evidence. Company records then provide the facts needed to investigate each invoice.
+
+[00:00:50  auditor]
+Our fine-tuned Apertus 8B auditor answers seven audit questions, and explains its decision. We trained it on 687 teacher traces, in 32 minutes, for about $2.70.
+
+[00:01:05  guardrail]
+14 payment controls add a final layer of protection. Code can block a payment, but never override a rejection.
+
+[00:01:13  case]
+Consider this actual test case. The supplier name looks legitimate. Yet the company identifier is unknown, and the bank account belongs to another vendor. Payment held, with an explanation a clerk can act on.
+
+[00:01:28  results]
+Our pipeline achieved a public Kaggle score of 0.99807. A fresh rerun reproduced all 200 OCR outputs, and 199 of 200 extractions.
+
+[00:01:42  finale]
+Open Swiss models. Deployable on the company's own infrastructure. Fewer manual checks, with evidence behind every decision. To pay, or not to pay. InnovateZ.

@@ -1,0 +1,23 @@
+"""Narration, one list of (spoken_text, pause_after_seconds) per scene."""
+SCENES = [
+ ("hook", [("Every invoice asks a question.", 0.9), ("But not every invoice deserves to be paid.", 0.35)]),
+ ("problem", [("Hundreds of documents arrive, in different formats and four languages.", 0.25),
+              ("Behind them, duplicate payments, incorrect amounts, and changed bank accounts can hide in plain sight.", 0.35)]),
+ ("reveal", [("Meet Innovate Z.", 0.3), ("An intelligent invoice auditor, powered by Apertus.", 0.35)]),
+ ("read", [("First, we read digital documents, scans, and payment QR codes.", 0.25),
+           ("Apertus seventy B transforms their contents into structured financial data.", 0.35)]),
+ ("verify", [("Thirty-five deterministic rules check every extracted value against the printed evidence.", 0.25),
+             ("Company records then provide the facts needed to investigate each invoice.", 0.35)]),
+ ("auditor", [("Our fine-tuned Apertus eight B auditor answers seven audit questions, and explains its decision.", 0.25),
+              ("We trained it on six hundred and eighty-seven teacher traces, in thirty-two minutes, for about two dollars seventy.", 0.35)]),
+ ("guardrail", [("Fourteen payment controls add a final layer of protection.", 0.2),
+                ("Code can block a payment, but never override a rejection.", 0.35)]),
+ ("case", [("Consider this actual test case.", 0.3), ("The supplier name looks legitimate.", 0.3),
+           ("Yet the company identifier is unknown, and the bank account belongs to another vendor.", 1.0),
+           ("Payment held, with an explanation a clerk can act on.", 0.35)]),
+ ("results", [("Our pipeline achieved a public Kaggle score of zero point nine nine eight zero seven.", 0.25),
+              ("A fresh rerun reproduced all two hundred OCR outputs, and one hundred and ninety-nine of two hundred extractions.", 0.35)]),
+ ("finale", [("Open Swiss models.", 0.2), ("Deployable on the company's own infrastructure.", 0.2),
+             ("Fewer manual checks, with evidence behind every decision.", 0.9),
+             ("To pay, or not to pay.", 0.5), ("Innovate Z.", 0.8)]),
+]
