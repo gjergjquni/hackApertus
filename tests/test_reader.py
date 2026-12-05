@@ -349,3 +349,9 @@ def test_a_word_ending_in_a_look_alike_does_not_join_the_amount():
 
 def test_reference_does_not_run_into_the_next_line():
     assert printed_reference("RÉF. DE PAIEMENT: RF88 4405 3299 9789\nMerci") == "RF88440532999789"
+
+
+def test_net_total_is_not_a_total_line():
+    assert not R.is_total_line("VAT % Taxable amount   Net total   35.234,00")
+    assert R.is_total_line("Total 233,50 €")
+    assert R.is_total_line("Totale fattura EUR 12'735.00")

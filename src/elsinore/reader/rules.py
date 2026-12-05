@@ -28,7 +28,7 @@ from ..settings import Buyer
 from .amounts import ROUNDED_VAT, SAME_AMOUNT, SUMS_CLOSE, is_printed, parse_amount, printed_amounts, vat_of
 from .identifiers import (IBAN_LENGTH, UID_FRAGMENT_RE, UID_RE, digits_in_text, format_uid, is_subsequence,
                           iban_printed, printed_ibans, printed_reference, printed_uids)
-from .lexicon import CURRENCY_MARKS, LEGAL_FORM_MISREADS, LEGAL_FORM_RE, NUMBER_RE, OTHER_NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, TOTAL_LINE_RE, VAT_ON_BASE_RE
+from .lexicon import SUBTOTAL_LABEL_RE, CURRENCY_MARKS, LEGAL_FORM_MISREADS, LEGAL_FORM_RE, NUMBER_RE, OTHER_NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, TOTAL_LINE_RE, VAT_ON_BASE_RE
 
 # Similarity thresholds (difflib ratio) for "the same word, read differently".
 IBAN_SIMILAR = 0.80          # a printed IBAN replaces the read one only if it is this close
@@ -334,6 +334,11 @@ def printed_total(d: Draft) -> None:
         d.ex["total"] = None
 
 
+def is_total_line(line: str) -> bool:
+    """A line with a total label that is not part of a subtotal label ("Net total", "Total excl. VAT")."""
+    return bool(TOTAL_LINE_RE.search(SUBTOTAL_LABEL_RE.sub(" ", line)))
+
+
 def total_not_the_subtotal(d: Draft) -> None:
     """A total equal to the subtotal (0% VAT) must itself be printed as a total: on a line with a total
     label, or as the QR-bill amount. Otherwise the model copied the net amount into a total the invoice
@@ -344,7 +349,7 @@ def total_not_the_subtotal(d: Draft) -> None:
         return
     if d.qr and d.qr.get("amount") and abs(float(d.qr["amount"]) - tot) < SAME_AMOUNT:
         return
-    if not any(is_printed(tot, line) for line in d.text.split("\n") if TOTAL_LINE_RE.search(line)):
+    if not any(is_printed(tot, line) for line in d.text.split("\n") if is_total_line(line)):
         d.note(f"total {tot} equals the subtotal and is printed only as a net amount -> null")
         d.ex["total"] = None
 

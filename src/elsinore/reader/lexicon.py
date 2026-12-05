@@ -65,6 +65,7 @@ def _alt(words) -> str:
     return "|".join(words)
 
 
+SUBTOTAL_LABEL_RE = re.compile(r"(?i)" + _alt(SUBTOTAL_LABELS))
 SUBTOTAL_RE = re.compile(r"(?i)(" + _alt(SUBTOTAL_LABELS) + r")[^\d\n]{0,40}" + AMOUNT)
 NUMBER_RE = re.compile(r"(?i)(?:" + _alt(NUMBER_LABELS) + r")\s*:?[ \t]+([A-Z]{0,4}[-\s]?\d[\w/\-.]*)")
 VAT_ON_BASE_RE = re.compile(
