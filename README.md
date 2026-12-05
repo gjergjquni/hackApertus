@@ -18,7 +18,7 @@ QR payload → **Apertus v1.5 70B Reader** fills the extraction under a strict J
 rules check every value against what is printed and against the standards (check digits) → a case file
 of facts from the company records → **fine-tuned Apertus v1.5 8B Auditor** answers a 7-question
 checklist and decides → a guardrail of 14 payment controls can turn a `pay` into `not_pay`, never the
-reverse. Kaggle public score of the committed `submission.csv` (v8): **0.99884**. Architecture, models
+reverse. Kaggle public score of the committed `submission.csv` (v10, final): **0.99807**. Architecture, models
 and every measurement: [docs/SYSTEM.md](docs/SYSTEM.md), [technical_report.md](technical_report.md),
 [experiments/log.csv](experiments/log.csv).
 

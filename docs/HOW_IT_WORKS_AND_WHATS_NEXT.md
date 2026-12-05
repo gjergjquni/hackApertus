@@ -78,8 +78,8 @@ for a human. We automate both.
 ### What it achieves
 | | Result | Source |
 |---|---|---|
-| Kaggle public score (v8) | 0.99884, 5th of the board | experiments/log.csv kaggle-8 |
-| Extraction on 400 labelled invoices | dev 0.9997 / val 0.9990 / final 1.0000 | log.csv reader-v8 |
+| Kaggle public score, final submissions v10 and v6 | 0.99807 (v8 had 0.99884 with a rule we removed, see the report's disclosure) | experiments/log.csv kaggle-10 |
+| Extraction on 400 labelled invoices | dev 0.9996 / val 0.9990 / final 1.0000 | log.csv reader-v10 |
 | Honest held-out estimate (lockbox, opened once with v5) | extraction 0.9798, decision BA 0.914 | log.csv lockbox |
 | Reproducible | `make reproduce`: same CSV byte for byte, Reader replayed from cache | this machine, 2026-12-05 |
 | Full rerun from the PDFs | new OCR jobs, 70B with empty cache, 8B on a new GPU job: **byte-identical CSV** | log.csv fresh-*, docs/FINAL_AUDIT.md |

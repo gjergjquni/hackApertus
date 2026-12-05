@@ -24,12 +24,12 @@ agrees on 187 and never holds an invoice the controls pass (section 3, `docs/FIN
 
 | | Result | Source |
 |---|---|---|
-| Kaggle public score, committed `submission.csv` (v8) | **0.99884** | `experiments/log.csv` (kaggle-8) |
-| Extraction, dev 240 / held-out val 80 | 0.9997 / 0.9990 | log.csv (reader-v8) |
+| Final submissions (selected): v10 = committed `submission.csv`, and v6 | public **0.99807** each | `experiments/log.csv` (kaggle-10, kaggle-6) |
+| Extraction, dev 240 / held-out val 80 | 0.9996 / 0.9990 | log.csv (reader-v10) |
 | Extraction and decision, final lockbox 80, opened once (v5) | 0.9798 / BA 0.914: our honest generalisation estimate | log.csv (final-lockbox) |
 | Decision balanced accuracy, val 80, end to end from PDFs | 1.000 with the guardrail; Auditor alone 0.926 (7 false payments) | log.csv (infer-rd-test) |
 | Test decisions in `submission.csv` | 92 pay / 108 not_pay | `submission.csv` |
-| Full rerun from the PDFs (fresh OCR, uncached 70B, fresh 8B on GPU) | byte-identical to the v8 CSV | log.csv fresh-*, `docs/FINAL_AUDIT.md` |
+| Full rerun from the PDFs (fresh OCR, uncached 70B, fresh 8B on GPU) | byte-identical to the v8 CSV; v10 differs from v8 only by the removed rule (1 field) | log.csv fresh-*, `docs/FINAL_AUDIT.md` |
 
 ## 2. Architecture
 
@@ -88,7 +88,7 @@ data, `challenge_description.md` §5): to finish in 24 h we ran some steps on cl
 | Fine-tuning (dev invoices + counterfactuals, 70B teacher traces) | HF Jobs H200, gateway | `scripts/ft_job.py`, `scripts/build_sft_data.py` |
 
 Each of these has the on-prem equivalent above (same scripts: `ocr_job.py --out` instead of `--hub`,
-`local_auditor.py` instead of `infer_job.py`). The committed v8 `submission.csv` was produced on the
+`local_auditor.py` instead of `infer_job.py`). The v8 file (the version before the final v10) was produced on the
 dev-time path. On the machine that produced it, `make freeze` then `make reproduce` rebuilt it byte for byte
 at all three levels: CSV writer, Reader replayed from its cache (no network), and guardrail replayed from the
 Auditor's answers. On 2026-12-05 the whole chain was also rerun from the PDFs with nothing reused: new OCR
@@ -150,10 +150,9 @@ Measured on 2026-12-05 unless marked *estimate*; token counts from the gateway's
   recorded as `unparsable`, an Auditor answer without a valid decision is not used.
 - **Grounded extraction.** A value printed nowhere is set to null, never invented; identifiers must pass
   their standard's check digits; arithmetic only chooses between printed readings
-  (`elsinore/reader/rules.py`, every change written to the invoice's notes). Two narrow exceptions consult
+  (`elsinore/reader/rules.py`, every change written to the invoice's notes). One narrow exception consults
   the records: a UID cut by OCR (7–8 printed digits) is completed when exactly one registered company has
-  those digits in order and the issuer's name (`completed_uid`), and, on scans only, a UID failing its check
-  digit has a slashed zero read as 8 undone unless it is one digit from a registered UID (`slashed_zero_uid`).
+  those digits in order and the issuer's name (`completed_uid`).
 - **Citations checked by code.** An Auditor answer citing an evidence line that does not exist is
   discarded (`scripts/apply_auditor.py`).
 - **Block-only veto, fail safe.** 14 payment controls verifiable by code turn `pay` into `not_pay`;
@@ -190,17 +189,21 @@ scored with the organisers' `utils/metric.py` (`scripts/score_extraction.py`).
 | Kaggle 6 | general fixes for the lockbox's error modes | 0.9995 | 0.9990 | 0.99807 |
 | Kaggle 7 | slashed-zero UID | 0.9995 | 0.9990 | 0.99884 |
 | Kaggle 8 | dateline is the issue date | 0.9997 | 0.9990 | 0.99884 |
+| (Kaggle 9) | hand-edited CSV from a team member's account; not pipeline output, not selected | | | 1.00000 |
+| **Kaggle 10 (final)** | v8 without the slashed-zero rule (removed, see disclosure) | 0.9996 | 0.9990 | **0.99807** |
 
 Rejected on measurement: two prompt rewrites (dev 0.9753 and 0.9860 vs 0.9927), filling nulls from the
 layout view, requiring every total on a total line. After the lockbox was used for development (Kaggle 6)
 it is no longer an unbiased estimate; 0.9798 / 0.914 remains our honest one. Kaggle 7 and 8 each changed
 one test field (log.csv); the v7 rule changes no labelled invoice, so its only evidence is a test invoice.
 
-**Disclosure (Kaggle rule 6c).** During development, test invoices were inspected, not only labelled ones:
+**Disclosure (Kaggle rules 6c, C4b).** Our final submissions are **v6 and v10**. During development, test
+invoices were inspected, not only labelled ones; this is what happened and what we did about it:
 - *v7, `slashed_zero_uid`:* found on a test invoice (doc-8003). A second OCR engine (Tesseract, used only
   as a development witness, not at runtime) disagreed on its UID. We viewed the page image, saw a slashed
-  zero, and then wrote the rule. On the 400 labelled invoices it changes nothing, so labelled data shows
-  only that it is harmless there, not that it helps.
+  zero, and then wrote the rule. On the 400 labelled invoices it changes nothing, so its only effect was that
+  test value. Because that amounts to a test answer informed by a person reading the page (6c(ii), C4b), we
+  **removed the rule** (commit `37ad3dd`) and resubmitted from the pipeline as v10; v7 and v8 are not selected.
 - *v8, `dated_at_place`:* found on a labelled invoice (dev doc-3bdc, a missed issue date) and checked on
   all 400 labelled invoices (the dateline was the issue date on all 102 that print one). It changed one
   test invoice (doc-7795), whose page image we also viewed.
@@ -212,8 +215,7 @@ one test field (log.csv); the v7 rule changes no labelled invoice, so its only e
 - No value in any submission produced by this pipeline was edited by hand. A separate hand-edited CSV
   (v9, public 1.00000) was submitted from a team member's account; it is not our method and must not be
   selected as a final submission.
-The team decides whether to keep v7/v8 under this disclosure or roll back to v6 (0.99807, the last version before
-these two rules) and resubmit from the pipeline.
+v6 predates both rules; v10 keeps only `dated_at_place`, which was found and validated on labelled data.
 
 ## 6. Limitations
 
@@ -246,7 +248,11 @@ the Reader from its cache and the guardrail from the Auditor answers, with no ne
 from the PDFs can differ in: the Reader's answers when its cache is not present (gateway or server
 nondeterminism, above), PP-OCRv5 floating point on another CPU, and the Auditor's greedy decoding on
 another GPU or batch size (bf16). The guardrail and the submission writer are deterministic.
-Pipeline code as rerun on 2026-12-05: commit `2cc59cc` (branch `claude/wonderful-mendel-5sg1nt`); later commits change only documents.
+**Final submissions (rule 7c):** v10 (`submission.csv`, Kaggle ref 59382057) from commit `37ad3dd`; v6 (Kaggle ref
+59372077) from the v6 Reader (`backup/submission_v6_0.99807.csv`). Model weights: base
+`andreasmartin/apertus-v1.5-8b-text@c0e7eeb6`, adapter `aaaaardi/apertus-v1.5-8b-elsinore-auditor@8fb7851c`,
+Reader `apertus-v1-5-70b` (gateway). v10's 70B answers and 199 of 200 Auditor answers come from the uncached
+rerun of 2026-12-05; doc-8003's Auditor prompt is identical to v6's and uses v6's answer (log.csv kaggle-10).
 
 ## License
 

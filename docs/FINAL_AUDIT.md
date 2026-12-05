@@ -15,7 +15,7 @@ Each step was run again with no reuse of earlier outputs:
 | 4 Auditor | fine-tuned Apertus 8B (pinned base and adapter revisions) re-run on an H200 on test, val and final (360 invoices) | 360 of 360 valid answers in 14.2 min. 199 of 200 test decisions are the same as in the v8 run. |
 | 5 Guardrail + CSV | `apply_auditor.py`, then the organisers' writer (`make_submission.py`) | **The CSV is byte-identical to the v8 submission** (sha256 `fb675e0f…`). |
 
-## 2. Is 0.99884 real?
+## 2. Is 0.99884 real? (v8; superseded by v10, see section 9)
 
 Yes. Four independent checks:
 1. Kaggle's API lists our v8 submission (ref 59374020, team InnovateZ) at public score **0.99884**, 89,644 bytes.
@@ -126,9 +126,21 @@ The Auditor ran on Hugging Face Jobs (H200) through the same script that would r
 
 ## 8. What the team still has to do
 
-1. On Kaggle, tick v8 (0.99884) as the final submission, **not** v9, before 13:30 UTC.
+1. On Kaggle, tick **v6 and v10** as the final submissions (not v7, v8 or v9), before 13:30 UTC.
 2. Revoke the keys that were pasted into chat.
 3. Make the Hugging Face adapter public.
 4. Merge this branch into the default branch, so the public repo shows the final state.
 5. Fill in member names and the video link in `technical_report.md`, then re-export the PDF.
-6. Decide on v7/v8 under the disclosure versus rolling back to v6 (0.99807).
+6. Tell the organisers that v9 was a hand edit from a team member's account and is not selected.
+
+## 9. Rule check of every submission, and the final choice
+
+| Version | Public | Verdict |
+|---|---|---|
+| v1 | 0.53879 | extraction by EasyOCR + code without Apertus: does not meet 6a(i); not selectable |
+| v2–v6 | 0.97923–0.99807 | compliant as far as the log shows (rules from labelled data) |
+| v7, v8 | 0.99884 | contain `slashed_zero_uid`, written after viewing test invoice doc-8003 (6c(ii), C4b); the log also records the leaderboard half of two test invoices inferred from their scores (6c(iii)) |
+| v9 | 1.00000 | a test answer edited by hand (6c(i), C4d): not ours, never selected |
+| **v10** | **0.99807** | v8 without `slashed_zero_uid` (commit `37ad3dd`); labelled 400 unchanged; vs v6 one field (doc-7795 date, from the labelled-data dateline rule); decisions identical to v6 |
+
+**Final submissions: v6 and v10.**

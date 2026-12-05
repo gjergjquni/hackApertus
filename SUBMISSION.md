@@ -16,8 +16,8 @@ The data is sensitive and multilingual, so it must run on-prem, on Apertus.
 An automatic first check for accounts payable. For every invoice (German, French, Italian or English; digital
 PDF, scan or phone photo) it extracts the printed fields and decides pay or hold. Every hold comes with a
 plain-language reason, for example "the IBAN differs from the one registered for this vendor", so the clerk
-checks one thing instead of re-reading the invoice. Kaggle public score 0.99884, and a full rerun from the PDFs
-reproduces the submitted file byte for byte.
+checks one thing instead of re-reading the invoice. Kaggle public score 0.99807, from the pipeline alone, and a
+full rerun from the PDFs reproduces the submitted results.
 
 **How it works (what is real, what is mocked)**
 1. PP-OCRv5 (open weights, CPU) reads scans and photos; digital PDFs give their text directly; the payment
@@ -51,7 +51,7 @@ models run on local servers (`make predict`). There is no clerk-facing user inte
 | 0:00-0:15 | Slide 2 (the problem) | "Accounts payable gets hundreds of invoices in four languages, some with errors, some fraudulent. We built an auditor on Apertus that checks every one." |
 | 0:15-0:40 | Slide 4 (diagram) | "Apertus 70B reads the invoice. Our checks verify every value against check digits, the QR code and the arithmetic. A fine-tuned Apertus 8B answers seven audit questions and explains the decision; code controls can only block a payment." |
 | 0:40-1:20 | Terminal: `make reproduce` and one invoice's line in `out/audit_trail.jsonl` (e.g. doc-ea01) next to its PDF | "Here a vendor uses a real company's name but a different UID, and its IBAN belongs to another vendor. The system holds it and says why." |
-| 1:20-1:40 | Slide 7 (results) | "0.99884 on the Kaggle leaderboard, and every number is reproducible from the repo." |
+| 1:20-1:40 | Slide 7 (results) | "0.998 on the Kaggle leaderboard, from the pipeline alone, and every number is reproducible from the repo." |
 | 1:40-2:00 | Slide 8 (deployment) | "Open Swiss models on your own hardware: no invoice leaves the building." |
 
 ## Checklist
@@ -60,5 +60,6 @@ models run on local servers (`make predict`). There is no clerk-facing user inte
 - [ ] Team members and demo link filled in `technical_report.md`, PDF re-exported
 - [ ] Demo video recorded and uploaded (URL)
 - [ ] ZIP: `InnovateZ_Pitch.pdf` + `InnovateZ_Report.pdf`
-- [ ] Kaggle: v8 ticked as final submission, v9 not ticked
+- [ ] Kaggle: v6 and v10 ticked as final submissions (v7, v8, v9 not ticked)
+- [ ] Tell the organisers v9 was a hand edit and is not ours
 - [ ] Keys pasted into chat revoked
