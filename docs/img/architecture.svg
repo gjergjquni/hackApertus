@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="820" viewBox="0 0 1600 820" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8A94A3"/></marker></defs>
+<rect width="1600" height="820" fill="#FFFFFF"/>
+<text x="60" y="64" font-size="32" font-weight="700" fill="#1C2430">ELSINORE invoice auditor: Apertus reads every invoice and makes every decision</text>
+<text x="60" y="98" font-size="18" fill="#5B6676">Open models only (PP-OCRv5, Apertus v1.5 70B, Apertus v1.5 8B + our LoRA). Code verifies Apertus and can only make it stricter.</text>
+<rect x="60" y="200" width="250" height="150" rx="14" fill="#EEF1F5" stroke="#3D4A5C" stroke-width="2"/>
+<text x="185.0" y="234" text-anchor="middle" font-size="21" font-weight="700" fill="#1C2430">1  Read the page</text>
+<text x="185.0" y="264" text-anchor="middle" font-size="16" fill="#5B6676">PDF text layer, or</text>
+<text x="185.0" y="288" text-anchor="middle" font-size="16" fill="#5B6676">PP-OCRv5 OCR (CPU)</text>
+<text x="185.0" y="312" text-anchor="middle" font-size="16" fill="#5B6676">+ payment QR code</text>
+<rect x="365" y="200" width="250" height="150" rx="14" fill="#FBEAEA" stroke="#B4232A" stroke-width="3"/>
+<text x="490.0" y="234" text-anchor="middle" font-size="21" font-weight="700" fill="#B4232A">2  Extract fields</text>
+<text x="490.0" y="264" text-anchor="middle" font-size="16" fill="#5B6676">Apertus v1.5 70B</text>
+<text x="490.0" y="288" text-anchor="middle" font-size="16" fill="#5B6676">fills the invoice form</text>
+<text x="490.0" y="312" text-anchor="middle" font-size="16" fill="#5B6676">(number, dates, IBAN...)</text>
+<line x1="314" y1="275.0" x2="359" y2="275.0" stroke="#8A94A3" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="670" y="200" width="250" height="150" rx="14" fill="#EEF1F5" stroke="#3D4A5C" stroke-width="2"/>
+<text x="795.0" y="234" text-anchor="middle" font-size="21" font-weight="700" fill="#1C2430">3  Verify &amp; correct</text>
+<text x="795.0" y="264" text-anchor="middle" font-size="16" fill="#5B6676">~35 rules: check digits,</text>
+<text x="795.0" y="288" text-anchor="middle" font-size="16" fill="#5B6676">QR code, arithmetic,</text>
+<text x="795.0" y="312" text-anchor="middle" font-size="16" fill="#5B6676">label positions</text>
+<line x1="619" y1="275.0" x2="664" y2="275.0" stroke="#8A94A3" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="975" y="200" width="250" height="150" rx="14" fill="#EEF1F5" stroke="#3D4A5C" stroke-width="2"/>
+<text x="1100.0" y="234" text-anchor="middle" font-size="21" font-weight="700" fill="#1C2430">4  Case file</text>
+<text x="1100.0" y="264" text-anchor="middle" font-size="16" fill="#5B6676">facts from company DB:</text>
+<text x="1100.0" y="288" text-anchor="middle" font-size="16" fill="#5B6676">vendor list, blacklist,</text>
+<text x="1100.0" y="312" text-anchor="middle" font-size="16" fill="#5B6676">paid invoices</text>
+<line x1="924" y1="275.0" x2="969" y2="275.0" stroke="#8A94A3" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1280" y="200" width="250" height="150" rx="14" fill="#FBEAEA" stroke="#B4232A" stroke-width="3"/>
+<text x="1405.0" y="234" text-anchor="middle" font-size="21" font-weight="700" fill="#B4232A">5  Decide</text>
+<text x="1405.0" y="264" text-anchor="middle" font-size="16" fill="#5B6676">Apertus v1.5 8B</text>
+<text x="1405.0" y="288" text-anchor="middle" font-size="16" fill="#5B6676">fine-tuned by us</text>
+<text x="1405.0" y="312" text-anchor="middle" font-size="16" fill="#5B6676">7 questions + reason</text>
+<line x1="1229" y1="275.0" x2="1274" y2="275.0" stroke="#8A94A3" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="60" y="178" font-size="17" fill="#5B6676">Invoice PDF (scan, photo or digital)</text>
+<rect x="1280" y="420" width="250" height="120" rx="14" fill="#EEF1F5" stroke="#3D4A5C" stroke-width="2"/>
+<text x="1405.0" y="454" text-anchor="middle" font-size="21" font-weight="700" fill="#1C2430">Guardrail</text>
+<text x="1405.0" y="484" text-anchor="middle" font-size="16" fill="#5B6676">code re-checks controls:</text>
+<text x="1405.0" y="508" text-anchor="middle" font-size="16" fill="#5B6676">can block, never approve</text>
+<line x1="1405.0" y1="354" x2="1405.0" y2="414" stroke="#8A94A3" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1280" y="600" width="250" height="110" rx="14" fill="#E9F5EC" stroke="#2E7D4F" stroke-width="2"/>
+<text x="1405.0" y="634" text-anchor="middle" font-size="21" font-weight="700" fill="#2E7D4F">PAY  or  HOLD</text>
+<text x="1405.0" y="664" text-anchor="middle" font-size="16" fill="#5B6676">+ field values</text>
+<text x="1405.0" y="688" text-anchor="middle" font-size="16" fill="#5B6676">+ plain-language reason</text>
+<line x1="1405.0" y1="544" x2="1405.0" y2="594" stroke="#8A94A3" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="60" y="420" width="1165" height="300" rx="14" fill="#FFFFFF" stroke="#8A94A3" stroke-width="1.5"/>
+<text x="88" y="462" font-size="22" font-weight="700" fill="#1C2430">How much of the answer comes from Apertus (200 test invoices, measured)</text>
+<circle cx="98" cy="504" r="9" fill="#B4232A"/>
+<text x="120" y="510" font-size="19" font-weight="700" fill="#B4232A">Apertus 70B</text>
+<text x="260" y="510" font-size="17" fill="#1C2430">94% of the 3,000 field values are exactly what it returned;</text>
+<text x="260" y="534" font-size="17" fill="#5B6676"> the other 6% were corrected by rules, always to a value printed on the invoice or its QR code.</text>
+<circle cx="98" cy="576" r="9" fill="#B4232A"/>
+<text x="120" y="582" font-size="19" font-weight="700" fill="#B4232A">Apertus 8B</text>
+<text x="260" y="582" font-size="17" fill="#1C2430">made all 200 pay / hold decisions, each with evidence and a reason;</text>
+<text x="260" y="606" font-size="17" fill="#5B6676"> the guardrail turned 12 of its "pay" answers into "hold", and can never approve.</text>
+<circle cx="98" cy="648" r="9" fill="#3D4A5C"/>
+<text x="120" y="654" font-size="19" font-weight="700" fill="#3D4A5C">Code</text>
+<text x="260" y="654" font-size="17" fill="#1C2430">check digits, arithmetic, database lookups: exact, free and auditable;</text>
+<text x="260" y="678" font-size="17" fill="#5B6676"> it verifies Apertus, it does not replace it.</text>
+</svg>
