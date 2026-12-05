@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InnovateZ demo kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm crew briefing, precise and plain, for five people recording in an hour
+   IDEA: the audit trail of one invoice, a route card stamped station by station
+   PICTURE: the six-station pipeline drawn as a line, the invoice travelling it, ending in a pay/hold stamp
+   COLOUR and TYPE: ice ground, ink text, one hot pink for "hold" and actions; Space Grotesk titles, Inter body
+   LAYOUT: pipeline band first, then the demo timeline, recording steps, slides, numbers, Q&A, checklist */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f4f9);--mut:light-dark(#3d5b67,#94b7c3);--card:light-dark(#f4fbfd,#0b3141);--line:light-dark(#b5d6e1,#1d4a5c);--hot:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:32px;margin-top:0}h3{font-size:20px;line-height:1.25}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.band.alt{background:var(--card)}
+p,li{max-width:70ch}.mut{color:var(--mut)}a{color:inherit;text-decoration-color:var(--hot);text-underline-offset:3px}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav a{padding:10px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}nav a:hover,nav a:focus-visible{background:var(--card);outline:2px solid var(--hot)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.fig{position:relative;min-height:300px;margin-top:18px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.idea{font-size:20px;font-family:"Space Grotesk";border-left:4px solid var(--hot);padding-left:14px;max-width:60ch}
+.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:0 20px;margin:0;padding:0;list-style:none}
+.tl li{display:contents}.tl .t{font:700 22px "Space Grotesk";white-space:nowrap;padding:14px 0;border-top:1px solid var(--line)}
+.tl .b{padding:14px 0;border-top:1px solid var(--line)}.tl .b em{display:block;font-style:normal;color:var(--mut);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.band.alt .card{background:var(--bg)}
+ol.steps li{margin:6px 0}
+pre{background:#06222e;color:#e4f4f9;border-radius:10px;padding:14px 16px;font-size:14px;margin:8px 0 4px;overflow-x:auto}
+.cp{font:600 14px Inter;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.cp:focus-visible{outline:2px solid var(--hot)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Space Grotesk"}td.n{text-align:right;white-space:nowrap;font-weight:600}
+details{border-top:1px solid var(--line);padding:12px 0}summary{font-weight:600;cursor:pointer;min-height:32px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--hot);color:#fff;font-weight:600;font-size:13px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.tl{grid-template-columns:5.5em minmax(0,1fr)}.tl .t{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.dot{animation:go 7s linear infinite}}
+@keyframes go{from{offset-distance:0%}to{offset-distance:100%}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band"><div class="wrap">
+<p class="mut">InnovateZ · Jeta, Gjergj, Egzona, Ardi, Olta · Hack Apertus Basel, Artificialy challenge · deadline 13:30 UTC</p>
+<h1>Our demo kit: record the 2-minute video and present the 10 slides</h1>
+<p class="idea">Apertus reads and explains. Code checks. Code can only block a payment, never approve one.</p>
+<div class="fig" id="pipe" role="img" aria-label="Pipeline: PDF, read page, extract with Apertus 70B, 35 checking rules, case file, fine-tuned Apertus 8B auditor, 14 payment controls, pay or hold"><svg></svg></div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections"><a href="#demo">Demo script</a><a href="#record">How to record</a><a href="#slides">Slides</a><a href="#numbers">Numbers</a><a href="#six">Organisers' questions</a><a href="#qa">Jury questions</a><a href="#submit">Submit checklist</a><a href="#files">Files</a></nav>
+
+<section class="band" id="demo"><div class="wrap">
+<h2>Demo script: 2 minutes, five beats</h2>
+<p class="mut">Each beat names what is on screen and what to say. Read it aloud twice before recording; it fits in 2:00 at a calm pace.</p>
+<ul class="tl">
+<li><span class="t">0:00</span><span class="b"><b>Slide 2, the problem.</b><em>"Accounts payable gets hundreds of invoices a month, in four languages, as PDFs, scans and phone photos. Some are wrong, some are fraud. Missing one means paying what should be blocked."</em></span></li>
+<li><span class="t">0:15</span><span class="b"><b>Slide 4, how it works.</b><em>"Apertus 70B reads every invoice into a strict form. Thirty-five rules check every value against what is printed. A fine-tuned Apertus 8B answers seven audit questions and explains its decision. Code can only block a payment."</em></span></li>
+<li><span class="t">0:40</span><span class="b"><b>Live example: invoice doc-ea01ca4f3e81.</b> Open <code>data/test/doc-ea01ca4f3e81.pdf</code> on the left and its line of <code>artefacts/test/audit_trail.jsonl</code> on the right.<em>"This invoice uses the name of a real supplier, but the company ID is not in our vendor list and the IBAN belongs to a different vendor. Held, and the clerk gets the reason in one sentence."</em></span></li>
+<li><span class="t">1:20</span><span class="b"><b>Slide 7, results.</b><em>"0.998 on the leaderboard from the pipeline alone. We reran everything from scratch this morning: OCR identical on 200 of 200 invoices, extraction on 199 of 200."</em></span></li>
+<li><span class="t">1:40</span><span class="b"><b>Slide 8, speed and memory.</b><em>"Open Swiss models on the company's own hardware. Both models already handle over 1,000 invoices an hour; the 8B fits one 24 GB GPU. No invoice leaves the building."</em></span></li>
+</ul>
+<div class="card" style="margin-top:20px">
+<h3>The line to show at 0:40 (real output, test set)</h3>
+<pre id="trail">{"id": "doc-ea01ca4f3e81", "model_decision": "not_pay", "final": "not_pay",
+ "reference_findings": ["UNKNOWN_VENDOR", "IBAN_BELONGS_TO_OTHER_VENDOR"],
+ "reason": "The invoice cannot be paid automatically because the issuer's UID is not
+  in Elsinore's vendor list, even though the name matches a registered vendor. ..."}</pre>
+<button class="cp" data-copy="trail">Copy</button>
+<p class="mut">Shortened for the screen; the file line also has split, source and veto fields.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="record"><div class="wrap">
+<h2>How to record it on Windows, in 15 minutes</h2>
+<div class="grid">
+<div class="card"><h3>1. Set up the screen</h3><ol class="steps">
+<li>Open <code>InnovateZ_Pitch.pdf</code> full screen (or <code>pitch/deck.html</code> in Chrome, press F11).</li>
+<li>Open <code>data/test/doc-ea01ca4f3e81.pdf</code> and VS Code with <code>artefacts/test/audit_trail.jsonl</code>; search <code>ea01</code>. Snap them side by side (Win + ←, Win + →).</li>
+<li>Close chat apps and notifications (Win + N, Do not disturb). Never show <code>.env</code>.</li></ol></div>
+<div class="card"><h3>2. Record</h3><ol class="steps">
+<li><b>Clipchamp</b> (built into Windows 11): Record & create → Screen and camera. Or <b>Snipping Tool</b> → Record (Win + Shift + R).</li>
+<li>One person speaks, one clicks. Use a headset microphone in a quiet room.</li>
+<li>Record each beat separately if it's easier; join them in Clipchamp and trim to under 2:00.</li></ol></div>
+<div class="card"><h3>3. Publish the link</h3><ol class="steps">
+<li>Upload to YouTube as <b>Unlisted</b> (or Google Drive with "anyone with the link").</li>
+<li>Open the link in a private window to check it plays without sign-in.</li>
+<li>Send the link to Claude: it goes into the report, then the PDF and ZIP are rebuilt.</li></ol></div>
+</div>
+<div class="card" style="margin-top:18px"><h3>Optional 10-second proof shot: the rerun gives the same file</h3>
+<p>In a terminal in the repo folder (offline, from the recorded answers):</p>
+<pre id="rep">uv run python scripts/reproduce.py</pre><button class="cp" data-copy="rep">Copy</button>
+<p class="mut">It prints IDENTICAL for each check. Only show it if there is time left; the five beats come first.</p></div>
+</div></section>
+
+<section class="band" id="slides"><div class="wrap">
+<h2>The 10 slides, and how to change them</h2>
+<table class="stack"><thead><tr><th>#</th><th>Slide</th><th>Who presents (suggested)</th></tr></thead><tbody>
+<tr><td>1</td><td>To pay, or not to pay (title, team)</td><td>Jeta</td></tr>
+<tr><td>2</td><td>The problem</td><td>Jeta</td></tr>
+<tr><td>3</td><td>Our solution: an automatic first check, with reasons</td><td>Gjergj</td></tr>
+<tr><td>4</td><td>How it works</td><td>Gjergj</td></tr>
+<tr><td>5</td><td>Apertus reads and explains; code verifies and can only block</td><td>Ardi</td></tr>
+<tr><td>6</td><td>Seven questions before any payment</td><td>Ardi</td></tr>
+<tr><td>7</td><td>Results</td><td>Egzona</td></tr>
+<tr><td>8</td><td>Speed and memory: on-prem, open models</td><td>Egzona</td></tr>
+<tr><td>9</td><td>Why a company would buy it</td><td>Olta</td></tr>
+<tr><td>10</td><td>With four more weeks</td><td>Olta</td></tr>
+</tbody></table>
+<p class="mut">Speaker split is only a suggestion; swap freely.</p>
+<div class="grid" style="margin-top:16px">
+<div class="card"><h3>Present</h3><p>Use <code>InnovateZ_Pitch.pdf</code>: it is the exact file in the ZIP. Arrow keys move between slides in any PDF viewer.</p></div>
+<div class="card"><h3>Edit a word</h3><p>The source is <code>pitch/deck.html</code>. Open it in VS Code, change the text, save. Then ask Claude to re-export the PDF and ZIP, so every copy stays the same. Keep any new number identical to the numbers table below.</p></div>
+<div class="card"><h3>Export yourself</h3><p>Open <code>pitch/deck.html</code> in Chrome → Ctrl + P → Save as PDF, Landscape, margins None, Background graphics on. Check it is still 10 pages.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="numbers"><div class="wrap">
+<h2>The numbers we say, and only these</h2>
+<p class="mut">If a judge asks for one that isn't here: "we didn't measure that." Never guess.</p>
+<table class="stack"><thead><tr><th>What</th><th>Number</th><th>Note</th></tr></thead><tbody>
+<tr><td>Kaggle public score, both final submissions</td><td class="n">0.99807</td><td>v10 (ref 59382057) and v6 (ref 59372077)</td></tr>
+<tr><td>Extraction, dev 240 / val 80</td><td class="n">0.9996 / 0.9990</td><td>labelled invoices</td></tr>
+<tr><td>Honest held-out estimate</td><td class="n">0.9798 / BA 0.914</td><td>lockbox opened once, v5: what to expect on unseen invoices</td></tr>
+<tr><td>Decision BA on val: 8B alone / with guardrail</td><td class="n">0.926 / 1.000</td><td>the guardrail catches the 8B's arithmetic slips</td></tr>
+<tr><td>Fresh rerun today</td><td class="n">200/200 · 199/200</td><td>OCR text identical · extraction identical</td></tr>
+<tr><td>Reader, Apertus 70B</td><td class="n">8.2 s median</td><td>single invoice; ~5,300/hour with 24 in parallel</td></tr>
+<tr><td>Auditor, Apertus 8B + LoRA</td><td class="n">~1,600/hour</td><td>one H200, incl. loading</td></tr>
+<tr><td>OCR on CPU</td><td class="n">~13 s/page</td><td>4 cores; the bottleneck. GPU OCR is the fix</td></tr>
+<tr><td>Memory (estimate, weights)</td><td class="n">16 GB · 70–140 GB</td><td>8B fits one 24 GB GPU · 70B: 70 GB FP8, 140 GB bf16</td></tr>
+<tr><td>Fine-tuning</td><td class="n">32 min · ~2.70 USD</td><td>LoRA r16, 2 epochs, one H200, 687 teacher traces</td></tr>
+</tbody></table>
+<p><b>4 seconds per invoice?</b> Not yet on shared hardware: the 70B takes 8.2 s on the shared gateway. Path: a dedicated vLLM server, OCR on GPU, and the long explanation only for held invoices. Each step must be re-measured on the 400 labelled invoices before we claim it.</p>
+</div></section>
+
+<section class="band" id="six"><div class="wrap">
+<h2>The organisers' six questions, answered in one breath each</h2>
+<table class="stack"><thead><tr><th>Question</th><th>Our answer</th><th>Where it is</th></tr></thead><tbody>
+<tr><td>How is it used in practice?</td><td>Every incoming invoice runs through it. Routine ones are marked pay. Every held invoice comes with a one-line reason, so the clerk checks one thing instead of re-reading the invoice.</td><td>Slides 3, 6</td></tr>
+<tr><td>How does it make the clerk's day easier?</td><td>The clerk only sees the exceptions, and each one says why (IBAN changed, already paid, VAT doesn't add up). Every decision has an audit trail.</td><td>Slide 6, demo 0:40</td></tr>
+<tr><td>Can it be extended or optimised?</td><td>A review screen for the clerk, with each correction becoming training data. OCR on GPU, a quantised 70B, an ERP connection. Another company only needs its own database: nothing in the code is specific to Elsinore.</td><td>Slide 10</td></tr>
+<tr><td>Deploy, VRAM, latency, 1,000 per hour?</td><td>On-prem, with vLLM and a local SQLite file. 8B: ~16 GB (one 24 GB GPU). 70B: 70 GB FP8 / 140 GB bf16 (VRAM figures are estimates). Measured: one invoice takes 8.2 s on the Reader plus the Auditor and checks. Measured: the Reader handles ~5,300/h and the Auditor ~1,600/h, so yes. The bottleneck is OCR on CPU (~7 × 4-core machines or one GPU).</td><td>Slide 8, report §2</td></tr>
+<tr><td>Is the report up to date?</td><td>Yes: it covers today's fresh rerun, the final submissions and the honest held-out estimate. Only the video link is missing.</td><td>InnovateZ_Report.pdf</td></tr>
+<tr><td>Can you sell it?</td><td>Mid-size Swiss companies process thousands of invoices a month by hand. It runs on their own hardware with Swiss open models: no invoice leaves the building, which is what regulated finance teams need.</td><td>Slide 9</td></tr>
+</tbody></table>
+<p class="mut"><b>Judging 1 (Artificialy, technical):</b> sections Numbers and Jury questions, slides 4–8, the evaluation story (lockbox 0.9798 / 0.914). <b>Judging 2 (partner jury, high level):</b> the 30-second story: "Apertus reads every invoice, code checks it, and the clerk only sees the exceptions, each with a reason. Open Swiss models, on your own hardware."</p>
+</div></section>
+
+<section class="band" id="qa"><div class="wrap">
+<h2>Jury questions, with our answers</h2>
+<details open><summary>Who really decides: Apertus or code?</summary><p>Every check runs on the fields Apertus 70B extracted. The 8B answers the checklist and writes the reason. Code controls can only turn pay into hold. On test, the 8B never held an invoice the controls passed; 13 times it said pay where a control failed (mostly VAT arithmetic), and the guardrail held them.</p></details>
+<details><summary>Why not just rules?</summary><p>Our rules-only baseline scored 0.859 extraction. Rules can't find a vendor name across hundreds of layouts in four languages; the 70B can. Rules check a found value exactly. Each does what it's good at.</p></details>
+<details><summary>Why not let Apertus read the page images?</summary><p>We measured it: 0.34 (70B) and 0.29 (8B) on 40 dev invoices. OCR plus 70B text: above 0.99.</p></details>
+<details><summary>Why fine-tune the 8B?</summary><p>On val: fine-tuned 8B BA 0.957, prompted 70B 0.947, prompted 8B 0.766. And it fits one 24 GB GPU.</p></details>
+<details><summary>How was it fine-tuned?</summary><p>240 dev invoices plus counterfactual copies with one fact changed (IBAN swapped, vendor blacklisted, already paid). Apertus 70B wrote step-by-step answers; we kept the 687 of 950 that matched the label. LoRA rank 16, 2 epochs, 32 minutes on one H200. Weights are public on Hugging Face.</p></details>
+<details><summary>Is it reproducible?</summary><p>Yes. The recorded answers rebuild v10 byte for byte. A full rerun from the PDFs today: OCR 200/200, extraction 199/200. The one difference (doc-ab2d) is model nondeterminism; we did not patch it, because a rule tuned on a test invoice is against the rules.</p></details>
+<details><summary>Did you use the test set?</summary><p>Answer honestly, it's in the report: we viewed some test images during development. One rule came from a test invoice, so we removed it. Two 1.00000 entries changed a test value; they are not selected. Our finals come from the pipeline only.</p></details>
+<details><summary>How do you deploy it on-prem?</summary><p>Point the Reader and Auditor at local vLLM servers in <code>.env</code>; OCR runs on CPU; the company database is a local SQLite file. <code>make predict</code> runs the whole chain on one machine, air-gapped if needed.</p></details>
+</div></section>
+
+<section class="band alt" id="submit"><div class="wrap">
+<h2>Before 13:30 UTC</h2>
+<table class="stack"><thead><tr><th>Task</th><th>Who</th><th>Status</th></tr></thead><tbody>
+<tr><td>Record the video, upload unlisted, send the link to Claude</td><td>Team</td><td><span class="pill">to do</span></td></tr>
+<tr><td>Claude puts the link in the report, rebuilds the PDF and ZIP, pushes</td><td>Claude</td><td>after the link</td></tr>
+<tr><td>Kaggle: tick only ref 59382057 (v10) and 59372077 (v6)</td><td>Team</td><td><span class="pill">to do</span></td></tr>
+<tr><td>Tell the organisers 59375881 and 59381581 are not ours to select</td><td>Team</td><td><span class="pill">to do</span></td></tr>
+<tr><td>Upload repo link, video link and ZIP to the Hack Apertus platform</td><td>Team</td><td><span class="pill">to do</span></td></tr>
+<tr><td>After the deadline: revoke every API key and token</td><td>Team</td><td>later</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="files"><div class="wrap">
+<h2>Files</h2>
+<p>Repository: <a href="https://github.com/gjergjquni/hackApertus">github.com/gjergjquni/hackApertus</a> (public). The full briefing is <a href="https://github.com/gjergjquni/hackApertus/blob/HEAD/docs/TEAM_BRIEFING.md">docs/TEAM_BRIEFING.md</a>; the deck source is <a href="https://github.com/gjergjquni/hackApertus/blob/HEAD/pitch/deck.html">pitch/deck.html</a>; the report is <a href="https://github.com/gjergjquni/hackApertus/blob/HEAD/technical_report.md">technical_report.md</a>.</p>
+<p>On the team laptop: <code>InnovateZ_Pitch.pdf</code>, <code>InnovateZ_Report.pdf</code> and <code>InnovateZ_submission.zip</code> in the repo folder. Fine-tuned weights: <a href="https://huggingface.co/aaaaardi/apertus-v1.5-8b-elsinore-auditor">aaaaardi/apertus-v1.5-8b-elsinore-auditor</a>.</p>
+</div></section>
+
+<script>{
+const s=document.querySelector('#pipe svg');
+const st=[["PDF","scan or digital"],["Read page","PP-OCRv5 + QR"],["Extract","Apertus 70B"],["Verify","35 rules"],["Case file","company DB"],["Audit","Apertus 8B + LoRA"],["Guardrail","14 controls"]];
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight,narrow=W<620;
+ const n=st.length,pad=narrow?30:60;let out='';
+ if(!narrow){const y=H*0.42,x=i=>pad+i*(W-2*pad-120)/(n-1);
+  out+=`<path id="rt" d="M${x(0)} ${y} H${W-pad-30}" stroke="currentColor" stroke-width="3" fill="none" opacity=".35"/>`;
+  st.forEach((v,i)=>{const X=x(i);out+=`<circle cx="${X}" cy="${y}" r="${i==2||i==5?16:11}" fill="${i==2||i==5?'#ff2e7e':'var(--card)'}" stroke="currentColor" stroke-width="2.5"/><text x="${X}" y="${y-30}" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="16" fill="currentColor">${v[0]}</text><text x="${X}" y="${y+40}" text-anchor="middle" font-size="13" fill="var(--mut)">${v[1]}</text>`});
+  const sx=W-pad-20;out+=`<g transform="translate(${sx-60},${y-34}) rotate(-6 60 34)"><rect width="120" height="68" rx="8" fill="none" stroke="#ff2e7e" stroke-width="3"/><text x="60" y="30" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="18" fill="#ff2e7e">PAY or</text><text x="60" y="52" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="18" fill="#ff2e7e">HOLD</text></g>`;
+  out+=`<rect class="dot" width="18" height="24" rx="3" x="-9" y="-12" fill="var(--ink)" style="offset-path:path('M${x(0)} ${y} H${W-pad-80}')"/>`;
+  out+=`<text x="${pad}" y="${H-16}" font-size="13" fill="var(--mut)">Pink = Apertus. Every other station is plain code; the last one can only block.</text>`;
+ }else{const x=50,y=i=>28+i*(H-70)/(n-1);
+  out+=`<path d="M${x} ${y(0)} V${y(n-1)}" stroke="currentColor" stroke-width="3" opacity=".35"/>`;
+  st.forEach((v,i)=>{out+=`<circle cx="${x}" cy="${y(i)}" r="${i==2||i==5?12:8}" fill="${i==2||i==5?'#ff2e7e':'var(--card)'}" stroke="currentColor" stroke-width="2"/><text x="${x+26}" y="${y(i)+5}" font-family="Space Grotesk" font-weight="700" font-size="15" fill="currentColor">${v[0]}<tspan fill="var(--mut)" font-family="Inter" font-weight="400" font-size="13"> · ${v[1]}</tspan></text>`});
+  out+=`<text x="${x+26}" y="${H-8}" font-family="Space Grotesk" font-weight="700" font-size="15" fill="#ff2e7e">→ pay or hold</text>`;}
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.color='var(--ink)';s.innerHTML=out};
+const ro=new ResizeObserver(draw);ro.observe(s);
+document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1800)}));
+}</script>
+</body></html>

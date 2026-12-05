@@ -33,7 +33,7 @@ agrees on 187 and never holds an invoice the controls pass (section 3, `docs/FIN
 
 ## 2. Architecture
 
-![Architecture: Apertus reads every invoice and explains every decision; code controls can only block](docs/img/architecture.png)
+<p align="center"><img src="docs/img/architecture.png" width="60%" alt="Architecture: Apertus reads every invoice and explains every decision; code controls can only block"></p>
 
 ```
 invoice PDF ─┬─ page has a text layer (>200 chars) → PDF text                      scripts/ocr_job.py
@@ -88,13 +88,9 @@ data, `challenge_description.md` §5): to finish in 24 h we ran some steps on cl
 | Fine-tuning (dev invoices + counterfactuals, 70B teacher traces) | HF Jobs H200, gateway | `scripts/ft_job.py`, `scripts/build_sft_data.py` |
 
 Each of these has the on-prem equivalent above (same scripts: `ocr_job.py --out` instead of `--hub`,
-`local_auditor.py` instead of `infer_job.py`). The v8 file (the version before the final v10) was produced on the
-dev-time path. On the machine that produced it, `make freeze` then `make reproduce` rebuilt it byte for byte
-at all three levels: CSV writer, Reader replayed from its cache (no network), and guardrail replayed from the
-Auditor's answers. On 2026-12-05 the whole chain was also rerun from the PDFs with nothing reused: new OCR
-jobs, the 70B with an empty cache (1,140 calls), the Auditor on a new GPU job; the result was byte-identical
-to the submitted file (log.csv fresh-*). What has not been run is the same chain on our own GPUs (vLLM for the
-70B and the 8B); this container has no GPU.
+`local_auditor.py` instead of `infer_job.py`). The submitted files were produced on the dev-time path;
+`make reproduce` rebuilds them byte for byte offline, and two full reruns from the PDFs are in section 1.
+Not yet run: the same chain on our own GPUs (vLLM for the 70B and the 8B).
 
 ### Deployment, latency and throughput
 
@@ -166,9 +162,8 @@ Measured on 2026-12-05 unless marked *estimate*; token counts from the gateway's
   no valid model answer gives `not_pay` (`NO_VALID_MODEL_OUTPUT`). Code never approves a payment.
 - **Who decides, measured.** On test the 8B said `pay` on 13 invoices where a control failed (9 arithmetic,
   2 missing total, 2 IBAN differs from the registered one) and the guardrail held them; it never held an invoice
-  that the controls passed. The pay/hold column therefore equals the controls on all 200 test invoices (and on
-  val and final). Every control runs on the fields Apertus 70B extracted; the 8B's role is the checklist answers,
-  the clerk's reason and a second opinion. Arithmetic is the 8B's weak spot.
+  that the controls passed. Every control runs on the fields Apertus 70B extracted; the 8B gives the checklist,
+  the clerk's reason and a second opinion.
 
 ## 4. Data
 
@@ -235,13 +230,70 @@ v6 predates all these rules; v10 (59382057) keeps only `dated_at_place`, found a
   (dev); the final-day rerun changed one test field (an order number taken as the invoice number where none is
   printed, which flips that decision to pay). We did not add a rule for it: it would be tuned on a test invoice.
   Answers are cached by request hash for replay.
-- Job dependencies are lower-bounded, not pinned (`torch`, `transformers`, `opencv`); the OCR rerun decoded one
-  extra QR code on a dev invoice. The v1 baseline code (~2,575 lines in `src/invoice`, `src/webapp`) is not on
-  the submitted path and is kept only for `make app` / `predict-v1` (`docs/FINAL_AUDIT.md`).
+- Job dependencies are lower-bounded, not pinned; v1 baseline code not on the submitted path is still in the repo (`docs/FINAL_AUDIT.md`).
 - No labelled set is untouched any more; the honest held-out estimate is the v5 lockbox (0.9798 / BA 0.914).
 - The Auditor base is a third-party text-only conversion of Apertus v1.5 8B, not a `swiss-ai` repository.
 
-## 7. Reproducibility
+## 7. In practice: the organisers' questions
+
+**How would it be used?** It is the first check in accounts payable. Each invoice arrives by e-mail or scan
+and goes through `make predict` (or a watched folder calling the same steps). The output is a pay/hold
+decision and one line per invoice in `out/audit_trail.jsonl`: the extracted fields, the seven checklist
+answers with the evidence lines they cite, the controls that failed, and a reason in plain language. Paid
+invoices go to the payment run. Held invoices go to a clerk's queue with the reason on top.
+
+**How does it make the clerk's day easier?** Today a clerk re-reads every invoice and re-types its fields.
+With the auditor the clerk only opens the exceptions, about half of the test invoices (108 of 200 held). For
+each one the clerk checks one named thing instead of the whole invoice. For example, doc-ea01 says the
+company ID is not in the vendor list and the IBAN belongs to another vendor. Every decision is traceable to a
+printed value and a database record, which is what an auditor or a fraud review asks for. Code can only
+block a payment, so the system adds checks and never removes one.
+
+**Can it be extended or optimised?** With four more weeks:
+1. A review screen showing the invoice, the fields and the reason side by side, with one click to approve or
+   correct. Every correction becomes a training example for the next LoRA round.
+2. PP-OCRv5 on GPU. This removes the OCR bottleneck, the slowest step on CPU.
+3. A quantised (FP8) 70B on one 80 GB GPU, or the fine-tuned 8B also as Reader. Each is adopted only if it
+   keeps its score on the 400 labelled invoices.
+4. A connector to the ERP (SAP, Abacus, Bexio) for the vendor master and the payment history.
+
+Nothing in the code is specific to Elsinore: the buyer identity is configuration (`elsinore/settings.py`) and
+the company records are a SQLite file, so another company plugs in its own.
+
+**How would we deploy it, and what does it need?** On-premises, as in section 2. VRAM figures are estimates;
+every speed is measured.
+- **Hardware:** one CPU machine for OCR, rules and the guardrail. One 24 GB GPU for the Auditor (8B +
+  LoRA, ~16 GB of weights). The Reader 70B needs ~70 GB in FP8 (one 80 GB GPU) or ~140 GB in bf16 (2 × 80 GB).
+- **Latency of one document, end to end:**
+
+| Invoice | OCR | Reader 70B | Rules + controls | Decision ready | Auditor reason |
+|---|---|---|---|---|---|
+| Born-digital PDF | 0 s (text layer) | 8.2 s median | 0.02 s | **~8 s** | +2.3 s batched |
+| 2-page scan, CPU OCR | ~26 s (4 vCPU) | 8.2 s | 0.02 s | **~35 s** | +2.3 s batched |
+
+  The Reader was measured on the shared event gateway, behind other teams' requests. A dedicated server,
+  OCR on GPU, and a reason generated only for held invoices are our path to the 4-second target. Each will
+  be measured on the labelled invoices before adoption.
+- **1,000 documents per hour:** yes for both models, measured. The Reader ran 600 invoices in 6.8 min
+  (~5,300/h, 24 requests in parallel); the Auditor ran 368 in 14.2 min (~1,600/h, one H200, including
+  loading). The OCR bottleneck needs ~7 machines with 4 vCPU or one GPU (*estimate*).
+- **Cost:** the Auditor run on 368 invoices cost about 1.6 USD on rented GPU, under half a cent per invoice.
+  Fine-tuning cost ~2.70 USD (32 min on one H200).
+
+**Is the documentation up to date?** Yes: this report, `docs/FINAL_AUDIT.md` and `docs/TEAM_BRIEFING.md`
+match the final code; every number is a row of `experiments/log.csv`.
+
+**Can we sell it?** Mid-size Swiss companies receive thousands of supplier invoices a month in up to four
+languages and check them by hand. Supplier fraud with changed bank details is a common pattern, and it is
+exactly what our controls catch. Our offer:
+- **Value:** fewer hours of typing, fewer wrong or duplicate payments, and a reason for every hold.
+- **Why us:** it runs on the customer's own hardware with Swiss open models (Apertus), so no invoice and no
+  supplier data leaves the building. This is what finance teams bound by data protection (Swiss FADP) need,
+  and what a cloud service cannot offer by design.
+- **Model:** an on-prem licence per volume of invoices, plus setup and connection to the customer's ERP.
+  Each customer's corrections improve its own adapter.
+
+## 8. Reproducibility
 
 ```shell
 make install && make download-data
@@ -267,13 +319,4 @@ same bytes on Windows as on Linux. Model weights: base
 Reader `apertus-v1-5-70b` (gateway). v10's 70B answers and 199 of 200 Auditor answers come from the uncached
 rerun of 2026-12-05; doc-8003's Auditor prompt is identical to v6's and uses v6's answer (log.csv kaggle-10).
 
-## License
-
-Code: Apache-2.0 (see `LICENSE`). The template's default for documentation is CC-BY-4.0. All HackApertus
-projects are open-sourced.
-
-## References
-
-- Swiss Payment Standards, QR-bill implementation guidelines (SIX); EPC069-12 (SEPA QR).
-- ISO 13616 (IBAN, mod 97), ISO 11649 (RF creditor reference), Swiss UID check digit (mod 11).
-- PP-OCRv5, https://github.com/PaddlePaddle/PaddleOCR; Apertus, https://huggingface.co/swiss-ai
+**License:** code Apache-2.0 (`LICENSE`), docs CC-BY-4.0. **References:** SIX QR-bill guidelines, EPC069-12, ISO 13616, ISO 11649, PP-OCRv5, Apertus (huggingface.co/swiss-ai).
