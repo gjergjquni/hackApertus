@@ -2,7 +2,7 @@
 
 # Hack Apertus Basel — Challenge Partner: Artificialy
 
-**InnovateZ**
+**InnovateZ** · Demo video: https://youtu.be/zMRgCw7jNH0
 
 Template repository for [Hack Apertus](https://hackapertus.ch/) submissions.
 Every project keeps the same layout, so organizers and judges find the same

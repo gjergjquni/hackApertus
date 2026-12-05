@@ -8,8 +8,8 @@ the failures, is a row of [experiments/log.csv](experiments/log.csv).
 - **Challenge:** To Pay, or Not to Pay, that is the question
 - **Event:** On-site Basel
 - **Team:** InnovateZ: Jeta, Gjergj, Egzona, Ardi, Olta
-- **Demo:** `link to video`
-- **License:** code Apache-2.0, docs CC-BY-4.0
+- **Demo video:** https://youtu.be/zMRgCw7jNH0
+- **Code:** https://github.com/gjergjquni/hackApertus (public; code Apache-2.0, docs CC-BY-4.0)
 - **Fine-tuned model (HF hub):** https://huggingface.co/aaaaardi/apertus-v1.5-8b-elsinore-auditor (revision `8fb7851c5559bd6d81c8f31c7cbc7394083fd38c`, public)
 
 ## 1. Summary
@@ -66,7 +66,7 @@ agrees on 187 and never holds an invoice the controls pass (section 3, `docs/FIN
 
 **Speed: what runs in parallel**
 
-- **OCR** was split over 24 CPU workers (600 invoices in 27 min), and over 14 workers on one PC today.
+- **OCR** was split over 24 CPU workers (600 invoices in 27 min), and over 14 workers on one PC on 2026-12-05.
 - **Reader:** 24 requests at once (~5,300/h), with the two views of an invoice sent together: 8.2 s per invoice
   instead of 17.5 s.
 - **Auditor:** batches of 16 on one GPU (~1,600/h); the decision is final after the 20 ms controls. Answers are cached by request hash.
@@ -74,13 +74,13 @@ agrees on 187 and never holds an invoice the controls pass (section 3, `docs/FIN
 **Proof and honesty**
 
 - A lockbox opened once gives the honest estimate on unseen invoices: 0.9798 extraction, 0.914 BA. Every run
-  is logged, failures included. Today's rerun from scratch matched (section 1).
+  is logged, failures included. The 2026-12-05 rerun from scratch matched (section 1).
 - We removed a score-raising rule found on a test invoice (giving up 0.99884) and did not patch a
   nondeterministic field found on rerun (section 5).
 
 ## 2. Architecture
 
-**Pipeline:** PDF → text layer or PP-OCRv5 + QR codes → Apertus 70B Reader → 35 grounding rules → case file from `elsinore.sqlite` → fine-tuned Apertus 8B Auditor → 14 block-only controls → `submission.csv`. Diagram: [docs/img/architecture.png](docs/img/architecture.png).
+**Pipeline:** PDF → text layer or PP-OCRv5 + QR codes → Apertus 70B Reader → 35 grounding rules → case file from `elsinore.sqlite` → fine-tuned Apertus 8B Auditor → 14 block-only controls → `submission.csv`. Diagram: [docs/img/architecture.png](https://github.com/gjergjquni/hackApertus/blob/HEAD/docs/img/architecture.png).
 
 
 ### Target architecture (mandatory)
