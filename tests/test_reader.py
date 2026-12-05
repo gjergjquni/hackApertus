@@ -108,6 +108,15 @@ def test_total_printed_nowhere_becomes_null():
     assert d.ex["total"] is None
 
 
+def test_total_equal_to_subtotal_must_be_printed_as_total():
+    d = draft("Dettaglio IVA   Imponibile   12 735.00\n0%   12 735.00   0.00", blank(subtotal=12735.0, total=12735.0))
+    R.total_not_the_subtotal(d)
+    assert d.ex["total"] is None
+    d = draft("Imponibile   5 300.00\nIVA 0%   0.00\nTotale fattura   5 300.00", blank(subtotal=5300.0, total=5300.0))
+    R.total_not_the_subtotal(d)
+    assert d.ex["total"] == 5300.0
+
+
 def test_vat_column_slip():
     text = "Subtotal   2'523.77\nVAT at 8.1 % on 31'157.63\nInvoice total   33'681.40 Fr."
     d = draft(text, blank(subtotal=2523.77, total=33681.40))

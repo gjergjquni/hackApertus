@@ -31,6 +31,14 @@ NUMBER_LABELS = (
     r"Invoice\s+(?:No\.?|Number|Nr\.?|#)",                                               # en
 )
 
+# Labels of the gross amount to pay ("total").
+TOTAL_LABELS = (
+    r"total", r"totale", r"gesamt", r"betrag", r"summe", r"endbetrag", r"zu\s+zahlen",   # en/de/it
+    r"montant", r"[àa]\s+payer", r"\bTTC\b",                                           # fr
+    r"importo", r"da\s+pagare",                                                         # it
+    r"amount\s+due", r"balance\s+due", r"payable",                                     # en
+)
+
 # Names of VAT, and the prepositions of "VAT 8.1 % on 31'157.63" (en on, de auf/von, fr sur/de, it su/di).
 VAT_WORDS = (r"VAT", r"MwSt\.?", r"MWST", r"TVA", r"IVA", r"USt\.?")
 BASE_PREPOSITIONS = ("on", "auf", "sur", "su", "di", "von", "de")
@@ -52,5 +60,6 @@ NUMBER_RE = re.compile(r"(?i)(?:" + _alt(NUMBER_LABELS) + r")\s*:?[ \t]+([A-Z]{0
 VAT_ON_BASE_RE = re.compile(
     r"(?i)\b(?:" + _alt(VAT_WORDS) + r")[^\d\n]{0,12}\d{1,2}(?:[.,]\d{1,2})?\s*%[^\d\n]{0,4}"
     r"\b(?:" + _alt(BASE_PREPOSITIONS) + r")\b\s*(?:" + _alt(CURRENCY_TOKENS) + r")?\s*" + AMOUNT)
+TOTAL_LINE_RE = re.compile(r"(?i)" + _alt(TOTAL_LABELS))
 TERM_RE = re.compile(r"(\d{1,3})\s*(?:" + _alt(DAY_WORDS) + r")", re.I)
 RATE_RE = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?)\s?%")

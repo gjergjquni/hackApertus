@@ -28,7 +28,7 @@ from ..settings import Buyer
 from .amounts import ROUNDED_VAT, SAME_AMOUNT, SUMS_CLOSE, is_printed, parse_amount, printed_amounts, vat_of
 from .identifiers import (IBAN_LENGTH, UID_FRAGMENT_RE, UID_RE, digits_in_text, format_uid, is_subsequence,
                           printed_ibans, printed_reference, printed_uids)
-from .lexicon import CURRENCY_MARKS, NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, VAT_ON_BASE_RE
+from .lexicon import CURRENCY_MARKS, NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, TOTAL_LINE_RE, VAT_ON_BASE_RE
 
 # Similarity thresholds (difflib ratio) for "the same word, read differently".
 IBAN_SIMILAR = 0.80          # a printed IBAN replaces the read one only if it is this close
@@ -274,6 +274,21 @@ def printed_total(d: Draft) -> None:
         d.ex["total"] = None
 
 
+def total_not_the_subtotal(d: Draft) -> None:
+    """A total equal to the subtotal (0% VAT) must itself be printed as a total: on a line with a total
+    label, or as the QR-bill amount. Otherwise the model copied the net amount into a total the invoice
+    does not print, and the total is null. (Totals that differ from the subtotal are not held to this:
+    layouts often print the label and the amount on different rows.)"""
+    tot, st = d.ex.get("total"), d.ex.get("subtotal")
+    if tot is None or st is None or abs(tot - st) >= SAME_AMOUNT:
+        return
+    if d.qr and d.qr.get("amount") and abs(float(d.qr["amount"]) - tot) < SAME_AMOUNT:
+        return
+    if not any(is_printed(tot, line) for line in d.text.split("\n") if TOTAL_LINE_RE.search(line)):
+        d.note(f"total {tot} equals the subtotal and is printed only as a net amount -> null")
+        d.ex["total"] = None
+
+
 def _reconciles(rows, st, tot) -> bool:
     if not rows or tot is None:
         return False
@@ -376,7 +391,7 @@ RULES = (
     iban_from_qr, structured_reference, swiss_uid, currency_from_qr,       # identifiers vs QR payload
     vat_summary, subtotal_from_bases, skipped_vat_base,                    # VAT rows and net amount
     date_order, printed_iban, due_from_term, house_number,
-    labelled_subtotal, vat_column_slip, printed_total,                     # amounts as printed
+    labelled_subtotal, vat_column_slip, printed_total, total_not_the_subtotal,   # amounts as printed
     reconciled_vat, completed_uid, reference_in_text, number_after_label,
     printed_currency, city_as_printed,
 )
