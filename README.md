@@ -1,8 +1,8 @@
-> **System overview:** see [`docs/SYSTEM.md`](docs/SYSTEM.md): architecture, models, data, rules, measurements, how to run.
+> **Run it from scratch on a new machine:** [`START_HERE.md`](START_HERE.md). System overview: [`docs/SYSTEM.md`](docs/SYSTEM.md); final audit: [`docs/FINAL_AUDIT.md`](docs/FINAL_AUDIT.md).
 
 # Hack Apertus Basel — Challenge Partner: Artificialy
 
-`team name`
+**InnovateZ**
 
 Template repository for [Hack Apertus](https://hackapertus.ch/) submissions.
 Every project keeps the same layout, so organizers and judges find the same
@@ -17,7 +17,7 @@ PDF → text layer, or **PP-OCRv5** (open weights, CPU) for scans and photos, pl
 QR payload → **Apertus v1.5 70B Reader** fills the extraction under a strict JSON schema → 35 grounding
 rules check every value against what is printed and against the standards (check digits) → a case file
 of facts from the company records → **fine-tuned Apertus v1.5 8B Auditor** answers a 7-question
-checklist and decides → a guardrail of 14 payment controls can turn a `pay` into `not_pay`, never the
+checklist and explains the decision → a guardrail of 14 payment controls can turn a `pay` into `not_pay`, never the
 reverse. Kaggle public score of the committed `submission.csv` (v10, final): **0.99807**. Architecture, models
 and every measurement: [docs/SYSTEM.md](docs/SYSTEM.md), [technical_report.md](technical_report.md),
 [experiments/log.csv](experiments/log.csv).
@@ -40,8 +40,7 @@ event we ran OCR and the Auditor on Hugging Face Jobs for speed; those targets a
 
 Code: `src/elsinore` (the shipped system), `scripts/` (its stages), `src/invoice` (the v1 baseline,
 `make predict-v1`; the shipped Reader still imports its check-digit, QR and JSON helpers), `src/webapp`
-(a local demo app on the v1 pipeline). `structured/test/` is the v1 structured output, used only by
-Kaggle submission 1.
+(a local demo app on the v1 pipeline).
 
 ## 🎯 The Challenge
 

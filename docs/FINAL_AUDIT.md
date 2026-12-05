@@ -19,7 +19,7 @@ Each step was run again with no reuse of earlier outputs:
 
 Yes. Four independent checks:
 1. Kaggle's API lists our v8 submission (ref 59374020, team InnovateZ) at public score **0.99884**, 89,644 bytes.
-2. Our `submission.csv` and `backup/submission_v8_0.99884.csv` are 89,644 bytes with the same sha256.
+2. Our v8 file (`backup/superseded/submission_v8_0.99884.csv`, the committed `submission.csv` before v10) is 89,644 bytes.
 3. The fresh run from the PDFs in section 1 produces exactly that file again.
 4. `make reproduce` (offline, from the frozen artefacts) produces exactly that file again.
 
