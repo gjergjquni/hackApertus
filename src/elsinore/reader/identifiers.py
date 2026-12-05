@@ -91,27 +91,33 @@ _RF_HEAD = re.compile(r"RF\d{2}(?:[ \t]{1,3}[0-9A-Z]{1,4}(?![0-9A-Z]))*")
 _GROUP = re.compile(r"(?<![\w\-.])[0-9A-Z]{1,4}(?![\w\-.])")
 
 
+def _leading_groups(cell: str) -> list[str]:
+    """The contiguous 1-4 character groups a cell starts with ("3495 0993 Web" -> ["3495", "0993"])."""
+    groups, end = [], 0
+    for g in _GROUP.finditer(cell):
+        if cell[end:g.start()].strip(" "):
+            break
+        groups.append(g.group(0))
+        end = g.end()
+    return groups
+
+
 def wrapped_rf_references(text: str) -> list[str]:
     """RF references broken across lines ("Causale: RF71 0352 4150" / "6555"): the groups on the reference's
-    line plus the first 1-4 groups at the start of the next line. Few candidates per reference, so the
-    mod-97 check is meaningful; only valid ones are returned."""
+    line plus the first 1-4 groups that start the next line, or start one of its cells (multi-column
+    layouts print the continuation under the reference, beside other text). Few candidates per
+    reference, so the mod-97 check is meaningful; only valid ones are returned."""
     lines = text.split("\n")
     out = []
     for k, line in enumerate(lines[:-1]):
         for m in _RF_HEAD.finditer(line):
-            nxt = lines[k + 1].strip()
-            groups = []
-            for g in _GROUP.finditer(nxt):
-                if nxt[:g.start()].strip(" ") and not groups:   # the continuation starts the line ...
-                    break
-                if groups and nxt[groups[-1][1]:g.start()].strip(" "):   # ... and is contiguous groups
-                    break
-                groups.append((g.group(0), g.end()))
             head = compact(m.group(0))
-            for j in range(1, min(4, len(groups)) + 1):
-                c = head + "".join(x for x, _ in groups[:j])
-                if len(c) <= 25 and reference_ok(c):
-                    out.append(c)
+            for cell in re.split(r" {3,}|\t", lines[k + 1].strip()):
+                groups = _leading_groups(cell.strip())
+                for j in range(1, min(4, len(groups)) + 1):
+                    c = head + "".join(groups[:j])
+                    if len(c) <= 25 and reference_ok(c):
+                        out.append(c)
     return out
 
 

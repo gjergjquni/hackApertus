@@ -176,6 +176,24 @@ def number_after_label(d: Draft) -> None:
         d.note(f"number {v!r} printed after an invoice-number label")
 
 
+_GLUED_LABEL = re.compile(r"(?i)(?:invoice|rechnung|facture|fattura)\s*(?:no|nr|n|#)?[.:°#]?\s*")
+
+
+def glued_number_label(d: Draft) -> None:
+    """OCR glued the label to the number ("INV0ICEN0.2025-0027"): strip the label (O read as 0 allowed)
+    when the rest is printed on its own."""
+    n = d.ex.get("number")
+    if not n:
+        return
+    m = _GLUED_LABEL.match(re.sub(r"0", "O", n[:14]).replace("O", "o"))
+    if not m:
+        return
+    rest = n[m.end():].strip(" .:#")
+    if rest and re.search(r"\d", rest) and re.search(r"(?<![\w/\-])" + re.escape(rest) + r"(?![\w/])", d.text):
+        d.ex["number"] = rest
+        d.note(f"number {n!r} -> {rest!r} (invoice-number label glued to it)")
+
+
 def is_other_number(n: str, layout_text: str) -> bool:
     """n is printed right after an order, PO, delivery-note or customer label (and never after an
     invoice-number label) in the layout text, where a label and the value beside it belong together."""
@@ -400,6 +418,6 @@ RULES = (
     vat_summary, subtotal_from_bases, skipped_vat_base,                    # VAT rows and net amount
     date_order, printed_iban, due_from_term, house_number,
     labelled_subtotal, vat_column_slip, printed_total, total_not_the_subtotal,   # amounts as printed
-    reconciled_vat, completed_uid, reference_in_text, number_after_label,
+    reconciled_vat, completed_uid, reference_in_text, number_after_label, glued_number_label,
     printed_currency, city_as_printed,
 )

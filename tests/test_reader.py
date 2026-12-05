@@ -224,3 +224,21 @@ def test_number_comes_from_the_layout_view(tmp_path):
 
     r = Reader(llm=llm, settings=Settings(root=tmp_path), registered=[]).read(doc)
     assert r.extraction["number"] == "7" and any("layout view" in n for n in r.notes)
+
+
+def test_wrapped_reference_continued_in_a_cell_of_the_next_row():
+    text = "6987 Caslano   regazzoni.ch   Causale: RF58 0852\nWeb www.ruffoni-   3495 0993\nregazzoni.ch"
+    assert printed_reference(text) == "RF58085234950993"
+
+
+def test_glued_invoice_number_label_is_stripped():
+    ex = blank()
+    ex["number"] = "INV0ICEN0.2025-0027"
+    d = draft("INV0ICEN0.2025-0027· PAY BY 11.06.25", ex)
+    R.glued_number_label(d)
+    assert d.ex["number"] == "2025-0027"
+    ex = blank()
+    ex["number"] = "INV-2025-001"                   # a prefix that is part of the number stays
+    d = draft("Invoice No. INV-2025-001", ex)
+    R.glued_number_label(d)
+    assert d.ex["number"] == "INV-2025-001"
