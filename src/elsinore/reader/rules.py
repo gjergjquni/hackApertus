@@ -302,6 +302,19 @@ def printed_subtotal(d: Draft) -> None:
         d.ex["subtotal"] = bases
 
 
+def subtotal_not_the_vat(d: Draft) -> None:
+    """The amount read as subtotal is the VAT (a label beside the wrong column: "Net total 6'069.64"
+    where 6'069.64 is the VAT): the sum of the VAT bases, when bases + VAT = total."""
+    st, tot = d.ex.get("subtotal"), d.ex.get("total")
+    vat = d.vat_total
+    if st is None or tot is None or vat is None or not d.rows or abs(st - vat) >= SAME_AMOUNT:
+        return
+    bases = round(sum(r["base"] for r in d.rows), 2)
+    if abs(bases - st) >= SAME_AMOUNT and abs(bases + vat - tot) <= SUMS_CLOSE:
+        d.note(f"subtotal {st} is the VAT amount -> {bases} (sum of VAT bases; + VAT = total)")
+        d.ex["subtotal"] = bases
+
+
 def labelled_subtotal(d: Draft) -> None:
     """The subtotal is the amount printed next to a net-amount label, if exactly one distinct amount is
     (an amount equal to a VAT row's VAT is not a net amount)."""
@@ -547,6 +560,6 @@ RULES = (
     vat_summary, subtotal_from_bases, skipped_vat_base,                    # VAT rows and net amount
     date_under_label, date_order, printed_iban, the_printed_iban, iban_grounded, due_from_term, house_number,
     labelled_subtotal, vat_column_slip, printed_total, total_not_the_subtotal,   # amounts as printed
-    reconciled_vat, printed_subtotal, completed_uid, reference_in_text, number_has_a_digit, number_after_label, glued_number_label,
+    reconciled_vat, printed_subtotal, subtotal_not_the_vat, completed_uid, reference_in_text, number_has_a_digit, number_after_label, glued_number_label,
     printed_currency, zip_before_city, city_as_printed, legal_form, name_in_one_cell, name_with_legal_form, text_values_trimmed,
 )

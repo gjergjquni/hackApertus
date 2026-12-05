@@ -375,3 +375,12 @@ def test_name_copied_across_two_cells():
     R.text_values_trimmed(d)
     assert d.ex["issuer"]["name"] == "Industrieservice Jacoby S.à r.l."
     assert d.ex["issuer"]["address"]["house_number"] == "46"
+
+
+def test_subtotal_that_is_the_vat_amount():
+    ex = blank()
+    ex.update(subtotal=6069.64, total=81003.44)
+    d = draft("VAT summary   Net total   6'069.64\n8.1%   74'933.80   6'069.64   Invoice total   Fr. 81'003.44", ex)
+    d.rows = [{"rate_percent": 8.1, "base": 74933.8, "amount": 6069.64}]
+    R.subtotal_not_the_vat(d)
+    assert d.ex["subtotal"] == 74933.8
