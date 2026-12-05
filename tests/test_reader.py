@@ -264,3 +264,11 @@ def test_legal_form_misread_by_an_accent():
     d = draft("", ex)
     R.legal_form(d)
     assert d.ex["issuer"]["name"] == "Ruchet Precision Sàrl"
+
+
+def test_city_cut_off_at_the_page_edge_does_not_vote():
+    ex = blank()
+    ex["issuer"]["address"].update(zip="2300", city="La Chaux-de-Fonds")
+    d = draft("2300 La Chaux-de-Fonds\nRue du Simplon 26 CH-2300 La Chaux-de-Fon\nRue du Simplon 26 CH-2300 La Chaux-de-Fon", ex)
+    R.city_as_printed(d)
+    assert d.ex["issuer"]["address"]["city"] == "La Chaux-de-Fonds"

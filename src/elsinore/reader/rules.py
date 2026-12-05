@@ -420,7 +420,7 @@ def house_number(d: Draft) -> None:
 def city_as_printed(d: Draft) -> None:
     """The city is kept as printed after the postcode, typos included. A printed typo repeats the same way
     on every address block; an OCR misread does not. So the spellings after the postcode vote, and the
-    model's reading wins ties."""
+    model's reading wins ties. A beginning of the city (a footer cut off at the page edge) does not vote."""
     a = d.ex["issuer"]["address"]
     z, city = a.get("zip"), a.get("city")
     if not z or not city:
@@ -428,6 +428,8 @@ def city_as_printed(d: Draft) -> None:
     votes = Counter()
     for m in re.finditer(r"(?<!\d)" + re.escape(z) + r"\s+([A-Za-zÀ-ÿ'’.\- ]+?)(?:\s{2,}|\s*[·|,•]|$)", d.text, re.M):
         cand = m.group(1).strip()
+        if city.startswith(cand) and cand != city:      # cut off at the page edge, not a printed spelling
+            continue
         if cand and difflib.SequenceMatcher(None, cand.lower(), city.lower()).ratio() >= CITY_SIMILAR:
             votes[cand] += 1
     if not votes:
