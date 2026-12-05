@@ -341,7 +341,7 @@ def house_number(ex, text, notes):
 
 AMT = r"(\d{1,3}(?:[' ’.,\s]\d{3})*(?:[.,]\d{2}|\.[-–])|\d+(?:[.,]\d{2}|\.[-–]))"  # "12'500.-" = whole francs
 SUBTOTAL_LABEL = re.compile(r"(?i)(sub\s?-?total|zwischensumme|nettobetrag|total\s+(?:excl|exkl|hors|net|before|ohne|senza|imponibile|ht)|"
-                            r"sous-total|totale\s+imponibile|imponibile\s+totale|netto\s?total|total\s+netto)[^\d\n]{0,40}" + AMT)
+                            r"sous-total|totale\s+imponibile|imponibile\s+totale|netto\s?total|net\s+total|totale?\s+(?:netto|escl)|imponibile)[^\d\n]{0,40}" + AMT)
 
 
 def amount(s):
@@ -377,11 +377,35 @@ def grounded_amounts(ex, text, q, rows, notes):
     if len(labelled) == 1 and ex.get("subtotal") != labelled[0]:
         notes.append(f"subtotal {ex.get('subtotal')} -> {labelled[0]} (printed next to the subtotal label)")
         ex["subtotal"] = labelled[0]
+    base_on(ex, text, rows, notes)
     tot = ex.get("total")
     q_amt = float(q["amount"]) if q and q.get("amount") else None
     if tot is not None and not amount_printed(tot, text) and (q_amt is None or abs(q_amt - tot) > 0.005):
         notes.append(f"total {tot} is printed nowhere (not grounded) -> null")
         ex["total"] = None
+
+
+VAT_ON = re.compile(r"(?i)\b(?:VAT|MwSt\.?|MWST|TVA|IVA|USt\.?)[^\d\n]{0,12}\d{1,2}(?:[.,]\d{1,2})?\s*%[^\d\n]{0,4}"
+                    r"\b(?:on|auf|sur|su|di|von|de)\b\s*(?:CHF|EUR|Fr\.|€)?\s*" + AMT)
+
+
+def base_on(ex, text, rows, notes):
+    """'Subtotal 2'523.77 / VAT 8.1 % on 31'157.63': when the amount read as the subtotal is exactly the VAT on a
+    printed base (rate x base), the value column slipped by one row in the layout; the base is the subtotal.
+    A subtotal that is merely wrong (printed faults are kept) is never touched."""
+    st = ex.get("subtotal")
+    if st is None:
+        return
+    for m in VAT_ON.finditer(text):
+        rate = re.search(r"(\d{1,2}(?:[.,]\d{1,2})?)\s*%", m.group(0))
+        try:
+            r, base = float(rate.group(1).replace(",", ".")), amount(m.group(1))
+        except (ValueError, AttributeError):
+            continue
+        if base != st and abs(round(base * r / 100, 2) - st) <= 0.011:
+            notes.append(f"subtotal {st} -> {base} ({st} is the {r}% VAT on the printed base {base})")
+            ex["subtotal"] = base
+            return
 
 
 REF_RE = re.compile(r"RF\d{2}(?:\s{0,3}[0-9A-Z]{1,4}){1,7}|\d{2}(?:\s{0,3}\d{5}){5}")
@@ -408,19 +432,26 @@ def printed_currency(ex, text, notes):
 
 
 def city_after_zip(ex, text, notes):
+    """The city is kept as printed after the postcode, typos included (the labels do). A printed typo repeats
+    the same way on every address block; an OCR misread does not. So the spellings after the postcode vote,
+    and the model's reading wins ties."""
     a = ex["issuer"]["address"]
     z, city = a.get("zip"), a.get("city")
     if not z or not city:
         return
     import difflib
+    from collections import Counter
+    votes = Counter()
     for m in re.finditer(r"(?<!\d)" + re.escape(z) + r"\s+([A-Za-zÀ-ÿ'’.\- ]+?)(?:\s{2,}|\s*[·|,•]|$)", text, re.M):
         cand = m.group(1).strip()
-        if cand and cand != city and difflib.SequenceMatcher(None, cand.lower(), city.lower()).ratio() >= 0.75:
-            notes.append(f"city {city!r} -> {cand!r} (as printed after the postcode)")
-            a["city"] = cand
-            return
-        if cand == city:
-            return
+        if cand and difflib.SequenceMatcher(None, cand.lower(), city.lower()).ratio() >= 0.75:
+            votes[cand] += 1
+    if not votes:
+        return
+    best, n = votes.most_common(1)[0]
+    if best != city and n > votes.get(city, 0):
+        notes.append(f"city {city!r} -> {best!r} (as printed after the postcode, {n}x)")
+        a["city"] = best
 
 
 def load_ocr(paths):
