@@ -14,7 +14,7 @@ Timing at a glance:
 | 4 | How it works | 1:40 | 1:00 |
 | 5 | Apertus reads, code verifies | 2:40 | 0:50 |
 | 6 | Seven questions | 3:30 | 0:50 |
-| 7 | Results and how we measured | 4:20 | 1:00 |
+| 7 | Results: measured at every step | 4:20 | 1:00 |
 | 8 | Deployment | 5:20 | 0:40 |
 | 9 | Why a company would buy it | 6:00 | 0:30 |
 | 10 | Next steps, thank you | 6:30 | 0:30 |
@@ -87,21 +87,21 @@ If you run long, cut the lines marked *(optional)*.
 > different and the IBAN belongs to another vendor. That is a classic impersonation. The system holds it and
 > tells the clerk exactly that, in one sentence.
 
-## 7 · Results, and how we got there (4:20 – 5:20)
+## 7 · Results: measured at every step, honest about the rest (4:20 – 5:20)
 
 > On the Kaggle public leaderboard we score **0.99807**, with extraction accuracy multiplied by decision
-> accuracy.
+> accuracy. The table shows how we got there. A classic OCR-plus-rules baseline reached 0.86 on extraction.
+> Our first submission scored 0.54. Adding PP-OCRv5 and the Apertus 70B Reader took us to 0.98, and
+> general fixes took us to 0.998.
 >
-> We care just as much about how we got there. We started from a classic OCR-plus-rules baseline: 0.86 extraction,
-> 0.88 decisions. Our first Kaggle submission scored 0.54. We split the 400 labelled invoices **by vendor**
-> into development, validation and a locked-away set. Every change was measured on validation and logged.
-> *(optional)* Two prompt rewrites made things worse, so we rejected them.
+> We split the 400 labelled invoices **by vendor** into development, validation and a locked-away set.
+> Every run, including the failures, is logged. *(optional)* Two prompt rewrites made things worse, so we rejected them.
 >
-> We opened the locked-away set once to get an honest estimate on unseen invoices: 0.98 extraction and 0.91
-> decisions. That is the number we would quote to a customer, not the leaderboard.
+> We opened the locked-away set once: 0.98 extraction and 0.91 decisions. That is the number we would quote to a
+> customer, not the leaderboard.
 >
-> And it is reproducible. A full rerun from the PDFs, with fresh OCR, an empty cache and the Auditor on a new GPU,
-> gives the submitted file **byte for byte**.
+> A full rerun from the PDFs gives the submitted file **byte for byte**. And one more thing: we had a rule that
+> raised our score to 0.9988, but we had found it on a test invoice. So we removed it. **Rules over rank.**
 
 ## 8 · Deployment (5:20 – 6:00)
 
@@ -133,6 +133,8 @@ If you run long, cut the lines marked *(optional)*.
 - **"Does Apertus really decide, or do your rules?"** In the submitted file the pay/hold column equals the code
   controls on all 200 test invoices. But every control runs on fields the 70B extracted, and the 8B gives the
   checklist answers and the reason. We say it plainly: Apertus reads and explains, and code can only block.
+- **"Why is your score below some other teams' 1.000?"** We removed a rule found on a test invoice (0.99884 → 0.99807),
+  and we never edited a value by hand. Our final submissions are v6 and v10, and every answer comes from the pipeline.
 - **"Isn't 0.998 overfitted?"** Our honest estimate on unseen invoices is 0.98 extraction and 0.91 decisions
   (the locked-away set, opened once). We disclose that test invoices were looked at during development
   (technical report, rule 6c).
