@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>InnovateZ: To Pay, or Not to Pay</title>
+<style>
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Helvetica,Arial,sans-serif;color:#1c2430}
+.s{width:1280px;height:720px;padding:56px 72px;position:relative;page-break-after:always;overflow:hidden;background:#fff}
+.s:last-child{page-break-after:auto}
+h1{font-size:46px;margin:0 0 14px;line-height:1.1}
+h2{font-size:36px;margin:0 0 28px;line-height:1.15}
+.k{color:#b4232a}
+.sub{font-size:22px;color:#5b6676;margin:0 0 26px}
+p,li{font-size:23px;line-height:1.42;margin:0 0 10px}
+ul{padding-left:28px;margin:0}
+.foot{position:absolute;bottom:26px;left:72px;right:72px;font-size:14px;color:#8a94a3;display:flex;justify-content:space-between}
+.cols{display:flex;gap:36px}.cols>div{flex:1}
+.card{border:2px solid #d5dae1;border-radius:14px;padding:22px 24px;background:#f7f8fa}
+.card.ap{border-color:#b4232a;background:#fbeaea}
+.big{font-size:64px;font-weight:700;color:#b4232a;line-height:1}
+.lbl{font-size:19px;color:#5b6676;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:20px}
+td,th{border-bottom:1px solid #d5dae1;padding:9px 10px;text-align:left}
+th{color:#5b6676;font-weight:600}
+.q{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px}
+.q div{font-size:21px;padding:8px 0;border-bottom:1px solid #e6e9ee}
+.quote{font-size:21px;font-style:italic;background:#f3f5f8;border-left:5px solid #b4232a;padding:16px 20px;margin:10px 0}
+.tag{display:inline-block;font-size:16px;font-weight:700;padding:3px 10px;border-radius:6px;color:#fff;background:#b4232a;margin-right:8px}
+.tag.g{background:#3d4a5c}
+.title{background:#1c2430;color:#fff}
+.title .sub{color:#c5ccd6}.title .foot{color:#8a94a3}
+</style></head><body>
+
+<section class="s title">
+ <div style="margin-top:150px">
+  <p style="font-size:22px;color:#e89a9e;margin-bottom:18px;letter-spacing:1px">HACK APERTUS BASEL · ARTIFICIALY CHALLENGE</p>
+  <h1 style="font-size:60px">To pay, or not to pay:<br>an invoice auditor built on Apertus</h1>
+  <p class="sub" style="font-size:26px;margin-top:24px">Reads every invoice, checks it, decides pay or hold and explains why. On-prem, open models only.</p>
+  <p style="font-size:24px;margin-top:40px"><b>InnovateZ</b> &nbsp;·&nbsp; Gjergj, Jeta, Egzona, Ardi, Olta &nbsp;·&nbsp; Kaggle public score 0.99884</p>
+ </div>
+ <div class="foot"><span>github.com/gjergjquni/hackApertus</span><span>1</span></div>
+</section>
+
+<section class="s">
+ <h2>The problem</h2>
+ <div class="quote">"Every month the accounts-payable team receives a large volume of vendor invoices, in several languages and several formats ... some invoices carry clerical errors, and some are attempts at fraud. Spotting these by eye is slow, and a single missed error can mean paying something that should have been blocked."</div>
+ <p style="font-size:17px;color:#8a94a3;margin-bottom:24px">Artificialy, challenge brief</p>
+ <ul>
+  <li>Elsinore Research AG, Basel: the employee who checked every invoice has left.</li>
+  <li>German, French, Italian, English; digital PDFs, scans and phone photos.</li>
+  <li>Sensitive data: it must run <b>on-prem</b>, on <b>Apertus</b>.</li>
+ </ul>
+ <div class="foot"><span>InnovateZ</span><span>2</span></div>
+</section>
+
+<section class="s">
+ <h2>Our solution: an automatic first check, with reasons</h2>
+ <div class="cols">
+  <div class="card"><p style="font-size:26px;font-weight:700;margin-bottom:12px">In</p><p>An invoice PDF, in any of the four languages, clean or photographed.</p></div>
+  <div class="card ap"><p style="font-size:26px;font-weight:700;margin-bottom:12px" class="k">Apertus</p><p>Reads it, answers seven audit questions, and explains the decision.</p></div>
+  <div class="card"><p style="font-size:26px;font-weight:700;margin-bottom:12px">Out</p><p>The invoice fields, <b>pay</b> or <b>hold</b>, and a plain-language reason for every hold.</p></div>
+ </div>
+ <ul style="margin-top:34px">
+  <li>Routine invoices from known vendors go straight through.</li>
+  <li>The clerk only sees the doubtful ones, and is told exactly what to check.</li>
+ </ul>
+ <div class="foot"><span>InnovateZ</span><span>3</span></div>
+</section>
+
+<section class="s">
+ <h2>How it works</h2>
+ <img src="../docs/img/architecture.png" style="width:100%;margin-top:-8px">
+ <div class="foot"><span>Red: Apertus. Grey: code that verifies. Green: what the clerk gets.</span><span>4</span></div>
+</section>
+
+<section class="s">
+ <h2>Apertus reads and explains; code verifies and can only block</h2>
+ <div class="cols" style="margin-bottom:30px">
+  <div class="card ap"><div class="big">94%</div><div class="lbl">of the 3,000 test field values are exactly what <b>Apertus 70B</b> returned. Rules changed the other 6%: 120 to a value printed on the invoice, 57 to empty (the model's value was printed nowhere), 4 completed from the company records.</div></div>
+  <div class="card ap"><div class="big">187/200</div><div class="lbl">decisions where <b>Apertus 8B</b> (fine-tuned by us) agrees with the code controls; every one comes with evidence and a reason for the clerk.</div></div>
+  <div class="card"><div class="big" style="color:#3d4a5c">13</div><div class="lbl">invoices the 8B would have paid that the guardrail held (mostly VAT arithmetic). Code can block a payment, never approve one.</div></div>
+ </div>
+ <p style="font-size:20px;color:#5b6676">Measured on the 200 Kaggle test invoices. Every control runs on the fields Apertus 70B extracted.</p>
+ <div class="foot"><span>InnovateZ</span><span>5</span></div>
+</section>
+
+<section class="s">
+ <h2>Seven questions before any payment</h2>
+ <div class="q">
+  <div><b>1 Complete?</b> number, total, IBAN, vendor UID printed</div>
+  <div><b>2 Identifiers valid?</b> IBAN and UID check digits</div>
+  <div><b>3 Known vendor?</b> UID in the vendor list</div>
+  <div><b>4 Not blacklisted?</b> name, UID, IBAN</div>
+  <div><b>5 Bank details trusted?</b> IBAN = the registered one</div>
+  <div><b>6 Not already paid?</b> also with changed punctuation</div>
+  <div><b>7 Amounts add up?</b> subtotal + VAT = total</div>
+  <div style="color:#b4232a"><b>Pay only if all seven are yes.</b></div>
+ </div>
+ <p style="margin-top:26px;font-size:20px"><span class="tag">real hold</span>"The issuer's UID is not in Elsinore's vendor list, even though the name matches a registered vendor." <span style="color:#5b6676">(same name as a registered vendor, different UID, IBAN registered to another vendor)</span></p>
+ <div class="foot"><span>Questions and reason text from the system; example: test invoice doc-ea01</span><span>6</span></div>
+</section>
+
+<section class="s">
+ <h2>Results</h2>
+ <table>
+  <tr><th></th><th>Score</th></tr>
+  <tr><td>Kaggle public leaderboard (extraction x decision accuracy)</td><td><b>0.99884</b></td></tr>
+  <tr><td>Field extraction on 320 labelled invoices (dev / validation)</td><td>0.9997 / 0.9990</td></tr>
+  <tr><td>Honest estimate on 80 locked-away invoices, opened once (v5)</td><td>0.98 extraction, 0.91 decisions (rule check)</td></tr>
+  <tr><td>Starting point: classic OCR + rules (60 dev invoices)</td><td>0.86 extraction, 0.88 decisions</td></tr>
+ </table>
+ <ul style="margin-top:26px">
+  <li>Every number is a row of <code>experiments/log.csv</code>, failures included.</li>
+  <li>A full rerun from the PDFs (new OCR, uncached Apertus 70B, Auditor on a new GPU) gives the submitted file byte for byte.</li>
+ </ul>
+ <div class="foot"><span>InnovateZ</span><span>7</span></div>
+</section>
+
+<section class="s">
+ <h2>Deployment: on-prem, open models, one rack</h2>
+ <table>
+  <tr><th>Step</th><th>Hardware</th><th>Time per invoice</th></tr>
+  <tr><td>OCR (PP-OCRv5)</td><td>CPU</td><td>~13 s per scanned page; 0 s for digital PDFs</td></tr>
+  <tr><td>Reader (Apertus 70B)</td><td>~70 GB in FP8 (1-2 x 80 GB GPUs)*</td><td>8.2 s; 600 in 6.8 min in parallel</td></tr>
+  <tr><td>Checks + company records</td><td>CPU</td><td>0.02 s</td></tr>
+  <tr><td>Auditor (Apertus 8B + LoRA)</td><td>one 24 GB GPU*</td><td>~10 s*; 368 in 14.2 min on one H200</td></tr>
+ </table>
+ <ul style="margin-top:22px">
+  <li><b>1,000 invoices per hour:</b> measured ~5,300/h for the Reader and ~1,600/h for the Auditor; OCR needs one GPU or ~7 CPU servers*.</li>
+  <li>No invoice leaves the building: no external API at runtime.</li>
+ </ul>
+ <div class="foot"><span>Measured 2026-12-05; * = estimate</span><span>8</span></div>
+</section>
+
+<section class="s">
+ <h2>Why a company would buy it</h2>
+ <div class="cols">
+  <div><p style="font-weight:700;font-size:25px">Time</p><p>Clerks stop retyping invoices and only review the doubtful ones, each with its reason.</p></div>
+  <div><p style="font-weight:700;font-size:25px">Money</p><p>Catches changed bank details, fake vendors, duplicates and wrong totals before payment.</p></div>
+  <div><p style="font-weight:700;font-size:25px">Trust</p><p>Every value and decision is logged with its evidence: ready for auditors and compliance.</p></div>
+ </div>
+ <p style="margin-top:34px">Sovereign by design: Swiss open models on the customer's own hardware. Adapts to another company by swapping its database and buyer profile, no code change.</p>
+ <div class="foot"><span>InnovateZ</span><span>9</span></div>
+</section>
+
+<section class="s">
+ <h2>With four more weeks</h2>
+ <ul>
+  <li><b>Review screen for clerks:</b> invoice, extracted fields and the reason side by side, one click to approve or correct.</li>
+  <li><b>Learning from corrections:</b> every clerk correction becomes a new training example.</li>
+  <li><b>Faster and smaller:</b> OCR on GPU, a quantised 70B on one GPU, shorter Auditor answers. Re-measure accuracy before adopting each.</li>
+  <li><b>Connect to the ERP</b> (SAP, Abacus, Bexio) for vendor data and payment release.</li>
+ </ul>
+ <p style="margin-top:36px;font-size:26px"><b>Thank you.</b> InnovateZ</p>
+ <div class="foot"><span>github.com/gjergjquni/hackApertus</span><span>10</span></div>
+</section>
+</body></html>

@@ -7,10 +7,10 @@ block a payment, never approve one.
 
 | | Result |
 |---|---|
-| Kaggle public leaderboard | **0.99884** (0.53879 → 0.97923 → 0.99392 → 0.99546 → 0.99653 → 0.99807 → 0.99884) |
+| Kaggle public leaderboard | **0.99884** (0.53879 → 0.97923 → 0.99392 → 0.99546 → 0.99653 → 0.99807 → 0.99884 → 0.99884 (v8, committed `submission.csv`)) |
 | Extraction accuracy, final lockbox (80) | 0.980 when opened once with the v5 system (BA 0.914); 1.000 after it was used for development |
 | Extraction accuracy, held-out val (80 invoices) | **0.999** |
-| Extraction accuracy, dev (240 invoices) | 0.9995 |
+| Extraction accuracy, dev (240 invoices) | 0.9997 (v8; 0.9995 for v5–v7) |
 | Pay / not_pay balanced accuracy, val, end-to-end from PDFs | **1.000** |
 | Same, dev (rulebook over the Reader's case files) | 0.995 |
 | Time per invoice | about 40 s (OCR ~30 s on one CPU core, Reader ~7 s, Auditor ~4 s) |
@@ -65,7 +65,7 @@ flowchart LR
   O --> GEO[Header tables<br/>date under its label]
   GEO --> G
   Q --> R
-  R --> G[Grounding rules<br/>code, 26 rules]
+  R --> G[Grounding rules<br/>code, 35 rules]
   G --> E[Extraction<br/>to Kaggle]
   G --> C[Case file<br/>facts A–F from records]
   C --> A[Fine-tuned Apertus-8B<br/>Auditor]
@@ -228,8 +228,9 @@ A `pay` becomes `not_pay` if any of 14 controls that code can verify fails (`CON
 * the total is inflated, the VAT does not add up, or a VAT amount is wrong.
 
 Code never approves. On val it removed all 7 false payments and added no false hold, for a final balanced
-accuracy of 1.000. On test the Auditor and the controls agree on all 200 invoices (91 pay, 109 not_pay;
-54.5% held, against 58% on train).
+accuracy of 1.000. On test the Auditor and the controls agreed on all 200 invoices in the full run
+(Kaggle 2: 91 pay, 109 not_pay; log.csv infer-rd-test). The committed v8 `submission.csv` has 92 pay,
+108 not_pay (54% held, against 58% on train): Kaggle 6 turned doc-90f7 into a pay.
 
 ---
 
@@ -237,9 +238,9 @@ accuracy of 1.000. On test the Auditor and the controls agree on all 200 invoice
 
 | Model | Role | Where it runs |
 |---|---|---|
-| PP-OCRv5 (`PP-OCRv5_mobile_det`, `latin_PP-OCRv5_mobile_rec`), PaddlePaddle, Apache-2.0 | OCR of scanned/photographed pages (perception only; gives no answers) | HF Jobs, CPU (`cpu-upgrade`) |
-| Apertus-v1.5-70B (`apertus-v1-5-70b`) | **Reader** (extraction); teacher of the Auditor's training traces | competition gateway |
-| Apertus-v1.5-8B, text checkpoint `andreasmartin/apertus-v1.5-8b-text@c0e7eeb6…` + LoRA `aaaaardi/apertus-v1.5-8b-elsinore-auditor@8fb7851c…` | **Auditor** (pay / not_pay) | HF Jobs, H200 GPU |
+| PP-OCRv5 (`PP-OCRv5_mobile_det`, `latin_PP-OCRv5_mobile_rec`), PaddlePaddle, Apache-2.0 | OCR of scanned/photographed pages (perception only; gives no answers) | production: local CPU (`make ocr-local`); event: HF Jobs, CPU (`cpu-upgrade`) |
+| Apertus-v1.5-70B (`apertus-v1-5-70b`) | **Reader** (extraction); teacher of the Auditor's training traces | production: on-prem vLLM (`LLM_BASE_URL`); event: competition gateway |
+| Apertus-v1.5-8B, text checkpoint `andreasmartin/apertus-v1.5-8b-text@c0e7eeb6…` + LoRA `aaaaardi/apertus-v1.5-8b-elsinore-auditor@8fb7851c…` | **Auditor** (pay / not_pay) | production: on-prem vLLM with the LoRA (`AUDITOR_BASE_URL`, `make audit-local`); event: HF Jobs, H200 GPU |
 | *Experiments only:* Apertus vision through the gateway (70B, 8B); prompted 8B and 70B auditors | baselines, not shipped | gateway |
 
 ## 5. Data
@@ -251,8 +252,9 @@ accuracy of 1.000. On test the Auditor and the controls agree on all 200 invoice
 | `elsinore.sqlite` (vendors, blacklist, paid_invoices) | Kaggle → `data/` | case-file lookups, UID completion |
 | Splits of train: **dev 240 / val 80 / final 80** | `splits/` | dev: build rules + training data. val: measure. final: a lockbox, never opened |
 | Auditor training data: 687 traces (dev + counterfactuals), val 80 | `data/sft/` | fine-tune |
-| Private HF dataset `aaaaardi/elsinore-sft` | Hub | PDFs, OCR shards (`ocr/ppocrv5/`), training data, job scripts |
-| Private HF dataset `aaaaardi/elsinore-auditor-preds` | Hub | Auditor outputs per run |
+| Private HF dataset `aaaaardi/elsinore-sft` | Hub (dev-time only) | PDFs, OCR shards (`ocr/ppocrv5/`), training data, job scripts |
+| Private HF dataset `aaaaardi/elsinore-auditor-preds` | Hub (dev-time only) | Auditor outputs per run |
+| Intermediates of the committed submission | `artefacts/test/` (`make freeze`) | `make reproduce` |
 
 ## 6. How we avoided overfitting
 * **Rules were built on dev only.** Val was measured, never looked at for designing, with one exception
@@ -263,7 +265,9 @@ accuracy of 1.000. On test the Auditor and the controls agree on all 200 invoice
   patch. There are no vendor names, ids or amounts in the code.
 * **Rules that looked good but measured badly were dropped.** Example: requiring every total to sit on a
   total line would have wrongly removed 17 of 235 dev totals. Only the narrow, safe form shipped.
-* **The test set was never used to tune anything.**
+* **No test score was used to tune anything.** Test readings were inspected for whether a rule fired
+  correctly; the Kaggle 7 rule (slashed-zero UID) was found on a test invoice and changes no labelled
+  invoice (log.csv kaggle-7), so its only evidence is that invoice's image.
 * **Every experiment, including the failures, is in `experiments/log.csv`.**
 
 ## 7. Measurements that shaped the system
@@ -286,6 +290,7 @@ accuracy of 1.000. On test the Auditor and the controls agree on all 200 invoice
 | Final lockbox opened once (v5) | final 80 | 0.9798 extraction, rulebook BA 0.914: the honest generalisation estimate |
 | Lockbox-driven general fixes (Kaggle 6) | dev / val / final / test (public) | **0.9995 / 0.9990 / 1.0000 / 0.99807** |
 | Slashed-zero UID fix (Kaggle 7) | dev / val / final / test (public) | **0.9995 / 0.9990 / 1.0000 / 0.99884** |
+| Dateline is the issue date (Kaggle 8, committed) | dev / val / final / test (public) | **0.9997 / 0.9990 / 1.0000 / 0.99884** |
 
 Remaining errors (what a next version would address):
 * dev: one UID the OCR garbled beyond recovery ("CHE-89.8.19-Pleofuico"), which also flips that
@@ -313,23 +318,31 @@ Test predictions were only checked for whether a rule fired correctly, never tun
 
 ## 9. How to run it
 
+On-prem, one machine plus two model servers (production path; configuration in `.env.example`):
 ```bash
-make ocr-jobs                 # 1. OCR all PDFs in the HF dataset (24 CPU jobs)
-make ocr-pull                 #    download the OCR shards
-make read SPLIT=test          # 2. Apertus-70B Reader -> out/rd_test.csv
-make audit-prompts SPLIT=test # 3. case files + Auditor prompts (uploaded to the dataset)
-make audit-job SPLIT=test     # 4. fine-tuned Auditor on an H200 job
+make predict                  # = the six steps below, then out/submission.csv compared with submission.csv
+make ocr-local SPLIT=test     # 1. PP-OCRv5 on the local CPU -> out/ocr/local/test.jsonl
+make read SPLIT=test          # 2. Apertus-70B Reader on LLM_BASE_URL -> out/rd_test.csv
+make audit-prompts SPLIT=test # 3. case files + Auditor prompts (local) -> data/sft_rd/infer_test.jsonl
+make audit-local SPLIT=test   # 4. fine-tuned Auditor on AUDITOR_BASE_URL (AUDITOR=rulebook: no-GPU fallback)
 make decide SPLIT=test        # 5. Auditor answers + guardrail -> out/audit_trail.jsonl
 make submission SPLIT=test    # 6. submission.csv, validated with the organisers' reader
-make unit                     # offline unit tests of the Reader (38 tests)
+make reproduce                # offline: artefacts/test -> submission.csv, byte-identical
+make unit                     # offline unit tests of the Reader (52 tests)
 ```
+
+Dev-time cloud path used during the event (uploads data to the HF Hub; not the production flow):
+`make ocr-jobs ocr-pull`, `make read OCR_DIR=out/ocr/shards`, `make audit-prompts-push audit-job audit-pull`,
+then `make decide submission`. The labelled `data/sft_rd/val.jsonl` that `audit-job` re-scores as its
+reload check is built with `scripts/make_prompts.py --labels` from a Reader run on `splits/val.txt`.
 
 * **Configuration** lives in `src/elsinore/settings.py`; nothing else hard-codes a company, path or model.
   * `ELSINORE_BUYER`: a JSON file with another buyer's name, address and UID.
   * `ELSINORE_DB`: the company records.
-  * `READER_MODEL`: the Reader's model.
+  * `READER_MODEL`: the Reader's model (default `apertus-v1-5-70b`; part of the cache key, so `LLM_NAME` is deliberately not used).
   * `ELSINORE_VETO=hard`: only for measuring the Auditor with a minimal guardrail.
-* **Gateway:** `LLM_BASE_URL`, `LLM_API_KEY`. **HF Jobs:** `HF_TOKEN`. Secrets are never in code.
+* **Reader:** `LLM_BASE_URL`, `LLM_API_KEY`. **Auditor:** `AUDITOR_BASE_URL`, `AUDITOR_MODEL`. **HF Jobs:** `HF_TOKEN`.
+  Secrets are never in code.
 
 ### Code map
 ```
@@ -343,14 +356,16 @@ src/elsinore/
     lexicon.py        DE/FR/IT/EN labels (one place)
     amounts.py        money parsing + tolerances
     identifiers.py    IBAN registry / UID / references
-    rules.py          26 grounding rules, in order
+    rules.py          35 grounding rules, in order (rules.RULES)
     pipeline.py       Reader (injectable LLM, two views)
   casefile.py, tools.py, evidence.py   case file from the records
   auditor.py, traces.py                Auditor checklist + prompts
   reference_policy.py                  the payment controls (guardrail)
-scripts/   ocr_job.py, reader.py, make_prompts.py, infer_job.py, apply_auditor.py, make_submission.py,
+scripts/   ocr_job.py, reader.py, make_prompts.py, local_auditor.py (on-prem) / infer_job.py (HF Jobs),
+           apply_auditor.py, make_submission.py, reproduce.py,
            ft_job.py (fine-tune), build_sft_data.py (training data), score_extraction.py
 tests/test_reader.py   unit tests (synthetic invoices, fake model)
+tests/test_reproduce.py  the reproduction path and the on-prem decision stage (no data, no network)
 ```
 
 ## 10. Before the deadline

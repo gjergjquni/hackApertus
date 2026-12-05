@@ -2,7 +2,7 @@
 
 # Hack Apertus Basel — Challenge Partner: Artificialy
 
-`team name`
+**InnovateZ** — Gjergj, Jeta, Egzona, Ardi, Olta
 
 Template repository for [Hack Apertus](https://hackapertus.ch/) submissions.
 Every project keeps the same layout, so organizers and judges find the same
@@ -13,27 +13,35 @@ The submission must comply with the [HackApertus T&C](https://hackapertus.ch/ter
 
 ## Our solution in short
 
-Deterministic reading (PDF text layer, open-weights EasyOCR for scans, the Swiss QR-bill)
-→ **Apertus v1.5** extracts the fields from the page images and text → deterministic checks
-(check digits, arithmetic) → pay / not_pay by nine rules against the company database, each
-decision with its reasons. Details, models and numbers: [technical_report.md](technical_report.md).
+PDF → text layer, or **PP-OCRv5** (open weights, CPU) for scans and photos, plus the Swiss QR-bill / EPC
+QR payload → **Apertus v1.5 70B Reader** fills the extraction under a strict JSON schema → 35 grounding
+rules check every value against what is printed and against the standards (check digits) → a case file
+of facts from the company records → **fine-tuned Apertus v1.5 8B Auditor** answers a 7-question
+checklist and decides → a guardrail of 14 payment controls can turn a `pay` into `not_pay`, never the
+reverse. Kaggle public score of the committed `submission.csv` (v8): **0.99884**. Architecture, models
+and every measurement: [docs/SYSTEM.md](docs/SYSTEM.md), [technical_report.md](technical_report.md),
+[experiments/log.csv](experiments/log.csv).
 
 ```shell
-make install && make download-data
-export LLM_NAME=swiss-ai/Apertus-v1.5-70B LLM_BASE_URL=... LLM_API_KEY=...
-make predict          # data/test/*.pdf -> out/submission.csv, checked with utils/
-make evaluate         # 60 dev invoices of train, scored with utils/ (MODE=rules: baseline)
-make app              # optional web app: http://127.0.0.1:8765
+make install && make download-data          # environment (uv) and data/ (Kaggle token)
+cp .env.example .env && $EDITOR .env        # LLM_NAME, LLM_BASE_URL, LLM_API_KEY (+ AUDITOR_* endpoint)
+set -a; . ./.env; set +a
+make reproduce        # offline, no model: rebuild submission.csv from artefacts/test/, byte for byte
+make predict          # on-prem, end to end: data/test/*.pdf -> out/submission.csv, compared with submission.csv
+make predict AUDITOR=rulebook   # same without a GPU: decisions by the executed payment controls (not Apertus)
+make evaluate         # extraction on the held-out val split (80 invoices), organisers' Scorer
+make test             # unit tests (organisers' utils/, Reader rules, reproduction path); no data, no network
 ```
 
-Our code is in `src/invoice` (pipeline) and `src/webapp` (app); notes in `docs/`.
+`make predict` runs on one machine: OCR on the CPU, the Reader on `LLM_BASE_URL`, the Auditor on
+`AUDITOR_BASE_URL` (on-prem, both are vLLM servers on the same network; see `.env.example`). During the
+event we ran OCR and the Auditor on Hugging Face Jobs for speed; those targets are kept, labelled
+"dev-time cloud", in the `Makefile` and are not the production data flow (technical_report.md, "Data flow").
 
-Example of the structured JSON built for one invoice (a training invoice, scanned):
-[docs/example_structured.json](docs/example_structured.json) — invoice, supplier, customer,
-line items, tax summary, totals, payment, validation, the evidence of every value and the raw OCR.
-The structured JSON of all 200 test invoices is in [structured/test/](structured/test/), one file per
-invoice (same name as the PDF); `uv run python -m invoice.structure --ocr ocr_output/test --pdfs
-data/test --out structured/test` rebuilds it.
+Code: `src/elsinore` (the shipped system), `scripts/` (its stages), `src/invoice` (the v1 baseline,
+`make predict-v1`; the shipped Reader still imports its check-digit, QR and JSON helpers), `src/webapp`
+(a local demo app on the v1 pipeline). `structured/test/` is the v1 structured output, used only by
+Kaggle submission 1.
 
 ## 🎯 The Challenge
 

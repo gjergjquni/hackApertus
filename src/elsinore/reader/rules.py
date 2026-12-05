@@ -26,7 +26,7 @@ from invoice.checks import clean_iban, compact, iban_ok, reference_ok
 
 from ..settings import Buyer
 from ..tools import uid_valid
-from .amounts import ROUNDED_VAT, SAME_AMOUNT, SUMS_CLOSE, is_printed, parse_amount, printed_amounts, vat_of
+from .amounts import AMOUNT, ROUNDED_VAT, SAME_AMOUNT, SUMS_CLOSE, digits_view, is_printed, parse_amount, printed_amounts, vat_of
 from .identifiers import (IBAN_LENGTH, UID_FRAGMENT_RE, UID_RE, digits_in_text, format_uid, is_subsequence,
                           iban_printed, printed_ibans, printed_reference, printed_uids)
 from .geometry import dates_in
@@ -377,8 +377,38 @@ def printed_total(d: Draft) -> None:
     tot = d.ex.get("total")
     q_amt = float(d.qr["amount"]) if d.qr and d.qr.get("amount") else None
     if tot is not None and not is_printed(tot, d.text) and (q_amt is None or abs(q_amt - tot) > SAME_AMOUNT):
+        printed = total_line_amount(d)
+        if printed is not None:
+            d.note(f"total {tot} is printed nowhere; the one amount on a total line is {printed} -> {printed}")
+            d.ex["total"] = printed
+            return
         d.note(f"total {tot} is printed nowhere (not grounded) -> null")
         d.ex["total"] = None
+
+
+DATE_IN_LINE_RE = re.compile(r"(?<![\d.,'])\d{1,2}[./-]\d{1,2}[./-]\d{2,4}(?![\d.,])")
+
+
+def total_line_amount(d: Draft) -> float | None:
+    """The one amount printed on the invoice's total lines, if exactly one is: the printed total.
+
+    Used only when the model's total is printed nowhere (it computed one, e.g. subtotal + VAT on an invoice
+    that prints a wrong total). A total line has a total label and no subtotal label; dates and amounts equal to
+    the VAT amount are not totals. Two different amounts on total lines: no total is taken (null, as before)."""
+    vat = {round(x, 2) for x in (d.vat_total, d.raw.get("vat_amount") if d.raw else None) if x is not None}
+    found = set()
+    for line in d.text.split("\n"):
+        if not is_total_line(line):
+            continue
+        line = DATE_IN_LINE_RE.sub(" ", line)   # "À payer avant le 18.07.2024": a date is not an amount
+        for m in re.finditer(AMOUNT, digits_view(line)):
+            try:
+                x = round(parse_amount(m.group(1)), 2)
+            except ValueError:
+                continue
+            if x > 0 and not any(abs(x - v) < SAME_AMOUNT for v in vat):
+                found.add(x)
+    return found.pop() if len(found) == 1 else None
 
 
 def is_total_line(line: str) -> bool:

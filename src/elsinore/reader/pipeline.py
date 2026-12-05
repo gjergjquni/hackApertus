@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -83,11 +84,15 @@ class Reader:
         return Reading(doc["id"], d.ex, d.rows, raw, d.notes)
 
     def read(self, doc: dict) -> Reading:
-        base = self.read_view(doc, layout=False)
         has_ocr = any(p["source"] != "text_layer" for p in doc["pages"])
-        if not (self.two_views and has_ocr and base.extraction):
+        if not (self.two_views and has_ocr):
+            return self.read_view(doc, layout=False)
+        # the two views are independent model calls: ask both at once (latency of one call, not two)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            base_f, lay_f = pool.submit(self.read_view, doc, False), pool.submit(self.read_view, doc, True)
+            base, lay = base_f.result(), lay_f.result()
+        if not base.extraction:
             return base
-        lay = self.read_view(doc, layout=True)
         n = lay.extraction.get("number") if lay.extraction else None
         if n and is_other_number(n, "\n".join(page_text(p, layout=True) for p in doc["pages"])):
             base.notes.append(f"layout view's number {n!r} is printed as an order/delivery/customer number: ignored")

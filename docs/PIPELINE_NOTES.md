@@ -41,7 +41,7 @@ resumes where it stopped. `ocr_output/` is already filled when this folder is co
 ```powershell
 $env:LLM_BASE_URL = "https://<gateway>/v1"
 $env:LLM_API_KEY  = "<your key>"
-$env:LLM_NAME    = "swiss-ai/Apertus-v1.5-70B"   # the name the gateway uses
+$env:LLM_NAME    = "apertus-v1-5-70b"   # the gateway id the Reader cache was built with (READER_MODEL)
 $env:LLM_IMAGES   = "1"                            # 0 if the gateway takes text only
 ```
 

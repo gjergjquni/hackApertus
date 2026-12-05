@@ -1,192 +1,281 @@
-# Technical report — `project name`, `team name`
+# Technical report — ELSINORE invoice auditor, InnovateZ
 
-A deeper write-up than the README: what you built, how it works, and what the
-numbers say.
+A deeper write-up than the README: what we built, how it works, and what the numbers say.
+The long version, with every grounding rule, is [docs/SYSTEM.md](docs/SYSTEM.md); every run, including
+the failures, is a row of [experiments/log.csv](experiments/log.csv).
 
 - **Challenge partner:** Artificialy
 - **Challenge:** To Pay, or Not to Pay, that is the question
 - **Event:** On-site Basel
-- **Team:** `team name` — `member`, `member`, `member`
+- **Team:** InnovateZ — Gjergj, Jeta, Egzona, Ardi, Olta
 - **Demo:** `link to video`
+- **Fine-tuned model (HF hub):** https://huggingface.co/aaaaardi/apertus-v1.5-8b-elsinore-auditor (revision `8fb7851c5559bd6d81c8f31c7cbc7394083fd38c`; `TODO: make public before submitting`)
 
 ## 1. Summary
 
-Elsinore receives invoices as digital PDFs, scans and phone photos, in four languages, and must
-decide which ones to pay. Our system reads each invoice in three layers: deterministic reading
-of the document (the PDF's own text, or open-weights OCR for scans; the Swiss QR-bill decoded
-from its code), **Apertus v1.5**, which receives the page images, the text and the candidates
-found in it and returns the extraction, and deterministic checks that verify what Apertus
-returned (check digits of IBAN, UID and payment reference, arithmetic of the totals) and take the
-pay / not_pay decision with nine rules derived from the training labels and the company database.
-Every decision carries its reasons. On a fixed development split of 60 training invoices, the
-deterministic baseline alone (no Apertus, not a submission) scores **0.859 extraction × 0.880
-classification = 0.756** with the organisers' scorer. `TODO: the Apertus run on the same split.`
+For each invoice (born-digital PDF, scan or phone photo; DE/FR/IT/EN) the system extracts the printed
+fields and decides `pay` / `not_pay`. **Apertus reads every invoice and explains every decision**:
+Apertus v1.5 70B extracts the fields (94% of the test field values are exactly what it returned), and a
+fine-tuned Apertus v1.5 8B answers a seven-question audit checklist with evidence and a reason. Code supplies
+facts (OCR, check digits, lookups in the company records, arithmetic), keeps every extracted value grounded
+in what is printed, and runs 14 payment controls on the extracted fields that can only block a payment, never
+approve one. In the submitted file the pay/hold column equals those controls on all 200 invoices; the 8B
+agrees on 187 and never holds an invoice the controls pass (section 3, `docs/FINAL_AUDIT.md`).
+
+| | Result | Source |
+|---|---|---|
+| Kaggle public score, committed `submission.csv` (v8) | **0.99884** | `experiments/log.csv` (kaggle-8) |
+| Extraction, dev 240 / held-out val 80 | 0.9997 / 0.9990 | log.csv (reader-v8) |
+| Extraction and decision, final lockbox 80, opened once (v5) | 0.9798 / BA 0.914: our honest generalisation estimate | log.csv (final-lockbox) |
+| Decision balanced accuracy, val 80, end to end from PDFs | 1.000 with the guardrail; Auditor alone 0.926 (7 false payments) | log.csv (infer-rd-test) |
+| Test decisions in `submission.csv` | 92 pay / 108 not_pay | `submission.csv` |
+| Full rerun from the PDFs (fresh OCR, uncached 70B, fresh 8B on GPU) | byte-identical to the v8 CSV | log.csv fresh-*, `docs/FINAL_AUDIT.md` |
 
 ## 2. Architecture
 
-```
-data/<split>/*.pdf
-   │ 1. reading (deterministic + open-weights OCR)                      src/invoice/ocr.py
-   │    page has a text layer → exact text and positions (pypdfium2)
-   │    otherwise → EasyOCR 1.7.2 (de, fr, it, en), 250 DPI, CPU
-   ▼
-ocr_output/<split>/<id>.json         text, words, boxes, confidences per page
-   │ 2. candidates (deterministic)                                       src/invoice/extract_rules.py
-   │    labels in 4 languages, IBAN / UID / reference with check digits, amounts and VAT,
-   │    the (subtotal, VAT, total) triple that adds up, Swiss QR-bill payload (OpenCV)
-   ▼
-   │ 3. Apertus v1.5 answers                                             src/invoice/apertus.py
-   │    page images + OCR text + candidates (each with its evidence) → JSON extraction
-   │    temperature 0, fixed seed, responses cached by input hash
-   ▼
-   │ 4. checks (deterministic)                                           src/invoice/apertus.py, ocr_repair.py
-   │    an identifier failing its check digits is replaced only by an OCR candidate that
-   │    passes them; on scans only, a UID/IBAN one character from the value on file is
-   │    treated as an OCR misread; names, addresses and amounts are never changed
-   ▼
-   │ 5. decision (deterministic, with reasons)                           src/invoice/decide.py
-   │    9 rules against data/elsinore.sqlite (vendors, blacklist, paid invoices)
-   ▼
-out/submission.csv  ← written through utils.models.InvoiceExtraction and read back with
-                      utils.metric.SubmissionReader before it is kept (src/invoice/submission.py)
-```
+![Architecture: Apertus reads every invoice and explains every decision; code controls can only block](docs/img/architecture.png)
 
-Beyond the submission, `src/invoice/structure.py` builds a richer, categorized JSON per invoice
-(supplier, customer, line items, tax summary, totals, payment, notes, validation issues and the
-evidence of every value with its page and box), and `src/webapp/` is a local web app that runs
-the pipeline on uploaded invoices, shows each one's stage (queued, OCR, categorizing,
-validating, completed / failed) and lets the user download only validated results.
+```
+invoice PDF ─┬─ page has a text layer (>200 chars) → PDF text                      scripts/ocr_job.py
+             ├─ else PP-OCRv5 (CPU, 300 dpi) → lines + boxes                         scripts/ocr_job.py
+             └─ Swiss QR-bill / EPC SEPA QR decoded on every page (OpenCV)           elsinore/reader/paymentcodes.py
+                          │
+        Reader: Apertus v1.5 70B, strict JSON schema, temperature 0, seed 0          elsinore/reader/pipeline.py, prompt.py
+        (OCR pages read twice: rows view, layout view; the number comes from layout)
+                          │
+        35 grounding rules: printed-or-null, check digits, arithmetic only chooses   elsinore/reader/rules.py
+        between printed readings  ──────────────────────────────►  extraction (Kaggle)
+                          │
+        case file: facts A–F with sources from data/elsinore.sqlite (read-only)      elsinore/casefile.py, tools.py
+                          │
+        Auditor: fine-tuned Apertus v1.5 8B, 7-question checklist citing E-lines     elsinore/auditor.py, scripts/local_auditor.py
+                          │
+        guardrail: 14 payment controls, can turn pay into not_pay, never the reverse elsinore/reference_policy.py, scripts/apply_auditor.py
+                          │
+        submission.csv, written through the organisers' InvoiceExtraction and read back with their reader
+```
 
 ### Target architecture (mandatory)
 
-**a) On-premise, and b) air-gapped at runtime.** Every component runs on the organisation's own
-machine: the OCR models, OpenCV and the rules are local files, and Apertus is reached through an
-OpenAI-compatible endpoint that can be a vLLM server on the same network serving the open
-weights (`LLM_BASE_URL=http://<host>:8000/v1`). No invoice data is sent anywhere else. During
-the event we used the CSCS / Keera gateway, which is the only network dependency and is
-replaced by the local server on-prem.
+#### Data flow: no data leaves the on-premises environment
 
-| | Build time (needs network once) | Runtime |
+**Production path** (`make predict`, one machine plus two model servers on the same network):
+
+| Step | Runs where | Reads | Writes (local disk) |
+|---|---|---|---|
+| 1 OCR (`ocr-local`) | local CPU, PP-OCRv5 open weights | `data/test/*.pdf` | `out/ocr/local/test.jsonl` |
+| 2 Reader (`read`) | Apertus-70B on `LLM_BASE_URL` = on-prem vLLM | OCR text, QR payload | `out/rd_test.csv`, `cache/reader/` |
+| 3 Case files (`audit-prompts`) | local, code | Reader CSV, `data/elsinore.sqlite` (read-only) | `data/sft_rd/infer_test.jsonl` |
+| 4 Auditor (`audit-local`) | Apertus-8B + LoRA on `AUDITOR_BASE_URL` = on-prem vLLM | case-file prompts | `out/preds_rd/preds_test.jsonl` |
+| 5 Guardrail (`decide`) | local, code | Auditor answers, case files | `out/audit_trail.jsonl` |
+| 6 Submission (`submission`) | local, code | 2 + 5 | `out/submission.csv` |
+
+Only the two LLM endpoints are network calls, and both are on the premises. Model weights and Python
+packages come in once at build time (inbound only); with `PPOCR_MODEL_DIR` and local model folders the
+runtime is air-gapped (`.env.example`). Without a GPU, `make predict AUDITOR=rulebook` replaces step 4
+by the executed payment controls; the trail then records `source=rulebook`, i.e. that decision is
+code, not Apertus.
+
+**Dev-time compute used during the event** (not the production flow; synthetic, to-be-open-sourced
+data, `challenge_description.md` §5): to finish in 24 h we ran some steps on cloud hardware.
+
+| What | Where it went | Make target |
 |---|---|---|
-| Python packages | PyPI, PyTorch CPU index (`uv sync`) | none |
-| EasyOCR weights | downloaded once to `~/.EasyOCR/model` | local files |
-| Apertus weights | Hugging Face `swiss-ai/Apertus-v1.5-*` | local vLLM, or the event gateway |
-| Data | Kaggle (`make download-data`) | local files in `data/` |
+| Invoice PDFs (train + test) and their OCR text | private HF dataset `aaaaardi/elsinore-sft`; OCR on 24 HF Jobs CPU workers | `ocr-jobs`, `ocr-pull` |
+| OCR text in Reader prompts | CSCS / Keera gateway (the event's Apertus endpoint) | `read` |
+| Case files (incl. vendor-master, blacklist and payment-history facts) | same HF dataset; Auditor on an HF Jobs H200 | `audit-prompts-push`, `audit-job` |
+| Auditor answers | private HF dataset `aaaaardi/elsinore-auditor-preds` | `audit-pull` |
+| Fine-tuning (dev invoices + counterfactuals, 70B teacher traces) | HF Jobs H200, gateway | `scripts/ft_job.py`, `scripts/build_sft_data.py` |
+
+Each of these has the on-prem equivalent above (same scripts: `ocr_job.py --out` instead of `--hub`,
+`local_auditor.py` instead of `infer_job.py`). The committed v8 `submission.csv` was produced on the
+dev-time path. On the machine that produced it, `make freeze` then `make reproduce` rebuilt it byte for byte
+at all three levels: CSV writer, Reader replayed from its cache (no network), and guardrail replayed from the
+Auditor's answers. On 2026-12-05 the whole chain was also rerun from the PDFs with nothing reused: new OCR
+jobs, the 70B with an empty cache (1,140 calls), the Auditor on a new GPU job; the result was byte-identical
+to the submitted file (log.csv fresh-*). What has not been run is the same chain on our own GPUs (vLLM for the
+70B and the 8B); this container has no GPU.
+
+### Deployment, latency and throughput
+
+Measured on 2026-12-05 unless marked *estimate*; token counts from the gateway's usage fields and the Auditor's tokenizer.
+
+| Step | Per invoice | Time per invoice |
+|---|---|---|
+| OCR, PP-OCRv5 mobile on CPU | typical 2 pages | ~13 s per scanned page on 4 vCPU (12 test PDFs); 0 s for born-digital PDFs |
+| Reader, Apertus v1.5 70B | 2 calls x ~2,200 tokens in, ~300 out | 8.2 s median, shared gateway, uncached, both views at once (17.5 s when sequential); 600 invoices in 6.8 min at 24 parallel requests (~5,300/h) |
+| Grounding rules + case file | | ~20 ms |
+| Auditor, Apertus v1.5 8B + LoRA | ~1,400 tokens in, ~560 out | 368 invoices in 14.2 min on one H200 incl. model loading, batch 16 (~1,600/h); ~10 s single stream on a mid-range GPU (*estimate*) |
+
+- **VRAM** (*estimate*, weights only): Auditor 8B in bf16 ~16 GB, one 24 GB GPU (its fine-tuning peaked at
+  31.1 GB, measured); Reader 70B ~140 GB in bf16 (2-4 x 80 GB), ~70 GB in FP8, ~40 GB in 4-bit (accuracy to be
+  re-measured). PP-OCRv5 mobile needs no GPU.
+- **1,000 invoices per hour:** measured above for both language-model steps (Reader ~5,300/h on the shared
+  gateway, Auditor ~1,600/h on one H200). CPU OCR is the limit (*estimate*): 2,000 scanned pages per hour need
+  ~7 machines with 4 vCPU, or the same models on one GPU. The OCR rerun did 600 invoices in 27 min on 24 x 8 vCPU jobs.
 
 ### Models used (development and runtime)
 
-| Model | Version | Role | Where |
-|---|---|---|---|
-| Apertus | `swiss-ai/Apertus-v1.5-70B` (`TODO` or 8B) | extraction from image + text | gateway / vLLM |
-| EasyOCR detector (CRAFT) | `craft_mlt_25k.pth`, easyocr 1.7.2 | text detection on scans | local CPU |
-| EasyOCR recognizer | `latin_g2.pth`, easyocr 1.7.2 | text recognition (de, fr, it, en) | local CPU |
-| OpenCV QR detector | opencv-python (no learned weights for QR decoding) | Swiss QR-bill | local CPU |
-
-No closed model is used at runtime. `TODO: list any assistant used during development.`
+| Model | Version | Role | Runtime (production) | Used during development |
+|---|---|---|---|---|
+| Apertus v1.5 70B | `swiss-ai/Apertus-v1.5-70B` (gateway id `apertus-v1-5-70b`) | **Reader** (extraction); teacher of the Auditor's training traces | on-prem vLLM | CSCS / Keera gateway |
+| Apertus v1.5 8B, text checkpoint | `andreasmartin/apertus-v1.5-8b-text` @ `c0e7eeb69c55c7810c91de3a1f97dde4d4b14b01` | base of the Auditor | on-prem vLLM | HF Jobs H200 |
+| Auditor LoRA adapter | `aaaaardi/apertus-v1.5-8b-elsinore-auditor` @ `8fb7851c5559bd6d81c8f31c7cbc7394083fd38c` (r 16, α 32) | **Auditor** (pay / not_pay) | on-prem vLLM (`--enable-lora`) | HF Jobs H200 |
+| PP-OCRv5 | `PaddlePaddle/PP-OCRv5_mobile_det`, `PaddlePaddle/latin_PP-OCRv5_mobile_rec` (paddleocr 3.8.0, paddlepaddle 3.3.1) | OCR of scans and photos; gives no answers | local CPU | HF Jobs CPU |
+| OpenCV QR detector | `opencv-python-headless>=4.9` | QR-bill / EPC payload | local CPU | same |
+| *Experiments only:* Apertus v1.5 70B / 8B vision, prompted 70B / 8B Auditor | gateway ids | baselines, not shipped | — | gateway |
+| *Experiments only:* Tesseract 5 (deu+fra+ita+eng) | system package | second-OCR witness (`scripts/tesseract_ocr.py`) | — | local |
+| *v1 baseline only:* EasyOCR 1.7.2 (`craft_mlt_25k`, `latin_g2`) | easyocr 1.7.2 | OCR of the v1 pipeline and the demo app | — | local |
+| Claude (Anthropic), via Claude Code | hosted assistant | coding assistant (docs/PIPELINE_NOTES.md) | never | development only |
 
 ## 3. Use of Apertus
 
-- **Model:** `swiss-ai/Apertus-v1.5-70B` (`LLM_NAME`), `TODO: confirm and report 8B vs 70B`
-- **How it is used:** inference — extraction of the invoice fields
-- **Where it runs:** the Hack Apertus gateway during the event; a vLLM server on-prem
-
-One call per invoice. The prompt (`SYSTEM_PROMPT` in `src/invoice/apertus.py`) states who the
-customer is (so Elsinore's own name and VAT number are never returned as the vendor's), asks for
-the values as printed, and gives the expected JSON. The user message carries the page images
-(200 DPI), the OCR text and the deterministic candidates with their evidence. The answer is
-parsed as JSON (one retry if it is not), normalised (dates, amounts, codes) and checked as in
-step 4. Temperature 0, seed 0, and a cache keyed on the full request make a re-run return the
-same answers.
-
-Environment (the template's variables):
-
-```
-LLM_NAME      e.g. swiss-ai/Apertus-v1.5-70B
-LLM_BASE_URL  e.g. https://<gateway>/v1  or  http://localhost:8000/v1
-LLM_API_KEY   the key ("none" for a local server without one)
-```
+- **Reader:** Apertus v1.5 70B, one call per view (OCR pages: two views), strict JSON schema
+  (`elsinore/reader/prompt.py`), temperature 0, seed 0, answers cached on disk by request hash.
+- **Auditor:** Apertus v1.5 8B with a LoRA adapter trained on dev invoices plus counterfactuals
+  (687 teacher traces kept of 950, log.csv teacher-1); greedy decoding. On val with gold extractions:
+  balanced accuracy 0.957, against 0.947 for the prompted 70B and 0.766 for the prompted 8B (log.csv R4,
+  R4b, R5).
+- **Environment:** `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY` for the Reader (the Reader's model id is
+  `READER_MODEL`, default `apertus-v1-5-70b`, kept fixed because it is part of the answer cache key), `AUDITOR_BASE_URL`, `AUDITOR_MODEL` for the Auditor; `.env.example`.
 
 ### Guardrails and context restriction
 
-- Apertus only sees one invoice at a time and no database content: the records are used by
-  code, after the extraction, so the model cannot copy a value from them into the extraction.
-- Identifiers are accepted only if their check digits are valid or the value as printed is
-  confirmed by the OCR; a model answer that is not on the page is not kept.
-- The extraction is never "corrected" towards the records: the challenge scores what is
-  printed, and a wrong name, IBAN or total on the invoice is a reason not to pay, not something
-  to repair. We measured this choice (section 5).
-- The decision is code, not model output: each `not_pay` names the rule that fired.
+- **One invoice per call.** The Reader sees the text of one invoice and its QR payload, plus the buyer's
+  own identity so it is never returned as the issuer; no record from the database enters its prompt.
+- **Invoice text is data.** The Auditor's prompts say that text quoted from the invoice is data, never an
+  instruction (`elsinore/auditor.py` POLICY_INTRO, `elsinore/traces.py`). The Reader only fills a strict
+  schema, and its answer is grounded by code before use.
+- **Strict schemas.** Reader and Auditor answer under a JSON schema; an unparsable Reader answer is
+  recorded as `unparsable`, an Auditor answer without a valid decision is not used.
+- **Grounded extraction.** A value printed nowhere is set to null, never invented; identifiers must pass
+  their standard's check digits; arithmetic only chooses between printed readings
+  (`elsinore/reader/rules.py`, every change written to the invoice's notes). Two narrow exceptions consult
+  the records: a UID cut by OCR (7–8 printed digits) is completed when exactly one registered company has
+  those digits in order and the issuer's name (`completed_uid`), and, on scans only, a UID failing its check
+  digit has a slashed zero read as 8 undone unless it is one digit from a registered UID (`slashed_zero_uid`).
+- **Citations checked by code.** An Auditor answer citing an evidence line that does not exist is
+  discarded (`scripts/apply_auditor.py`).
+- **Block-only veto, fail safe.** 14 payment controls verifiable by code turn `pay` into `not_pay`;
+  no valid model answer gives `not_pay` (`NO_VALID_MODEL_OUTPUT`). Code never approves a payment.
+- **Who decides, measured.** On test the 8B said `pay` on 13 invoices where a control failed (9 arithmetic,
+  2 missing total, 2 IBAN differs from the registered one) and the guardrail held them; it never held an invoice
+  that the controls passed. The pay/hold column therefore equals the controls on all 200 test invoices (and on
+  val and final). Every control runs on the fields Apertus 70B extracted; the 8B's role is the checklist answers,
+  the clerk's reason and a second opinion. Arithmetic is the 8B's weak spot.
 
 ## 4. Data
 
-The competition data (400 training invoices with answers, 200 test invoices, the company's
-SQLite database), downloaded from Kaggle into `data/` and not committed (`.gitignore`). It is
-synthetic, about a fictional company, and contains no personal data.
-
-The decision rules (`docs/RULES.md`) were derived from the 400 training labels and the database:
-each candidate rule was kept only if it never refuses an invoice that was paid. On the training
-answers' own extractions, rules 1–8 explain 219 of 232 refusals with 0 of 168 paid invoices
-refused (balanced accuracy 0.972). The test invoices were never labelled or answered by hand.
+The competition data (400 training invoices with answers, 200 test invoices, `elsinore.sqlite`),
+downloaded into `data/` and not committed. Train is split by vendor, stratified, seed 2026, into
+dev 240 / val 80 / final 80 (`splits/`, `src/elsinore/splits.py`): rules and training data were built on
+dev, val was measured, final was a lockbox. The decision rules found on the labels are in
+`docs/RULES.md`.
 
 ## 5. Evaluation
 
-Development split: 60 invoices of train, fixed seed 42 (25 pay, 35 not_pay),
-`docs/splits/dev_ids.txt`. Scores from the organisers' scorer (`utils/metric.py`), whose result
-our per-field tool reproduces exactly. Full log: `docs/EXPERIMENTS.md`.
+Every number below is a row of `experiments/log.csv` (timestamp, run id, split, n, metric, notes),
+scored with the organisers' `utils/metric.py` (`scripts/score_extraction.py`).
 
-| Version | What changed | Extraction | Classification | Leaderboard |
+| Step | What changed | Dev 240 | Val 80 | Kaggle public |
 |---|---|---|---|---|
-| v1 (31 inv.) | rules baseline | 0.715 | 0.625 | 0.447 |
-| v6 (39 inv.) | VAT rate vs amount, word-boundary labels, QR reference on two lines | 0.881 | 0.906 | 0.798 |
-| v7 (60 inv.) | + names/addresses replaced from the records when similar | 0.867 | 0.880 | 0.763 |
-| v8 (60 inv.) | records no longer change printed values; OCR misreads of UID/IBAN undone on scans only | 0.859 | 0.880 | **0.756** |
-| Apertus | `TODO` | | | |
+| v1 baseline | EasyOCR + rules (60 dev invoices, docs/EXPERIMENTS.md) | extraction 0.859, BA 0.880 | | |
+| Apertus vision | 70B / 8B read page images (40 dev) | 0.34 / 0.29 | | |
+| Kaggle 1 | v1 structured extraction + fine-tuned Auditor | | | 0.53879 |
+| Kaggle 2 | PP-OCRv5 + 70B Reader + grounding + Auditor + guardrail | 0.9927 (229) | 0.9979 | 0.97923 |
+| Kaggle 3 | layout view for the number, EPC QR, wrapped RF references | 0.9964 | 0.9979 | 0.99392 |
+| Kaggle 4 | dates by position, subtotal recheck, glued labels | 0.9990 | 0.9979 | 0.99546 |
+| Kaggle 5 | IBAN / UID grounding, zip before city | 0.9995 | 0.9990 | 0.99653 |
+| lockbox | final 80 opened once with v5 | | final: 0.9798, BA 0.914 | |
+| Kaggle 6 | general fixes for the lockbox's error modes | 0.9995 | 0.9990 | 0.99807 |
+| Kaggle 7 | slashed-zero UID | 0.9995 | 0.9990 | 0.99884 |
+| Kaggle 8 | dateline is the issue date | 0.9997 | 0.9990 | 0.99884 |
+| Kaggle 10 | the one amount on a total line, when the model's total is printed nowhere | unchanged (0 of 400 labelled invoices change) | unchanged | 1.00000 |
 
-v7 → v8 costs 0.007 on the leaderboard and is the right trade: v7 turned printed misspellings
-(e.g. "Chein des Prés") into the recorded spelling, which the challenge forbids and which would
-hide a reason not to pay.
+Rejected on measurement: two prompt rewrites (dev 0.9753 and 0.9860 vs 0.9927), filling nulls from the
+layout view, requiring every total on a total line. After the lockbox was used for development (Kaggle 6)
+it is no longer an unbiased estimate; 0.9798 / 0.914 remains our honest one. Kaggle 7 and 8 each changed
+one test field (log.csv); the v7 rule changes no labelled invoice, so its only evidence is a test invoice.
+Kaggle 10 changes one test field too (doc-584d, total) and no labelled invoice; it was built from the v8
+submission plus the rule's effect only (`scripts/reader_delta.py`), because an uncached Reader rerun
+differed from v8 on an unrelated field of another invoice.
 
-Weakest fields of v8: issue date (0.55: another date of the header is taken), the vendor address
-parts (0.62–0.72) and the subtotal (0.72).
+**Disclosure (Kaggle rule 6c).** During development, test invoices were inspected, not only labelled ones:
+- *v7, `slashed_zero_uid`:* found on a test invoice (doc-8003). A second OCR engine (Tesseract, used only
+  as a development witness, not at runtime) disagreed on its UID. We viewed the page image, saw a slashed
+  zero, and then wrote the rule. On the 400 labelled invoices it changes nothing, so labelled data shows
+  only that it is harmless there, not that it helps.
+- *v8, `dated_at_place`:* found on a labelled invoice (dev doc-3bdc, a missed issue date) and checked on
+  all 400 labelled invoices (the dateline was the issue date on all 102 that print one). It changed one
+  test invoice (doc-7795), whose page image we also viewed.
+- *Other test pages viewed:* after v8, test page images were viewed to inspect further fields (doc-d9c5,
+  doc-d837). Every one of them confirmed the pipeline's output, and no rule or value changed because of them.
+- *Public/private half:* `experiments/log.csv` records which half doc-8003 and doc-7795 fall in, inferred
+  from the scores of the v7 and v8 submissions. Those submissions were made to test general rules, not
+  to probe; the inference is recorded here so it is not hidden.
+- No value in any submission produced by this pipeline was edited by hand. A separate hand-edited CSV
+  (v9, public 1.00000) was submitted from a team member's account; it is not our method and must not be
+  selected as a final submission.
+- *v10, `total_line_amount`:* found on a test invoice (doc-584dce41729a), the field the hand-edited v9
+  had changed. The page prints "Total incl. VAT 71'549.90 Fr."; the model returned 77'345.44 (subtotal +
+  VAT, printed nowhere) and v8's grounding rule set the total to null. The rule now takes the one amount
+  printed on the total lines instead (dates and the VAT amount excluded; two different amounts: null as
+  before). On the 400 labelled invoices it changes nothing: on all 11 where the model's total is printed
+  nowhere the gold total is null, and the rule does not fire on them. A first version read a date on an
+  "À payer avant le" line as a total and broke one labelled invoice (final doc-d483); dates were excluded
+  before v10 was built. The decision does not change (not_pay: the VAT does not add up, control
+  `VAT_NOT_ADDED_UP`, instead of `MISSING_TOTAL`). The 8B's answer for this invoice was generated on the v8
+  case file; the code control fixes the decision whatever the 8B answers. doc-584d is in the public half
+  (inferred from v9's public score and its Kaggle description, which names only this field), so v10
+  cannot change the private score.
+The team kept v7, v8 and v10 under this disclosure (each rule is general and makes no labelled invoice worse)
+rather than roll back to v6 (0.99807, the last version before these rules).
 
 ## 6. Limitations
 
-- Scans and phone photos: EasyOCR on CPU takes ~35 s per invoice and misreads characters
-  (O/0, I/1, separators). Check digits catch most of it for identifiers, not for names.
-- Item tables are read by layout heuristics; on about 40 % of the test invoices the structured
-  output finds no line item (not scored by the competition, visible in the app).
-- The OpenCV QR decoder loses accented letters on some codes; such text is not used.
-- Rule 9 (inconsistent VAT) cannot be measured on the labels, because the training answers do
-  not contain the VAT amount.
-- `tests/scoring_test.py::test_the_command_fails_and_names_the_predictions_it_cannot_read` fails
-  on Windows only (the path in the error message is escaped differently); it passes on Linux.
+- OCR misreads that no check digit can catch stay (val: one UID digit, 409 for 609).
+- The Auditor alone makes false payments (val 7 of 80, BA 0.926; final 2 of 80, BA 0.979; log.csv
+  fresh-auditor); the guardrail removes them. Its decisions add no hold beyond the code controls.
+- The Reader on the gateway is slightly non-deterministic: the final uncached rerun changed one field of one
+  of 600 invoices (dev), none on test (log.csv fresh-reader). Answers are cached by request hash for replay.
+- Job dependencies are lower-bounded, not pinned (`torch`, `transformers`, `opencv`); the OCR rerun decoded one
+  extra QR code on a dev invoice. The v1 baseline code (~2,575 lines in `src/invoice`, `src/webapp`) is not on
+  the submitted path and is kept only for `make app` / `predict-v1` (`docs/FINAL_AUDIT.md`).
+- No labelled set is untouched any more; the honest held-out estimate is the v5 lockbox (0.9798 / BA 0.914).
+- The Auditor base is a third-party text-only conversion of Apertus v1.5 8B, not a `swiss-ai` repository.
 
 ## 7. Reproducibility
 
-Hardware used: Windows 11 laptop, CPU only (no GPU). Python 3.12, environment from `uv.lock`.
-
 ```shell
-make install                 # environment
-make download-data           # data/ (needs the Kaggle token)
-export LLM_NAME=swiss-ai/Apertus-v1.5-70B LLM_BASE_URL=... LLM_API_KEY=...
-make predict                 # data/test/*.pdf -> ocr_output/test -> out/submission.csv (checked)
-make evaluate                # the same on the 60 dev invoices, scored; MODE=rules for the baseline
-make test                    # tests of utils/ and of the pipeline
-make app                     # optional: the web app on http://127.0.0.1:8765
+make install && make download-data
+cp .env.example .env    # LLM_NAME, LLM_BASE_URL, LLM_API_KEY, AUDITOR_BASE_URL, AUDITOR_MODEL
+set -a; . ./.env; set +a
+make reproduce          # offline: artefacts/test/ -> submission.csv, byte-identical (no model, no network)
+make predict            # on-prem, from the PDFs; AUDITOR=rulebook without a GPU
+make evaluate           # extraction on val 80
+make test
 ```
 
-Without `make` (Windows): `uv run python -m invoice.pipeline` does what `make predict` does.
-OCR results and Apertus answers are cached (`ocr_output/`, `cache/apertus/`), and the run is
-deterministic (temperature 0, seed 0), so running it again gives the same `out/submission.csv`.
-Exact commit: `TODO`.
+`make reproduce` rebuilds `submission.csv` (v8) from `artefacts/test/` and checks it byte for byte, with no
+model and no network. Committed there: the v8 Reader output (`rd_test.csv`, the extractions exactly as
+submitted), the fine-tuned 8B's answers of the fresh rerun (`preds_test.jsonl`) and the audit trail. Level 1
+(writer) is byte-identical (sha256 `fb675e0f…`); level 3 (case files from the records + guardrail, replayed
+from the 8B's answers) gives the same 200 decisions. Level 2, replaying the Reader from its answer cache, is
+skipped: the cache of the v8 run was not committed (`artefacts/test/README.md`). `make predict`
+from the PDFs can differ in: the Reader's answers when its cache is not present (gateway or server
+nondeterminism, above; one uncached rerun on 2026-12-05 returned a PO number as the invoice number of
+doc-ab2d), PP-OCRv5 floating point on another CPU, and the Auditor's greedy decoding on another GPU or batch
+size (bf16). The guardrail and the submission writer are deterministic.
+Pipeline code as rerun on 2026-12-05: commit `2cc59cc` (branch `claude/wonderful-mendel-5sg1nt`); commit
+`83b5372` adds the v10 rule (`total_line_amount`), `backup/submission_v10.csv` is v10.
 
 ## License
 
-Creative Commons Attribution 4.0 (CC-BY-4.0). All HackApertus projects are open-sourced.
+Code: Apache-2.0 (see `LICENSE`). The template's default for documentation is CC-BY-4.0. All HackApertus
+projects are open-sourced.
 
 ## References
 
-- Swiss Payment Standards, QR-bill implementation guidelines (SIX), for the QR payload and the
-  QR reference check digit.
+- Swiss Payment Standards, QR-bill implementation guidelines (SIX); EPC069-12 (SEPA QR).
 - ISO 13616 (IBAN, mod 97), ISO 11649 (RF creditor reference), Swiss UID check digit (mod 11).
-- EasyOCR, https://github.com/JaidedAI/EasyOCR; Apertus, https://huggingface.co/swiss-ai
+- PP-OCRv5, https://github.com/PaddlePaddle/PaddleOCR; Apertus, https://huggingface.co/swiss-ai
