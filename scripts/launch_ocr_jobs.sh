@@ -9,5 +9,5 @@ for k in $(seq 0 $((SHARDS - 1))); do
   hf jobs run --detach --name "elsinore-ocr-$k" --flavor cpu-upgrade --timeout 60m -s HF_TOKEN \
     -v "hf://datasets/$DATASET:/repo" ghcr.io/astral-sh/uv:python3.12-bookworm \
     bash -c "apt-get update -qq && apt-get install -y -qq libgl1 libglib2.0-0 >/dev/null && \
-             uv run /repo/scripts/ocr_job.py --pdf-root /repo/pdf --shard $k --shards $SHARDS --hub $DATASET"
+             uv run /repo/scripts/ocr_job.py --pdf-root /repo/pdf --shard $k --shards $SHARDS --hub $DATASET --hub-dir ${HUB_OCR_DIR:-ocr/ppocrv5}"
 done

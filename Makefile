@@ -117,13 +117,15 @@ ADAPTER ?= aaaaardi/apertus-v1.5-8b-elsinore-auditor
 ADAPTER_REV ?= 8fb7851c5559bd6d81c8f31c7cbc7394083fd38c
 PREDS_REPO ?= aaaaardi/elsinore-auditor-preds
 HF := HF_HUB_DISABLE_XET=1 hf
+# where ocr-jobs writes and ocr-pull reads the OCR shards (v8 was built from ocr/ppocrv5)
+HUB_OCR_DIR ?= ocr/ppocrv5
 
 ocr-jobs: # (cloud) OCR every PDF already uploaded to the HF dataset, on 24 CPU jobs (~15 min, ~0.20 USD)
-	DATASET=$(DATASET) scripts/launch_ocr_jobs.sh
+	DATASET=$(DATASET) HUB_OCR_DIR=$(HUB_OCR_DIR) scripts/launch_ocr_jobs.sh
 
 ocr-pull: # (cloud) download the OCR shards into $(CLOUD_OCR_DIR); then make read OCR_DIR=$(CLOUD_OCR_DIR)
-	$(HF) download $(DATASET) --repo-type dataset --include "ocr/ppocrv5/*" --local-dir out/ocr/hub
-	mkdir -p $(CLOUD_OCR_DIR) && cp out/ocr/hub/ocr/ppocrv5/*.jsonl $(CLOUD_OCR_DIR)/
+	$(HF) download $(DATASET) --repo-type dataset --include "$(HUB_OCR_DIR)/*" --local-dir out/ocr/hub
+	mkdir -p $(CLOUD_OCR_DIR) && cp out/ocr/hub/$(HUB_OCR_DIR)/*.jsonl $(CLOUD_OCR_DIR)/
 
 audit-prompts-push: audit-prompts # (cloud) upload the case files + prompts to the HF dataset for audit-job
 	$(HF) upload $(DATASET) data/sft_rd sft_rd --repo-type dataset

@@ -163,6 +163,25 @@ layout view, requiring every total on a total line. After the lockbox was used f
 it is no longer an unbiased estimate; 0.9798 / 0.914 remains our honest one. Kaggle 7 and 8 each changed
 one test field (log.csv); the v7 rule changes no labelled invoice, so its only evidence is a test invoice.
 
+**Disclosure (Kaggle rule 6c).** During development, test invoices were inspected, not only labelled ones:
+- *v7, `slashed_zero_uid`:* found on a test invoice (doc-8003). A second OCR engine (Tesseract, used only
+  as a development witness, not at runtime) disagreed on its UID. We viewed the page image, saw a slashed
+  zero, and then wrote the rule. On the 400 labelled invoices it changes nothing, so labelled data shows
+  only that it is harmless there, not that it helps.
+- *v8, `dated_at_place`:* found on a labelled invoice (dev doc-3bdc, a missed issue date) and checked on
+  all 400 labelled invoices (the dateline was the issue date on all 102 that print one). It changed one
+  test invoice (doc-7795), whose page image we also viewed.
+- *Other test pages viewed:* after v8, test page images were viewed to inspect further fields (doc-d9c5,
+  doc-d837). Every one of them confirmed the pipeline's output, and no rule or value changed because of them.
+- *Public/private half:* `experiments/log.csv` records which half doc-8003 and doc-7795 fall in, inferred
+  from the scores of the v7 and v8 submissions. Those submissions were made to test general rules, not
+  to probe; the inference is recorded here so it is not hidden.
+- No value in any submission produced by this pipeline was edited by hand. A separate hand-edited CSV
+  (v9, public 1.00000) was submitted from a team member's account; it is not our method and must not be
+  selected as a final submission.
+The team decides whether to keep v7/v8 under this disclosure or roll back to v6 (0.99807, the last version before
+these two rules) and resubmit from the pipeline.
+
 ## 6. Limitations
 
 - OCR misreads that no check digit can catch stay (val: one UID digit, 409 for 609).

@@ -112,6 +112,7 @@ def main():
     ap.add_argument("--shards", type=int, default=1)
     ap.add_argument("--procs", type=int, default=3)
     ap.add_argument("--hub", default=None, help="HF dataset to upload the shard to (dev-time HF Jobs only)")
+    ap.add_argument("--hub-dir", default="ocr/ppocrv5", help="folder of the shards in that dataset (v8 used ocr/ppocrv5)")
     ap.add_argument("--out", default=None, help="local output file (on-prem); default /tmp/ocr_shardKK.jsonl")
     ap.add_argument("--splits", nargs="*", default=None, help="only these sub-folders of --pdf-root, e.g. test")
     ap.add_argument("--ids", default=None, help="file with one invoice id per line: only these")
@@ -140,7 +141,7 @@ def main():
         print(json.dumps({"DONE": len(docs), "out": out, "min": round((time.time() - t0) / 60, 1)}), flush=True)
         return
     from huggingface_hub import HfApi
-    HfApi().upload_file(path_or_fileobj=out, path_in_repo=f"ocr/ppocrv5b/shard{a.shard:02d}-of-{a.shards:02d}.jsonl",
+    HfApi().upload_file(path_or_fileobj=out, path_in_repo=f"{a.hub_dir}/shard{a.shard:02d}-of-{a.shards:02d}.jsonl",
                         repo_id=a.hub, repo_type="dataset")
     print(json.dumps({"DONE": len(docs), "min": round((time.time() - t0) / 60, 1)}), flush=True)
 
