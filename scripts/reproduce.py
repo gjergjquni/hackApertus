@@ -43,7 +43,7 @@ def run(*cmd: str, env: dict | None = None) -> None:
 
 
 def rows(p: Path) -> dict[str, dict]:
-    with open(p, newline="") as f:
+    with open(p, newline="", encoding="utf-8") as f:
         return {r["id"]: r for r in csv.DictReader(f)}
 
 
@@ -81,7 +81,7 @@ def level2(art: Path, target: Path) -> int:
     env = {k: v for k, v in os.environ.items() if k not in ("LLM_BASE_URL", "LLM_API_KEY")}
     env["ELSINORE_LLM_CACHE"] = str(art / "reader_cache")
     ids = WORK / "ids.txt"
-    ids.write_text("\n".join(rows(target)) + "\n")
+    ids.write_text("\n".join(rows(target)) + "\n", encoding="utf-8")
     out = WORK / "rd_test.csv"
     run("scripts/reader.py", "--ocr", str(art / "ocr_test.jsonl"), "--ids", str(ids), "--out", str(out), env=env)
     a, b = rows(out), rows(art / "rd_test.csv")
@@ -97,7 +97,7 @@ def level3(art: Path) -> int:
         "--out", str(infer))
     run("scripts/apply_auditor.py", "--preds", str(art / "preds_test.jsonl"), "--infer", str(infer),
         "--val", str(WORK / "no_val.jsonl"), "--trail-out", str(trail))
-    final = lambda p: {t["id"]: t["final"] for t in map(json.loads, open(p))}  # noqa: E731
+    final = lambda p: {t["id"]: t["final"] for t in map(json.loads, open(p, encoding="utf-8"))}  # noqa: E731
     a, b = final(trail), final(art / "audit_trail.jsonl")
     diff = [i for i in b if a.get(i) != b[i]]
     print(f"level 3 (guardrail replay): {'IDENTICAL' if not diff else f'{len(diff)} decisions differ, e.g. {diff[:5]}'}")
@@ -120,12 +120,12 @@ def freeze(art: Path, ocr_glob: str, target: Path) -> int:
         test = rows(target)
         docs = load_documents(ocr)
         (art / "ocr_test.jsonl").write_text("".join(json.dumps(docs[i], ensure_ascii=False) + "\n"
-                                                    for i in test if i in docs))
+                                                    for i in test if i in docs), encoding="utf-8")
     cache = ROOT / "cache" / "reader"
     if cache.exists():
         shutil.copytree(cache, art / "reader_cache", dirs_exist_ok=True)
     sums = [f"{sha(p)}  {p.relative_to(art)}" for p in sorted(art.rglob("*")) if p.is_file() and p.name != "SHA256SUMS"]
-    (art / "SHA256SUMS").write_text("\n".join(sums) + "\n")
+    (art / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8")
     print(f"froze {len(sums)} files into {art}; now run `make reproduce` and commit them")
     return 0
 

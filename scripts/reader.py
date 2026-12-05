@@ -24,9 +24,9 @@ from elsinore.settings import SETTINGS  # noqa: E402
 
 def select_ids(docs: dict, split: str, ids_file: str | None) -> list[str]:
     if ids_file:
-        ids = [line.strip() for line in open(ids_file) if line.strip()]
+        ids = [line.strip() for line in open(ids_file, encoding="utf-8") if line.strip()]
     elif split == "test":
-        ids = [r["id"] for r in csv.DictReader(open(SETTINGS.data_dir / "submission.csv"))]
+        ids = [r["id"] for r in csv.DictReader(open(SETTINGS.data_dir / "submission.csv", encoding="utf-8"))]
     else:
         ids = sorted(i for i, d in docs.items() if d["split"] == split)
     return [i for i in ids if i in docs]
@@ -56,7 +56,7 @@ def main() -> None:
 
     with ThreadPoolExecutor(a.workers) as pool:
         readings = list(pool.map(read, ids))
-    with open(a.out, "w", newline="") as f:
+    with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["id", "extraction", "vat_rows", "raw", "notes"])
         for r in readings:

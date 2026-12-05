@@ -43,11 +43,11 @@ a = ap.parse_args()
 
 
 def load(path):
-    return {r["id"]: r for r in map(json.loads, open(path)) if r} if path else {}
+    return {r["id"]: r for r in map(json.loads, open(path, encoding="utf-8")) if r} if path else {}
 
 
 preds, fallback, infer = load(a.preds), load(a.fallback_preds), load(a.infer)
-labels = {r["id"]: r["label"] for r in map(json.loads, open(a.val))} if Path(a.val).exists() else {}
+labels = {r["id"]: r["label"] for r in map(json.loads, open(a.val, encoding="utf-8"))} if Path(a.val).exists() else {}
 if a.report_val and not labels:
     sys.exit(f"--report-val needs the labelled val prompts: {a.val} not found")
 
@@ -77,7 +77,7 @@ for inv_id, row in infer.items():
                   "reason": (ans or {}).get("z2_reason_for_clerk")})
 
 Path(a.trail_out).parent.mkdir(parents=True, exist_ok=True)
-Path(a.trail_out).write_text("".join(json.dumps(t, ensure_ascii=False) + "\n" for t in trail))
+Path(a.trail_out).write_text("".join(json.dumps(t, ensure_ascii=False) + "\n" for t in trail), encoding="utf-8")
 print("sources and vetoes:", dict(stats))
 
 if a.report_val:
@@ -96,7 +96,7 @@ if a.report_val:
 
 if a.out and a.reader_csv:
     final = {t["id"]: t["final"] for t in trail if t.get("split") == "test"}
-    with open(a.reader_csv, newline="") as f, open(a.out, "w", newline="") as g:
+    with open(a.reader_csv, newline="", encoding="utf-8") as f, open(a.out, "w", newline="", encoding="utf-8") as g:
         r, w = csv.DictReader(f), None
         missing = 0
         for row in r:

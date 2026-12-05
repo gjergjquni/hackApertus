@@ -55,7 +55,7 @@ def write_submission(rows: list[tuple[str, dict, str]], path: Path) -> dict[str,
                     SubmissionColumn.EXTRACTION.value: extraction.model_dump_json(),
                     SubmissionColumn.DISPOSITION.value: Disposition(disposition).value})
     path.parent.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(out, columns=[c.value for c in SubmissionColumn]).to_csv(path, index=False)
+    pd.DataFrame(out, columns=[c.value for c in SubmissionColumn]).to_csv(path, index=False, lineterminator="\n")  # same bytes on every OS
     return dropped_all
 
 

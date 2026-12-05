@@ -50,7 +50,7 @@ def main() -> None:
             if i in pdfs and not (out / f"{i}.json").exists() and any(p["source"] != "text_layer" for p in d["pages"])]
     with ProcessPoolExecutor(a.workers) as ex:
         for doc_id, pages in ex.map(ocr_doc, todo):
-            (out / f"{doc_id}.json").write_text(json.dumps(pages, ensure_ascii=False))
+            (out / f"{doc_id}.json").write_text(json.dumps(pages, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

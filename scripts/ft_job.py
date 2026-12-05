@@ -84,7 +84,7 @@ log("versions", torch=torch.__version__, transformers=transformers.__version__)
 
 
 def read(name, limit=None):
-    with open(os.path.join(a.data, name)) as f:
+    with open(os.path.join(a.data, name), encoding="utf-8") as f:
         rows = [json.loads(l) for l in f if l.strip()]
     return rows[:limit] if limit else rows
 
@@ -278,13 +278,13 @@ set_peft_model_state_dict(model, BEST["state"])
 log("best_checkpoint", epoch=BEST["epoch"], val_ba=BEST["ba"])
 
 preds = generate(infer_rows)
-with open("/tmp/predictions.jsonl", "w") as f:
+with open("/tmp/predictions.jsonl", "w", encoding="utf-8") as f:
     for o in preds:
         f.write(json.dumps(o, ensure_ascii=False) + "\n")
 LOG["metrics"] = METRICS
 LOG["best"] = {"epoch": BEST["epoch"], "val_ba": BEST["ba"]}
 LOG["minutes"] = round((time.time() - T0) / 60, 1)
-with open("/tmp/metrics.json", "w") as f:
+with open("/tmp/metrics.json", "w", encoding="utf-8") as f:
     json.dump(LOG, f, indent=1, default=str)
 for name in ("predictions.jsonl", "metrics.json"):
     api.upload_file(path_or_fileobj=f"/tmp/{name}", path_in_repo=name, repo_id=a.hub_preds, repo_type="dataset")

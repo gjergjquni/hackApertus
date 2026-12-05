@@ -43,8 +43,8 @@ def main():
     ap.add_argument("--show-errors", type=int, default=0)
     ap.add_argument("--field", default=None, help="only show errors of this field")
     a = ap.parse_args()
-    gold = {r["id"]: r for r in csv.DictReader(open(ROOT / "data/train.csv"))}
-    pred = list(csv.DictReader(open(a.pred)))
+    gold = {r["id"]: r for r in csv.DictReader(open(ROOT / "data/train.csv", encoding="utf-8"))}
+    pred = list(csv.DictReader(open(a.pred, encoding="utf-8")))
     per_field, parts, ws, errs = defaultdict(list), defaultdict(list), [], []
     dec = []
     for r in pred:

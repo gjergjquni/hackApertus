@@ -72,7 +72,7 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
-    rows = [json.loads(line) for line in open(a.infer) if line.strip()]
+    rows = [json.loads(line) for line in open(a.infer, encoding="utf-8") if line.strip()]
     if a.backend == "rulebook":
         preds = [rulebook(r) for r in rows]
     else:
@@ -87,7 +87,7 @@ def main() -> int:
             preds = list(pool.map(lambda r: apertus(r, model, base_url, key, extra), rows))
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in preds))
+    out.write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in preds), encoding="utf-8")
     valid = sum(p["answer"] is not None for p in preds)
     print(json.dumps({"backend": a.backend, "n": len(preds), "valid": valid, "out": str(out)}))
     return 0

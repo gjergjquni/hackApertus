@@ -124,7 +124,7 @@ def main():
     docs = sorted((str(p), p.parent.name) for p in Path(a.pdf_root).glob("*/*.pdf"))
     docs = [d for d in docs if a.splits is None or d[1] in a.splits]
     if a.ids:
-        keep = {line.strip() for line in open(a.ids) if line.strip()}
+        keep = {line.strip() for line in open(a.ids, encoding="utf-8") if line.strip()}
         docs = [d for d in docs if Path(d[0]).stem in keep]
     docs = docs[a.shard::a.shards][: a.limit]
     print(json.dumps({"shard": a.shard, "docs": len(docs)}), flush=True)
@@ -132,7 +132,7 @@ def main():
     out = a.out or f"/tmp/ocr_shard{a.shard:02d}.jsonl"
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     # imap (not imap_unordered): lines come out in sorted document order, so reruns give the same file
-    with Pool(a.procs, initializer=init, initargs=(paths,)) as pool, open(out, "w") as f:
+    with Pool(a.procs, initializer=init, initargs=(paths,)) as pool, open(out, "w", encoding="utf-8") as f:
         for n, rec in enumerate(pool.imap(do_doc, docs), 1):
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             if n % 10 == 0:

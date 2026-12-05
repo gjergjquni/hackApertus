@@ -96,6 +96,7 @@ Arithmetic is the 8B's weak spot. This is why the guardrail exists.
 | 7 | Secrets | none | No keys in tracked files; `.env` is git-ignored. The keys pasted into chat must still be revoked. |
 | 8 | Tests | ok | 99 unit tests pass (`make test`) |
 | 9 | Reader nondeterminism | Low | Uncached reruns change about 1 field in 600 invoices. Every answer is cached by request hash, so a run can be replayed exactly. |
+| 10 | Text files opened with the OS default encoding: on Windows (cp1252) accented names were garbled (89 of 200 rows) and pandas wrote `\r\n` | High (reproducibility on Windows) | **Fixed**: every text open is `encoding="utf-8"`, the CSV writer uses `\n`; `make reproduce` is byte-identical on Windows too |
 
 ## 6. What could not be run here, and how to run it
 

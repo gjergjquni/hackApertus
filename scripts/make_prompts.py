@@ -36,12 +36,12 @@ def main():
     ap.add_argument("--labels", action="store_true")
     a = ap.parse_args()
     db = CompanyRecords(str(SETTINGS.db_path))
-    gold = {r["id"]: r["disposition"] for r in csv.DictReader(open(ROOT / "data/train.csv"))} if a.labels else {}
+    gold = {r["id"]: r["disposition"] for r in csv.DictReader(open(ROOT / "data/train.csv", encoding="utf-8"))} if a.labels else {}
     out = ROOT / a.out
     out.parent.mkdir(parents=True, exist_ok=True)
     n = empty = 0
-    with open(out, "w") as f:
-        for r in csv.DictReader(open(ROOT / a.reader)):
+    with open(out, "w", encoding="utf-8") as f:
+        for r in csv.DictReader(open(ROOT / a.reader, encoding="utf-8")):
             ex = json.loads(r["extraction"]) if r["extraction"] else {}
             if not ex:
                 empty += 1

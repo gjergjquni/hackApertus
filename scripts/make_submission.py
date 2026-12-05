@@ -32,9 +32,9 @@ def main():
     ap.add_argument("--ids", default="data/submission.csv",
                     help="CSV whose id column lists the test invoices, in order (Kaggle's sample submission)")
     a = ap.parse_args()
-    final = {t["id"]: t["final"] for t in map(json.loads, open(ROOT / a.trail))}
-    test_ids = [r["id"] for r in csv.DictReader(open(ROOT / a.ids))]
-    reader = {r["id"]: r for r in csv.DictReader(open(ROOT / a.reader))}
+    final = {t["id"]: t["final"] for t in map(json.loads, open(ROOT / a.trail, encoding="utf-8"))}
+    test_ids = [r["id"] for r in csv.DictReader(open(ROOT / a.ids, encoding="utf-8"))]
+    reader = {r["id"]: r for r in csv.DictReader(open(ROOT / a.reader, encoding="utf-8"))}
     rows, no_decision, no_extraction = [], 0, 0
     for i in test_ids:
         ex = json.loads(reader[i]["extraction"]) if i in reader and reader[i]["extraction"] else {}

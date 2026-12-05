@@ -25,7 +25,7 @@ ap.add_argument("--split", default=None, help="val or test; default both")
 ap.add_argument("--workers", type=int, default=8)
 a = ap.parse_args()
 
-rows = [json.loads(l) for l in open(a.infer) if l.strip()]
+rows = [json.loads(l) for l in open(a.infer, encoding="utf-8") if l.strip()]
 rows = [r for r in rows if a.split in (None, r.get("split"))]
 
 
@@ -43,5 +43,5 @@ with ThreadPoolExecutor(a.workers) as pool:
     preds = list(pool.map(run, rows))
 Path("out").mkdir(exist_ok=True)
 out = Path(f"out/predictions_{a.model}.jsonl")
-out.write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in preds))
+out.write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in preds), encoding="utf-8")
 print(f"{out}: {sum(p['answer'] is not None for p in preds)}/{len(preds)} valid")

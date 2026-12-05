@@ -84,7 +84,7 @@ def qr_bill(doc: dict) -> dict | None:
 def load_documents(paths) -> dict[str, dict]:
     docs = {}
     for p in paths:
-        with open(p) as f:
+        with open(p, encoding="utf-8") as f:
             for line in f:
                 d = json.loads(line)
                 docs[d["id"]] = d

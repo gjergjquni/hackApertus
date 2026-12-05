@@ -51,7 +51,7 @@ def _root() -> Path:
 
 def _buyer() -> Buyer:
     path = os.environ.get("ELSINORE_BUYER")
-    return Buyer(**json.loads(Path(path).read_text())) if path else Buyer()
+    return Buyer(**json.loads(Path(path).read_text(encoding="utf-8"))) if path else Buyer()
 
 
 @dataclass(frozen=True)

@@ -28,7 +28,7 @@ STANDARD_RATES = [8.1, 2.6, 3.8, 0.0]
 
 # ------------------------------------------------------------------ VAT rows for real invoices
 def load_vat_evidence(path: str) -> dict:
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8") as f:
         return {r["id"]: r for r in csv.DictReader(f)}
 
 

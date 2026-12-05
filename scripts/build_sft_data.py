@@ -35,14 +35,14 @@ TEACHER = "apertus-v1-5-70b"
 
 
 def read_ids(path):
-    return [x for x in Path(path).read_text().split() if x]
+    return [x for x in Path(path).read_text(encoding="utf-8").split() if x]
 
 
 def load_pred(path):
     ex, vat = {}, {}
     if not path:
         return ex, vat
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             try:
                 ex[r["id"]] = json.loads(r["extraction"])
@@ -88,7 +88,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     db = CompanyRecords(str(root / "data/elsinore.sqlite"))
-    rows = {r["id"]: r for r in csv.DictReader(open(root / "data/train.csv", newline=""))}
+    rows = {r["id"]: r for r in csv.DictReader(open(root / "data/train.csv", newline="", encoding="utf-8"))}
     gold = {i: json.loads(r["extraction"]) for i, r in rows.items()}
     labels = {i: r["disposition"] for i, r in rows.items()}
     ve = load_vat_evidence(str(root / "research/rules/arith_evidence.csv"))
@@ -112,7 +112,7 @@ def main():
         results = [(oracle_answer(s, l), 0, []) for s, l in zip(samples, lines_all)]
 
     quarantine = []
-    with open(out / "train.jsonl", "w") as f:
+    with open(out / "train.jsonl", "w", encoding="utf-8") as f:
         for n, (s, l, (ans, attempts, errs)) in enumerate(zip(samples, lines_all, results)):
             target = "teacher" if a.teacher else "oracle"
             if ans is None:
@@ -133,14 +133,14 @@ def main():
         return {"id": inv_id, "prompt": messages(lines), "label": label,
                 "case": case}
 
-    with open(out / "val.jsonl", "w") as f:
+    with open(out / "val.jsonl", "w", encoding="utf-8") as f:
         for i in val:
             vat = pred_vat.get(i) or vat_rows_for(i, extraction[i], ve)
             f.write(json.dumps(prompt_rec(i, extraction[i], vat, labels[i]), ensure_ascii=False, default=str) + "\n")
 
-    test_ids = [r["id"] for r in csv.DictReader(open(root / "data/submission.csv", newline=""))]
+    test_ids = [r["id"] for r in csv.DictReader(open(root / "data/submission.csv", newline="", encoding="utf-8"))]
     n_test = 0
-    with open(out / "infer.jsonl", "w") as f:
+    with open(out / "infer.jsonl", "w", encoding="utf-8") as f:
         for i in val:
             vat = pred_vat.get(i) or vat_rows_for(i, extraction[i], ve)
             f.write(json.dumps({**prompt_rec(i, extraction[i], vat), "split": "val"}, ensure_ascii=False, default=str) + "\n")
@@ -149,19 +149,19 @@ def main():
                 f.write(json.dumps({**prompt_rec(i, pred[i], pred_vat.get(i, [])), "split": "test"}, ensure_ascii=False, default=str) + "\n")
                 n_test += 1
 
-    (out / "quarantine.json").write_text(json.dumps(quarantine, indent=1))
+    (out / "quarantine.json").write_text(json.dumps(quarantine, indent=1), encoding="utf-8")
     kept = sum(v for k, v in stats.items() if k.startswith("kept"))
     audit = {
         "extraction_source": source, "teacher": TEACHER if a.teacher else "none (oracle targets)",
         "train_records": kept, "real_dev_invoices": len(dev),
         "train_label_counts": dict(Counter(json.loads(json.loads(l)["completion"][0]["content"])["z1_decision"]
-                                           for l in open(out / "train.jsonl"))),
+                                           for l in open(out / "train.jsonl", encoding="utf-8"))),
         "teacher_stats": dict(stats), "quarantined": len(quarantine),
         "val_invoices": len(val), "test_prompts": n_test,
         "final_invoices_written": 0,
         "sha256": {p: hashlib.sha256((out / p).read_bytes()).hexdigest() for p in ("train.jsonl", "val.jsonl", "infer.jsonl")},
     }
-    (out / "audit.json").write_text(json.dumps(audit, indent=1))
+    (out / "audit.json").write_text(json.dumps(audit, indent=1), encoding="utf-8")
     print(json.dumps(audit, indent=1))
     if n_test == 0:
         print("NOTE: no --pred-csv with test predictions, so infer.jsonl holds val only. "

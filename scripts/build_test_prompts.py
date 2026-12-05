@@ -40,13 +40,13 @@ def num(v):
 
 def main() -> int:
     db = CompanyRecords(str(SETTINGS.db_path))
-    test_ids = [r["id"] for r in csv.DictReader(open(ROOT / "data/submission.csv", newline=""))]
+    test_ids = [r["id"] for r in csv.DictReader(open(ROOT / "data/submission.csv", newline="", encoding="utf-8"))]
     out_csv = ROOT / "out/reader_predictions_test.csv"
     out_dir = ROOT / "data/sft_test"
     out_dir.mkdir(parents=True, exist_ok=True)
     out_csv.parent.mkdir(parents=True, exist_ok=True)
     missing, how = [], {"tax_summary": 0, "printed_vat_total": 0, "derived_like_val": 0, "none": 0}
-    with open(out_csv, "w", newline="") as fc, open(out_dir / "infer.jsonl", "w") as fi:
+    with open(out_csv, "w", newline="", encoding="utf-8") as fc, open(out_dir / "infer.jsonl", "w", encoding="utf-8") as fi:
         w = csv.writer(fc)
         w.writerow(["id", "extraction", "vat_rows"])
         for i in test_ids:
@@ -54,7 +54,7 @@ def main() -> int:
             if not p.exists():
                 missing.append(i)
                 continue
-            s = json.loads(p.read_text())
+            s = json.loads(p.read_text(encoding="utf-8"))
             ex = to_competition(s)
             rows = [{"rate_percent": num(t.get("tax_rate_percent")), "base": num(t.get("taxable_amount")),
                      "amount": num(t.get("tax_amount"))} for t in (s.get("tax_summary") or [])]

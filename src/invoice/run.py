@@ -32,7 +32,7 @@ def read_ids(path: Path) -> list[str]:
     if path.suffix == ".csv":
         with open(path, encoding="utf-8", newline="") as f:
             return [r["id"] for r in csv.DictReader(f)]
-    return [line.strip() for line in path.read_text().splitlines() if line.strip()]
+    return [line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def main() -> None:

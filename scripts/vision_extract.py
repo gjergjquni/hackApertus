@@ -116,9 +116,9 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     if a.ids:
-        ids = [l.strip() for l in open(ROOT / a.ids) if l.strip()]
+        ids = [l.strip() for l in open(ROOT / a.ids, encoding="utf-8") if l.strip()]
     elif a.split == "test":
-        ids = [r["id"] for r in csv.DictReader(open(ROOT / "data/submission.csv"))]
+        ids = [r["id"] for r in csv.DictReader(open(ROOT / "data/submission.csv", encoding="utf-8"))]
     else:
         ids = sorted(p.stem for p in (ROOT / "data" / a.split).glob("*.pdf"))
     ids = ids[: a.limit] if a.limit else ids
@@ -134,7 +134,7 @@ def main():
 
     with ThreadPoolExecutor(a.workers) as pool:
         results = list(pool.map(job, ids))
-    with open(ROOT / a.out, "w", newline="") as f:
+    with open(ROOT / a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["id", "extraction", "vat_rows", "raw", "error"])
         for i, ex, rows, raw, err in results:

@@ -26,15 +26,15 @@ def test_the_writer_reproduces_the_committed_submission_byte_for_byte(tmp_path):
 def test_level1_rebuilds_the_submission_from_reader_csv_and_audit_trail(tmp_path):
     art = tmp_path / "artefacts"
     art.mkdir()
-    with open(SUBMISSION, newline="") as f:
+    with open(SUBMISSION, newline="", encoding="utf-8") as f:
         sub = list(csv.DictReader(f))
-    with open(art / "rd_test.csv", "w", newline="") as f:
+    with open(art / "rd_test.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["id", "extraction", "vat_rows", "raw", "notes"])
         for r in sub:
             w.writerow([r["id"], r["extraction"], "[]", "", ""])
     (art / "audit_trail.jsonl").write_text(
-        "".join(json.dumps({"id": r["id"], "final": r["disposition"]}) + "\n" for r in sub))
+        "".join(json.dumps({"id": r["id"], "final": r["disposition"]}) + "\n" for r in sub), encoding="utf-8")
     r = _py("scripts/reproduce.py", "--artefacts", str(art), "--work", str(tmp_path / "work"))
     assert r.returncode == 0, r.stdout + r.stderr
     assert "level 1: IDENTICAL" in r.stdout
@@ -73,14 +73,14 @@ def test_rulebook_fallback_is_labelled_and_never_pays_a_failed_control(tmp_path)
     infer.write_text("".join(json.dumps({"id": i, "split": "test", "case": build_case_file(ex, db),
                                          "prompt": [{"role": "system", "content": ""},
                                                     {"role": "user", "content": "E1 | x"}]}, default=str) + "\n"
-                             for i, ex in (("good", good), ("bad", bad))))
+                             for i, ex in (("good", good), ("bad", bad))), encoding="utf-8")
     preds, trail = tmp_path / "preds.jsonl", tmp_path / "trail.jsonl"
     r = _py("scripts/local_auditor.py", "--backend", "rulebook", "--infer", str(infer), "--out", str(preds))
     assert r.returncode == 0, r.stderr
     r = _py("scripts/apply_auditor.py", "--preds", str(preds), "--infer", str(infer), "--val", str(tmp_path / "none"),
             "--trail-out", str(trail), cwd=tmp_path)
     assert r.returncode == 0, r.stderr
-    t = {x["id"]: x for x in map(json.loads, open(trail))}
+    t = {x["id"]: x for x in map(json.loads, open(trail, encoding="utf-8"))}
     assert t["good"]["final"] == "pay" and t["bad"]["final"] == "not_pay"
     assert {x["source"] for x in t.values()} == {"rulebook"}
 

@@ -37,7 +37,7 @@ def chat(model: str, messages: list[dict], *, schema: dict | None = None, temper
     key = hashlib.sha256(json.dumps([PROMPT_VERSION, body], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     path = CACHE / f"{key}.json"
     if path.exists():
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
 
     base = (base_url or os.environ.get("LLM_BASE_URL") or "").rstrip("/")
     if not base:
@@ -65,7 +65,7 @@ def chat(model: str, messages: list[dict], *, schema: dict | None = None, temper
                 continue
             raise GatewayError(str(e)) from e
     CACHE.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(out, ensure_ascii=False))
+    path.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
 
 

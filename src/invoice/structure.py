@@ -1126,7 +1126,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--reread", action="store_true", help="re-read rows that fail a check at 500 DPI (slow)")
     args = ap.parse_args()
-    ids = ([l.strip() for l in args.ids.read_text().splitlines() if l.strip()] if args.ids
+    ids = ([l.strip() for l in args.ids.read_text(encoding="utf-8").splitlines() if l.strip()] if args.ids
            else sorted(p.stem for p in args.ocr.glob("*.json")))
     args.out.mkdir(parents=True, exist_ok=True)
     from jsonschema import Draft202012Validator

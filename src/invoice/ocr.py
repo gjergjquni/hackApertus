@@ -109,7 +109,7 @@ def main() -> int:
     k, n = (int(x) for x in args.shard.split("/"))
     pdfs = sorted(args.input.glob("*.pdf"))
     if args.ids:
-        wanted = [l.strip() for l in args.ids.read_text().splitlines() if l.strip()]
+        wanted = [l.strip() for l in args.ids.read_text(encoding="utf-8").splitlines() if l.strip()]
         by_id = {p.stem: p for p in pdfs}
         pdfs = [by_id[i] for i in wanted]
     pdfs = pdfs[: args.limit][k::n]

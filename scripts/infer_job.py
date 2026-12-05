@@ -66,7 +66,7 @@ log("versions", torch=torch.__version__, transformers=transformers.__version__)
 
 
 def read(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return [json.loads(l) for l in f if l.strip()]
 
 
@@ -141,12 +141,12 @@ reload_check = score(generate(val_rows), val_rows)
 log("reload_check_val", **reload_check)
 
 preds = generate(infer_rows)
-with open(f"/tmp/{a.out_name}", "w") as f:
+with open(f"/tmp/{a.out_name}", "w", encoding="utf-8") as f:
     for o in preds:
         f.write(json.dumps(o, ensure_ascii=False) + "\n")
 meta = {"args": vars(a), "reload_check_val": reload_check, "minutes": round((time.time() - T0) / 60, 1),
         "valid_outputs": sum(o["answer"] is not None for o in preds), "n": len(preds)}
-with open("/tmp/infer_metrics.json", "w") as f:
+with open("/tmp/infer_metrics.json", "w", encoding="utf-8") as f:
     json.dump(meta, f, indent=1)
 api = HfApi()
 api.upload_file(path_or_fileobj=f"/tmp/{a.out_name}", path_in_repo=a.out_name, repo_id=a.hub_preds, repo_type="dataset")

@@ -54,4 +54,4 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox
 <rect width="{W}" height="{H}" fill="#FFFFFF"/>
 {chr(10).join(o)}
 </svg>'''
-open("/home/user/hackApertus/docs/img/architecture.svg","w").write(svg)
+open("/home/user/hackApertus/docs/img/architecture.svg","w", encoding="utf-8").write(svg)

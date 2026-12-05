@@ -9,7 +9,7 @@ the failures, is a row of [experiments/log.csv](experiments/log.csv).
 - **Event:** On-site Basel
 - **Team:** InnovateZ — `member`, `member`, `member`
 - **Demo:** `link to video`
-- **Fine-tuned model (HF hub):** https://huggingface.co/aaaaardi/apertus-v1.5-8b-elsinore-auditor (revision `8fb7851c5559bd6d81c8f31c7cbc7394083fd38c`; `TODO: make public before submitting`)
+- **Fine-tuned model (HF hub):** https://huggingface.co/aaaaardi/apertus-v1.5-8b-elsinore-auditor (revision `8fb7851c5559bd6d81c8f31c7cbc7394083fd38c`, public)
 
 ## 1. Summary
 
@@ -249,7 +249,9 @@ from the PDFs can differ in: the Reader's answers when its cache is not present 
 nondeterminism, above), PP-OCRv5 floating point on another CPU, and the Auditor's greedy decoding on
 another GPU or batch size (bf16). The guardrail and the submission writer are deterministic.
 **Final submissions (rule 7c):** v10 (`submission.csv`, Kaggle ref 59382057) from commit `37ad3dd`; v6 (Kaggle ref
-59372077) from the v6 Reader (`backup/submission_v6_0.99807.csv`). Model weights: base
+59372077) from commit `ec35390` (`backup/submission_v6_0.99807.csv`). Later commits change no answer: the
+last one only makes every file read and written as UTF-8 with `\n` line ends, so `make reproduce` gives the
+same bytes on Windows as on Linux. Model weights: base
 `andreasmartin/apertus-v1.5-8b-text@c0e7eeb6`, adapter `aaaaardi/apertus-v1.5-8b-elsinore-auditor@8fb7851c`,
 Reader `apertus-v1-5-70b` (gateway). v10's 70B answers and 199 of 200 Auditor answers come from the uncached
 rerun of 2026-12-05; doc-8003's Auditor prompt is identical to v6's and uses v6's answer (log.csv kaggle-10).
