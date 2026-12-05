@@ -1,0 +1,61 @@
+{
+ "hook": {
+  "line1": 30,
+  "line2": 121
+ },
+ "problem": {
+  "dup": 179,
+  "amounts": 225,
+  "iban": 278,
+  "calm": 338,
+  "text": 350
+ },
+ "reveal": {
+  "wordmark": 6,
+  "sub": 57
+ },
+ "read": {
+  "chip0": 43,
+  "chip1": 87,
+  "chip2": 123,
+  "title": 155
+ },
+ "verify": {
+  "title": 5,
+  "db": 195
+ },
+ "auditor": {
+  "q": 87,
+  "a": 144,
+  "decision": 156,
+  "s0": 240,
+  "s1": 294,
+  "s2": 330,
+  "s3": 387
+ },
+ "guardrail": {
+  "title": 5,
+  "slam": 130,
+  "never": 170,
+  "tag": 213
+ },
+ "case": {
+  "name": 84,
+  "uid": 160,
+  "iban": 231,
+  "hold": 332
+ },
+ "results": {
+  "score": 44,
+  "cards": 167,
+  "tp": 418
+ },
+ "finale": {
+  "l0": 12,
+  "l1": 52,
+  "l2": 149,
+  "end": 254,
+  "topay": 283,
+  "wordmark": 351
+ }
+}

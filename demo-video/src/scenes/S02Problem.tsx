@@ -1,4 +1,6 @@
 import React from 'react';
+import SYNC from '../data/sync.json';
+const K = SYNC.problem;
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Backdrop, Vignette} from '../components/Backdrop';
 import {Invoice, MiniDoc} from '../components/Invoice';
@@ -25,8 +27,8 @@ const Problem: React.FC<{at: number; x: number; y: number; title: string; detail
 export const S02Problem: React.FC = () => {
   const f = useCurrentFrame();
   // time warp: the vortex decelerates into silence
-  const tw = f < 270 ? f : 270 + 45 * (1 - Math.exp(-(f - 270) / 22));
-  const calm = prog(f, 272, 312, easeInOut);
+  const tw = f < K.calm ? f : K.calm + 45 * (1 - Math.exp(-(f - K.calm) / 22));
+  const calm = prog(f, K.calm + 2, K.calm + 42, easeInOut);
   const single = 1 - prog(f, 40, 75);
   const sScale = interpolate(f, [0, 60], [1.9, 0.62], {...clamp, easing: easeInOut});
   return (
@@ -63,19 +65,19 @@ export const S02Problem: React.FC = () => {
         {t: 'DE', x: 300, y: 250, a: 40}, {t: 'FR', x: 1540, y: 230, a: 52}, {t: 'IT', x: 1620, y: 640, a: 64}, {t: 'EN', x: 260, y: 700, a: 76},
         {t: 'Digital PDF', x: 640, y: 170, a: 58}, {t: 'Scan', x: 1180, y: 860, a: 70}, {t: 'Phone photo', x: 560, y: 880, a: 82},
       ].map((c, i) => {
-        const o = inOut(f, c.a, 280, 14);
+        const o = inOut(f, c.a, K.calm + 10, 14);
         return <div key={c.t} style={{position: 'absolute', left: c.x, top: c.y + Math.sin(f / 25 + i) * 10, opacity: o, zIndex: 300}}>
           <Chip size={c.t.length > 2 ? 22 : 30}>{c.t}</Chip></div>;
       })}
       {/* what hides inside */}
       <div style={{position: 'absolute', inset: 0, zIndex: 400}}>
-        <Problem at={150} x={150} y={360} out={268} title="Duplicate payment" detail="same invoice number, already paid" />
-        <Problem at={192} x={1230} y={380} out={268} title="Incorrect amounts" detail="total ≠ subtotal + VAT" />
-        <Problem at={230} x={640} y={640} out={268} title="Changed bank account" detail={<span><s style={{opacity: 0.6}}>CH93 0076 …</s> → CH56 0483 …</span>} />
+        <Problem at={K.dup - 8} x={150} y={360} out={K.calm} title="Duplicate payment" detail="same invoice number, already paid" />
+        <Problem at={K.amounts - 8} x={1230} y={380} out={K.calm} title="Incorrect amounts" detail="total ≠ subtotal + VAT" />
+        <Problem at={K.iban - 8} x={640} y={640} out={K.calm} title="Changed bank account" detail={<span><s style={{opacity: 0.6}}>CH93 0076 …</s> → CH56 0483 …</span>} />
       </div>
       <Vignette />
       <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', zIndex: 500}}>
-        <Reveal at={286} dur={24}>
+        <Reveal at={K.text} dur={24}>
           <div style={{fontFamily: F.head, fontWeight: 700, fontSize: 92, color: C.white, letterSpacing: -2, textAlign: 'center'}}>
             One wrong payment is <span style={{color: C.magenta}}>one too many.</span></div>
         </Reveal>

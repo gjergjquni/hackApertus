@@ -1,4 +1,6 @@
 import React from 'react';
+import SYNC from '../data/sync.json';
+const K = SYNC.case;
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {Backdrop, Vignette} from '../components/Backdrop';
 import {Invoice} from '../components/Invoice';
@@ -7,9 +9,9 @@ import {REAL_CASE as R} from '../data/content';
 import {C, F} from '../styles/theme';
 import {clamp, easeInOut, prog} from '../animation/ease';
 
-export const HOLD_AT = 324; // frame of the HOLD stamp; mirrored by tools/sound.py
+export const HOLD_AT = K.hold; // frame of the HOLD stamp; mirrored by tools/sound.py
 const INV = {x: 100, y: 205, s: 0.84};
-const NAME_AT = 84, UID_AT = 150, IBAN_AT = 222;
+const NAME_AT = K.name, UID_AT = K.uid - 10, IBAN_AT = K.iban - 9;
 
 const Panel: React.FC<{title: string; y: number; p: number; children: React.ReactNode}> = ({title, y, p, children}) => (
   <div style={{position: 'absolute', left: 1010, top: y, width: 800, ...glassStyle(), padding: '20px 28px', opacity: p, transform: `translateX(${(1 - p) * 40}px)`}}>
@@ -30,7 +32,7 @@ const Finding: React.FC<{text: string; p: number}> = ({text, p}) => (
 
 export const S08Case: React.FC = () => {
   const f = useCurrentFrame();
-  const dim = prog(f, 292, 318) * (1 - prog(f, HOLD_AT, HOLD_AT + 30)) ;
+  const dim = prog(f, HOLD_AT - 32, HOLD_AT - 6) * (1 - prog(f, HOLD_AT, HOLD_AT + 30)) ;
   const stamp = prog(f, HOLD_AT - 6, HOLD_AT, (t) => t * t);
   const shake = f >= HOLD_AT && f < HOLD_AT + 14 ? Math.sin((f - HOLD_AT) * 2.6) * (14 - (f - HOLD_AT)) : 0;
   const after = prog(f, HOLD_AT + 16, HOLD_AT + 36);

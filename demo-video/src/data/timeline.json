@@ -1,16 +1,66 @@
 {
-  "fps": 30,
-  "total": 117,
-  "scenes": [
-    {"id": "hook",      "start": 0,     "dur": 8,    "vo": 1.2},
-    {"id": "problem",   "start": 8,     "dur": 11.5, "vo": 0.3},
-    {"id": "reveal",    "start": 19.5,  "dur": 7,    "vo": 1.2},
-    {"id": "read",      "start": 26.5,  "dur": 11,   "vo": 0.5},
-    {"id": "verify",    "start": 37.5,  "dur": 11.5, "vo": 0.3},
-    {"id": "auditor",   "start": 49,    "dur": 14,   "vo": 0.4},
-    {"id": "guardrail", "start": 63,    "dur": 8.5,  "vo": 0.4},
-    {"id": "case",      "start": 71.5,  "dur": 16,   "vo": 0.6},
-    {"id": "results",   "start": 87.5,  "dur": 14,   "vo": 0.3},
-    {"id": "finale",    "start": 101.5, "dur": 15.5, "vo": 0.5}
-  ]
+ "fps": 30,
+ "total": 117.0,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0.0,
+   "dur": 8,
+   "vo": 1.0
+  },
+  {
+   "id": "problem",
+   "start": 8.0,
+   "dur": 13.3,
+   "vo": 0.3
+  },
+  {
+   "id": "reveal",
+   "start": 21.3,
+   "dur": 6.6,
+   "vo": 0.4
+  },
+  {
+   "id": "read",
+   "start": 27.9,
+   "dur": 10.5,
+   "vo": 0.3
+  },
+  {
+   "id": "verify",
+   "start": 38.4,
+   "dur": 12.0,
+   "vo": 0.3
+  },
+  {
+   "id": "auditor",
+   "start": 50.4,
+   "dur": 14.6,
+   "vo": 0.3
+  },
+  {
+   "id": "guardrail",
+   "start": 65.0,
+   "dur": 8.0,
+   "vo": 0.3
+  },
+  {
+   "id": "case",
+   "start": 73.0,
+   "dur": 15.0,
+   "vo": 0.4
+  },
+  {
+   "id": "results",
+   "start": 88.0,
+   "dur": 14.7,
+   "vo": 0.3
+  },
+  {
+   "id": "finale",
+   "start": 102.7,
+   "dur": 14.3,
+   "vo": 0.4
+  }
+ ]
 }

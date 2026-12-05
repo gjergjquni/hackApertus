@@ -3,7 +3,7 @@ import json
 T = json.load(open('src/data/timeline.json'))
 M = {m['scene']: m for m in json.load(open('public/audio/narration_timing.json'))}
 WRITTEN = {
- 'Meet Innovate Zee.': 'Meet InnovateZ.', 'Innovate Zee.': 'InnovateZ.',
+ 'Meet Innovate Z.': 'Meet InnovateZ.', 'Innovate Z.': 'InnovateZ.',
  'Apertus seventy B transforms their contents into structured financial data.': 'Apertus 70B transforms their contents into structured financial data.',
  'Thirty-five deterministic rules check every extracted value against the printed evidence.': '35 deterministic rules check every extracted value against the printed evidence.',
  'Our fine-tuned Apertus eight B auditor answers seven audit questions, and explains its decision.': 'Our fine-tuned Apertus 8B auditor answers seven audit questions, and explains its decision.',
@@ -25,7 +25,7 @@ for s in T['scenes']:
     txt.append(f"[{ts(s['start'])[:8]}  {s['id']}]\n" + ' '.join(para))
 open('output/subtitles.srt', 'w').write('\n'.join(srt))
 open('output/narration.txt', 'w').write(
- 'InnovateZ: demo narration (ElevenLabs-ready). Delivery: calm, confident, documentary; ~130 wpm;\n'
+ 'InnovateZ: demo narration (ElevenLabs-ready). Voice: ElevenLabs Daniel (eleven_multilingual_v2, speed 1.1). Delivery: calm, documentary;\n'
  'pauses after "asks a question", before "Payment held", and before "To pay, or not to pay".\n'
  'Each paragraph starts at the time shown; one WAV per scene keeps the sync (see README).\n\n' + '\n\n'.join(txt) + '\n')
 print(n - 1, 'cues')

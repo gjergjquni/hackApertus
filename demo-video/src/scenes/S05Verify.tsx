@@ -1,4 +1,6 @@
 import React from 'react';
+import SYNC from '../data/sync.json';
+const K = SYNC.verify;
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {Backdrop, Vignette} from '../components/Backdrop';
 import {Caption, glassStyle, Kicker, Path, Reveal, Tick} from '../components/Primitives';
@@ -39,7 +41,7 @@ export const S05Verify: React.FC = () => {
       <Backdrop mountain={0.3} />
       <div style={{position: 'absolute', left: 110, top: 64}}>
         <Kicker>Step 2 · Verify + build evidence</Kicker>
-        <Reveal at={8} dur={20} style={{marginTop: 10}}>
+        <Reveal at={K.title} dur={20} style={{marginTop: 10}}>
           <div style={{fontFamily: F.head, fontWeight: 700, fontSize: 62, color: C.white, letterSpacing: -1}}>35 deterministic grounding rules</div>
         </Reveal>
       </div>

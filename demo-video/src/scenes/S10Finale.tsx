@@ -1,4 +1,6 @@
 import React from 'react';
+import SYNC from '../data/sync.json';
+const K = SYNC.finale;
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {Backdrop, Vignette} from '../components/Backdrop';
 import {MiniDoc} from '../components/Invoice';
@@ -6,7 +8,7 @@ import {Caption, MountainIcon, Reveal, Wordmark} from '../components/Primitives'
 import {C, F} from '../styles/theme';
 import {clamp, easeInOut, prog, rnd} from '../animation/ease';
 
-export const WORDMARK_AT = 336; // mirrored by tools/sound.py
+export const WORDMARK_AT = K.wordmark; // mirrored by tools/sound.py
 const P = {x: 110, y: 230, w: 1040, h: 600};
 
 const Rack: React.FC<{x: number; f: number; i: number}> = ({x, f, i}) => (
@@ -24,9 +26,9 @@ const Rack: React.FC<{x: number; f: number; i: number}> = ({x, f, i}) => (
 export const S10Finale: React.FC = () => {
   const f = useCurrentFrame();
   const zoom = interpolate(f, [0, 60], [1.25, 1], {...clamp, easing: easeInOut});
-  const end = prog(f, 252, 282, easeInOut);
+  const end = prog(f, K.end, K.end + 30, easeInOut);
   const wm = prog(f, WORDMARK_AT, WORDMARK_AT + 26);
-  const fadeOut = prog(f, 440, 465);
+  const fadeOut = prog(f, 409, 429);
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: C.black}}>
       <AbsoluteFill style={{opacity: 1 - end}}>
@@ -57,7 +59,7 @@ export const S10Finale: React.FC = () => {
           })}
         </div>
         <div style={{position: 'absolute', left: 1225, top: 360, display: 'flex', flexDirection: 'column', gap: 34}}>
-          {[{t: 'Open Swiss models.', a: 14}, {t: 'On-premises deployment.', a: 62}, {t: 'Every decision explained.', a: 150}].map((l) => (
+          {[{t: 'Open Swiss models.', a: K.l0}, {t: 'On-premises deployment.', a: K.l1}, {t: 'Every decision explained.', a: K.l2}].map((l) => (
             <Reveal key={l.t} at={l.a} dur={20}><div style={{display: 'flex', alignItems: 'center', gap: 18, fontFamily: F.head, fontWeight: 700, fontSize: 44, color: C.white, letterSpacing: -1, whiteSpace: 'nowrap'}}>
               <MountainIcon size={56} />{l.t}</div></Reveal>
           ))}
@@ -69,11 +71,11 @@ export const S10Finale: React.FC = () => {
       {/* finale */}
       <AbsoluteFill style={{opacity: end * (1 - fadeOut), alignItems: 'center', justifyContent: 'center', background: `radial-gradient(60% 50% at 50% 50%, rgba(255,46,126,${0.12 * end}), transparent 70%)`}}>
         <div style={{position: 'absolute', top: 250, width: '100%', textAlign: 'center'}}>
-          <Reveal at={256} dur={20}><div style={{fontFamily: F.head, fontWeight: 500, fontSize: 42, color: C.dim, letterSpacing: 0.5}}>
+          <Reveal at={K.end + 2} dur={20}><div style={{fontFamily: F.head, fontWeight: 500, fontSize: 42, color: C.dim, letterSpacing: 0.5}}>
             Apertus reads. Apertus explains. <span style={{color: C.white, fontWeight: 700}}>Code verifies.</span></div></Reveal>
         </div>
         <div style={{position: 'absolute', top: 360, width: '100%', textAlign: 'center'}}>
-          <Reveal at={278} dur={22}><div style={{fontFamily: F.head, fontWeight: 700, fontSize: 104, color: C.white, letterSpacing: -2}}>
+          <Reveal at={K.topay} dur={22}><div style={{fontFamily: F.head, fontWeight: 700, fontSize: 104, color: C.white, letterSpacing: -2}}>
             To Pay, or <span style={{color: C.magenta}}>Not to Pay.</span></div></Reveal>
         </div>
         <div style={{position: 'absolute', top: 600, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: wm, transform: `scale(${0.92 + wm * 0.08})`, filter: `blur(${(1 - wm) * 10}px)`}}>

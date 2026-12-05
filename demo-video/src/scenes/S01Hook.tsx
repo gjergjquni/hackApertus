@@ -1,4 +1,6 @@
 import React from 'react';
+import SYNC from '../data/sync.json';
+const K = SYNC.hook;
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {Invoice} from '../components/Invoice';
 import {Reveal} from '../components/Primitives';
@@ -25,7 +27,7 @@ export const S01Hook: React.FC = () => {
       <AbsoluteFill style={{perspective: 1600}}>
         <div style={{position: 'absolute', left: 1180, top: 560, transform: `translate(-50%,-50%) rotateX(14deg) rotateY(-20deg) rotateZ(5deg) scale(${scale})`, transformOrigin: '50% 50%'}}>
           <div style={{transform: 'translate(90px, -260px)', filter: `blur(${blur}px) brightness(${0.65 + beat * 0.12})`}}>
-            <Invoice d={ILLUSTRATIVE} highlight={{iban: {color: C.magenta, p: prog(f, 120, 150) * (0.7 + beat * 0.3)}}} />
+            <Invoice d={ILLUSTRATIVE} highlight={{iban: {color: C.magenta, p: prog(f, K.line2 + 6, K.line2 + 36) * (0.7 + beat * 0.3)}}} />
           </div>
         </div>
       </AbsoluteFill>
@@ -34,10 +36,10 @@ export const S01Hook: React.FC = () => {
       <AbsoluteFill style={{background: `radial-gradient(500px 360px at 66% 52%, rgba(255,46,126,${0.05 + beat * 0.08}), transparent 70%)`}} />
       <AbsoluteFill style={{background: 'linear-gradient(90deg, rgba(8,11,16,0.92) 0%, rgba(8,11,16,0.55) 38%, transparent 60%)'}} />
       <div style={{position: 'absolute', left: 120, top: 390, width: 1150, opacity: 1 - prog(f, 222, 238)}}>
-        <Reveal at={36} dur={22}>
+        <Reveal at={K.line1} dur={22}>
           <div style={{fontFamily: F.head, fontWeight: 500, fontSize: 66, color: C.white, letterSpacing: -1, lineHeight: 1.1}}>Every invoice asks a question.</div>
         </Reveal>
-        <Reveal at={114} dur={22} style={{marginTop: 26}}>
+        <Reveal at={K.line2} dur={22} style={{marginTop: 26}}>
           <div style={{fontFamily: F.head, fontWeight: 700, fontSize: 66, color: C.magenta, letterSpacing: -1, lineHeight: 1.1, textShadow: '0 0 30px rgba(255,46,126,0.45)'}}>Does it deserve to be paid?</div>
         </Reveal>
       </div>

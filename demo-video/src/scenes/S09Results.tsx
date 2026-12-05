@@ -1,11 +1,13 @@
 import React from 'react';
+import SYNC from '../data/sync.json';
+const K = SYNC.results;
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {Backdrop, Vignette} from '../components/Backdrop';
 import {glassStyle, Kicker} from '../components/Primitives';
 import {C, F} from '../styles/theme';
 import {clamp, easeInOut, prog} from '../animation/ease';
 
-export const CARD_T0 = 178, CARD_DT = 16, TP_T0 = 290; // mirrored by tools/sound.py
+export const CARD_T0 = K.cards + 11, CARD_DT = 16, TP_T0 = K.cards + 110; // mirrored by tools/sound.py
 const CARDS = [
   {big: '0.9990', label: 'Validation extraction score', note: 'held-out validation set, 80 invoices'},
   {big: '200/200', label: 'Identical OCR outputs', note: 'fresh rerun from the PDFs'},
@@ -16,8 +18,8 @@ const CARDS = [
 export const S09Results: React.FC = () => {
   const f = useCurrentFrame();
   const through = prog(f, 0, 22, easeInOut);
-  const count = prog(f, 26, 110, (t) => 1 - Math.pow(1 - t, 3));
-  const up = prog(f, 150, 182, easeInOut);
+  const count = prog(f, K.score - 18, K.score + 66, (t) => 1 - Math.pow(1 - t, 3));
+  const up = prog(f, K.cards - 17, K.cards + 15, easeInOut);
   const TARGET = '0.99807';
   const locked = Math.floor(count * TARGET.length + 0.0001);
   return (
@@ -29,11 +31,11 @@ export const S09Results: React.FC = () => {
       <div style={{position: 'absolute', left: 110, top: 64, opacity: prog(f, 14, 30)}}><Kicker>Results</Kicker></div>
       <div style={{position: 'absolute', left: 960, top: interpolate(up, [0, 1], [470, 205]), transform: `translate(-50%,-50%) scale(${interpolate(up, [0, 1], [1, 0.62])})`, textAlign: 'center', opacity: prog(f, 18, 34)}}>
         <div style={{fontFamily: F.head, fontWeight: 700, fontSize: 250, letterSpacing: -6, color: C.white, lineHeight: 1, fontVariantNumeric: 'tabular-nums',
-          textShadow: `0 0 ${40 + prog(f, 108, 120) * 40}px rgba(255,46,126,0.55)`}}>
+          textShadow: `0 0 ${40 + prog(f, K.score + 64, K.score + 76) * 40}px rgba(255,46,126,0.55)`}}>
           {TARGET.split('').map((ch, i) => i < locked || ch === '.' ? <span key={i}>{ch}</span>
             : <span key={i} style={{opacity: 0.12, filter: 'blur(14px)'}}>{String((Math.floor(f / 2) * 7 + i * 3) % 10)}</span>)}</div>
         <div style={{fontFamily: F.head, fontSize: 46, color: C.magenta, marginTop: 10}}>Kaggle public leaderboard score</div>
-        <div style={{fontFamily: F.body, fontSize: 26, color: C.dim, marginTop: 10, opacity: prog(f, 112, 128)}}>Challenge test-set score, not a measured real-world accuracy rate.</div>
+        <div style={{fontFamily: F.body, fontSize: 26, color: C.dim, marginTop: 10, opacity: prog(f, K.score + 68, K.score + 84)}}>Challenge test-set score, not a measured real-world accuracy rate.</div>
       </div>
       <div style={{position: 'absolute', left: 110, right: 110, top: 410, display: 'flex', gap: 24}}>
         {CARDS.map((c, i) => {
@@ -59,7 +61,7 @@ export const S09Results: React.FC = () => {
           );
         })}
       </div>
-      <div style={{position: 'absolute', left: 110, right: 110, top: 880, textAlign: 'center', fontFamily: F.body, fontSize: 23, color: C.dim, opacity: prog(f, 330, 346)}}>
+      <div style={{position: 'absolute', left: 110, right: 110, top: 880, textAlign: 'center', fontFamily: F.body, fontSize: 23, color: C.dim, opacity: prog(f, TP_T0 + 40, TP_T0 + 56)}}>
         Model stages measured separately, not end-to-end throughput. CPU OCR on scanned pages remains the bottleneck.</div>
       <Vignette />
     </AbsoluteFill>

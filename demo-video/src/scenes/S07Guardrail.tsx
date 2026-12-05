@@ -1,11 +1,13 @@
 import React from 'react';
+import SYNC from '../data/sync.json';
+const K = SYNC.guardrail;
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {Backdrop, Vignette} from '../components/Backdrop';
 import {Kicker, Reveal} from '../components/Primitives';
 import {C, F} from '../styles/theme';
 import {clamp, easeInOut, prog} from '../animation/ease';
 
-export const SLAM = 140; // frame of the barrier impact; mirrored by tools/sound.py
+export const SLAM = K.slam; // frame of the barrier impact; mirrored by tools/sound.py
 const CONTROLS = ['MISSING_NUMBER', 'MISSING_TOTAL', 'MISSING_ISSUER_UID', 'MISSING_IBAN', 'IBAN_CHECK_DIGIT', 'UID_CHECK_DIGIT', 'BLACKLISTED',
   'UNKNOWN_VENDOR', 'IBAN_DIFFERS_FROM_REGISTERED', 'IBAN_BELONGS_TO_OTHER_VENDOR', 'ALREADY_PAID', 'TOTAL_INFLATED', 'VAT_NOT_ADDED_UP', 'VAT_WRONG_AMOUNT'];
 const GX = 1180, LANE = 560;
@@ -61,14 +63,14 @@ export const S07Guardrail: React.FC = () => {
       {/* PAY that is blocked */}
       <Token x={bX} label={failed ? 'NOT_PAY' : 'PAY'} color={failed ? C.red : C.green} o={prog(f, 90, 100)} sub={failed ? 'a control fails → blocked' : undefined} />
       {/* rule: rejections are never reversed */}
-      <div style={{position: 'absolute', left: 560, top: 760, display: 'flex', alignItems: 'center', gap: 22, opacity: prog(f, 176, 192)}}>
+      <div style={{position: 'absolute', left: 560, top: 760, display: 'flex', alignItems: 'center', gap: 22, opacity: prog(f, K.never - 6, K.never + 10)}}>
         <div style={{fontFamily: F.head, fontWeight: 700, fontSize: 30, color: C.white, padding: '8px 18px', borderRadius: 12, border: `2px solid ${C.red}`, background: `${C.red}22`}}>NOT_PAY</div>
         <div style={{fontFamily: F.head, fontSize: 34, color: C.dim}}>→</div>
         <div style={{fontFamily: F.head, fontWeight: 700, fontSize: 30, color: C.white, padding: '8px 18px', borderRadius: 12, border: `2px solid ${C.red}`, background: `${C.red}22`}}>NOT_PAY</div>
         <div style={{fontFamily: F.body, fontSize: 26, color: C.white}}>Code never turns a rejection into a payment.</div>
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 880, textAlign: 'center'}}>
-        <Reveal at={200} dur={20}><div style={{fontFamily: F.head, fontWeight: 700, fontSize: 56, color: C.white, letterSpacing: -1}}>
+        <Reveal at={K.tag} dur={20}><div style={{fontFamily: F.head, fontWeight: 700, fontSize: 56, color: C.white, letterSpacing: -1}}>
           AI intelligence. <span style={{color: C.magenta}}>Deterministic safety.</span></div></Reveal>
       </div>
       <Vignette />

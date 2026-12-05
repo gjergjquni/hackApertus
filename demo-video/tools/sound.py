@@ -8,6 +8,8 @@ SR = 48000
 T = json.load(open('src/data/timeline.json'))
 FPS, TOTAL = T['fps'], T['total']
 S = {s['id']: s for s in T['scenes']}
+K = json.load(open('src/data/sync.json'))
+hold_t = S['case']['start'] + K['case']['hold'] / FPS + 0
 N = int(TOTAL * SR)
 rng = np.random.default_rng(7)
 music, sfx = np.zeros((N, 2)), np.zeros((N, 2))
@@ -80,18 +82,18 @@ add(sfx, at('hook', 222), whoosh(0.8), 0.5)
 # problem: documents moving, tension, then silence
 for k in range(9):
     add(sfx, at('problem', 25 + k * 26), whoosh(0.9, k % 2 == 0), 0.22, pan=(-0.6 if k % 2 else 0.6))
-for fr in (150, 192, 230):
-    add(sfx, at('problem', fr), blip(330, 0.35), 0.35)
-add(sfx, at('problem', 190), riser(2.6), 0.35)
+for fr in (K['problem']['dup'], K['problem']['amounts'], K['problem']['iban']):
+    add(sfx, at('problem', fr - 8), blip(330, 0.35), 0.35)
+add(sfx, at('problem', K['problem']['amounts'] - 10), riser(2.6), 0.35)
 # reveal: clean bass impact with the wordmark
 add(sfx, at('reveal', 0), whoosh(0.9), 0.4)
-add(sfx, at('reveal', 22), impact(3.5, 42), 0.75)
+add(sfx, at('reveal', K['reveal']['wordmark'] + 16), impact(3.5, 42), 0.75)
 add(sfx, at('reveal', 104), whoosh(1.2), 0.25)
 # read: scanning sweep, QR blip, field arrivals (FIELD_T0/FIELD_DT in S04Read.tsx)
 add(sfx, at('read', 14), scan(3.3), 0.4)
 add(sfx, at('read', 106), blip(1320, 0.2), 0.3)
 for i in range(9):
-    add(sfx, at('read', 168 + i * 14 + 20), click(1800 + i * 90, 0.04), 0.35, pan=0.4)
+    add(sfx, at('read', K['read']['title'] + 14 + i * 14 + 20), click(1800 + i * 90, 0.04), 0.35, pan=0.4)
 # verify: precise mechanical ticks (CHECK_T0/CHECK_DT), equation, database links (DB_T0)
 for i in range(5):
     add(sfx, at('verify', 34 + i * 16), click(2600, 0.05), 0.55, pan=-0.3)
@@ -105,30 +107,31 @@ for i in range(6):
 # auditor: digital pulses (Q_T0/Q_DT, A_T0/A_DT in S06Auditor.tsx)
 add(sfx, at('auditor', 36), impact(1.6, 60), 0.35)
 for i in range(7):
-    add(sfx, at('auditor', 70 + i * 12 + 6), pulse(220 + i * 20, 0.25), 0.25, pan=(-0.5 if i in (1, 2, 3) else 0.5))
-    add(sfx, at('auditor', 142 + i * 7), click(3000, 0.03), 0.35)
-for fr in (232, 262, 300, 352):
+    add(sfx, at('auditor', K['auditor']['q'] - 17 + i * 12 + 6), pulse(220 + i * 20, 0.25), 0.25, pan=(-0.5 if i in (1, 2, 3) else 0.5))
+    add(sfx, at('auditor', K['auditor']['a'] + i * 7), click(3000, 0.03), 0.35)
+for fr in (K['auditor']['s0'], K['auditor']['s1'], K['auditor']['s2'], K['auditor']['s3']):
     add(sfx, at('auditor', fr), blip(660, 0.25), 0.25)
 # guardrail: mechanical lock at the slam (SLAM = 140)
 add(sfx, at('guardrail', 60), whoosh(0.8), 0.25)
-add(sfx, at('guardrail', 132), whoosh(0.3), 0.4)
-add(sfx, at('guardrail', 140), lock(), 0.95)
+add(sfx, at('guardrail', K['guardrail']['slam'] - 8), whoosh(0.3), 0.4)
+add(sfx, at('guardrail', K['guardrail']['slam']), lock(), 0.95)
 # case: evidence links, silence, deep impact at HOLD (HOLD_AT = 324)
-for fr in (84, 150 + 24, 222 + 24):
-    add(sfx, at('case', fr), blip(520 if fr != 84 else 880, 0.3), 0.3)
-for fr in (150 + 34, 222 + 34):
+C = K['case']
+for fr in (C['name'], C['uid'] + 14, C['iban'] + 15):
+    add(sfx, at('case', fr), blip(520 if fr != C['name'] else 880, 0.3), 0.3)
+for fr in (C['uid'] + 24, C['iban'] + 25):
     add(sfx, at('case', fr), pulse(70, 0.5), 0.5)
-add(sfx, at('case', 300), riser(0.8), 0.15)
-add(sfx, at('case', 324), impact(4.0, 36), 1.0)
+add(sfx, at('case', C['hold'] - 24), riser(0.8), 0.15)
+add(sfx, at('case', C['hold']), impact(4.0, 36), 1.0)
 # results: whoosh through the stamp, digit locks, card arrivals
 add(sfx, at('results', 0), whoosh(0.8), 0.45)
 for i in range(6):
-    add(sfx, at('results', 26 + (i + 1) * 12), click(2000 + i * 150, 0.04), 0.3)
+    add(sfx, at('results', K['results']['score'] - 18 + (i + 1) * 12), click(2000 + i * 150, 0.04), 0.3)
 for i in range(4):
-    add(sfx, at('results', 178 + i * 16), blip(740 + i * 60, 0.2), 0.2)
+    add(sfx, at('results', K['results']['cards'] + 11 + i * 16), blip(740 + i * 60, 0.2), 0.2)
 # finale: wordmark lands (WORDMARK_AT = 336)
-add(sfx, at('finale', 252), whoosh(1.2), 0.3)
-add(sfx, at('finale', 336), impact(4.0, 44), 0.5)
+add(sfx, at('finale', K['finale']['end']), whoosh(1.2), 0.3)
+add(sfx, at('finale', K['finale']['wordmark']), impact(4.0, 44), 0.5)
 
 # ---------- music bed ----------
 def pad(freqs, dur, bright=900):
@@ -147,18 +150,19 @@ place_pad(8, 19.5, [A2, C3, E3, A2 * 1.06], 0.32, 700)
 prog_ = [[A2, C3, E3, A3], [F3 / 2, A2, C3, F3], [C3, E3, G3, C4], [G3 / 2, D3, G3, 246.94]]
 t = 19.5
 i = 0
-while t < 101.5:
+while t < S['finale']['start']:
     seg = 4.0
-    end = min(t + seg, 101.5)
+    end = min(t + seg, S['finale']['start'])
     gain = 0.22
     # dip the music bed for the pause before HOLD and leave space for narration
-    if 81.0 <= t < 82.3: gain = 0.05
+    if hold_t - 1.5 <= t < hold_t: gain = 0.05
     place_pad(t, end, prog_[i % 4], gain, 1100)
     t, i = end, i + 1
-place_pad(101.5, 117, [F3 / 2, A2, C3, F3], 0.25, 1200)
-place_pad(110.5, 117, [A2, E3, A3, C4, E4], 0.30, 1500)
+fin = S['finale']['start']
+place_pad(fin, TOTAL, [F3 / 2, A2, C3, F3], 0.25, 1200)
+place_pad(at('finale', K['finale']['end']), TOTAL, [A2, E3, A3, C4, E4], 0.30, 1500)
 # results: soft electronic rhythm
-for b in range(int(14 / 0.5)):
+for b in range(int(S['results']['dur'] / 0.5) - 1):
     tb = S['results']['start'] + 0.9 + b * 0.5
     k = np.arange(int(0.25 * SR)) / SR
     kick = np.sin(2 * np.pi * (50 + 90 * np.exp(-k * 30)) * k) * np.exp(-k * 14)
@@ -167,7 +171,7 @@ for b in range(int(14 / 0.5)):
     arp = [A3, C4, E4, G4][b % 4] * (2 if b % 8 >= 4 else 1)
     add(music, tb + 0.25, tone(arp, 0.22) * env(int(0.22 * SR), 0.003, 0.08), 0.06, pan=(-0.3 if b % 2 else 0.3))
 # silence before HOLD: duck everything except the impact
-hold_t = at('case', 324)
+hold_t = at('case', C['hold'])
 g = np.ones(N)
 a, b = int((hold_t - 1.0) * SR), int(hold_t * SR)
 g[a:b] = np.linspace(1, 0.08, b - a)

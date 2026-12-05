@@ -1,4 +1,6 @@
 import React from 'react';
+import SYNC from '../data/sync.json';
+const K = SYNC.read;
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {Backdrop, Vignette} from '../components/Backdrop';
 import {Invoice, invoiceRows} from '../components/Invoice';
@@ -21,7 +23,7 @@ const FIELDS: {k: string; v: string; row: string}[] = [
   {k: 'vat_amount', v: '81.00', row: 'vat'},
   {k: 'total', v: '1081.00', row: 'total'},
 ];
-export const FIELD_T0 = 168, FIELD_DT = 14; // mirrored by tools/sound.py
+export const FIELD_T0 = K.title + 14, FIELD_DT = 14; // mirrored by tools/sound.py
 
 export const S04Read: React.FC = () => {
   const f = useCurrentFrame();
@@ -37,16 +39,16 @@ export const S04Read: React.FC = () => {
       <Backdrop mountain={0.3} />
       <div style={{position: 'absolute', left: 110, top: 64}}>
         <Kicker>Step 1 · Read + extract</Kicker>
-        <Reveal at={148} dur={20} style={{marginTop: 10}}>
+        <Reveal at={K.title} dur={20} style={{marginTop: 10}}>
           <div style={{fontFamily: F.head, fontWeight: 700, fontSize: 62, color: C.white, letterSpacing: -1}}>Apertus v1.5 70B</div>
         </Reveal>
-        <Reveal at={160} dur={20}>
+        <Reveal at={K.title + 12} dur={20}>
           <div style={{fontFamily: F.body, fontSize: 30, color: C.dim}}>Unstructured documents <span style={{color: C.magenta}}>→</span> structured data</div>
         </Reveal>
       </div>
       <div style={{position: 'absolute', right: 100, top: 72, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 12}}>
         {['Digital PDF → existing text layer', 'Scan or phone photo → PP-OCRv5', 'Swiss QR-bill · EPC/SEPA code decoded'].map((t, i) => {
-          const p = prog(f, 22 + i * 26, 40 + i * 26);
+          const c0 = [K.chip0, K.chip1, K.chip2][i] - 16; const p = prog(f, c0, c0 + 18);
           return <div key={t} style={{opacity: p * (1 - prog(f, 140, 155)), transform: `translateX(${(1 - p) * 40}px)`}}><Chip size={21} color={i === 2 ? C.white : C.magenta}>{t}</Chip></div>;
         })}
       </div>

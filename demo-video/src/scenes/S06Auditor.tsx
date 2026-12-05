@@ -1,4 +1,6 @@
 import React from 'react';
+import SYNC from '../data/sync.json';
+const K = SYNC.auditor;
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {Backdrop, Vignette} from '../components/Backdrop';
 import {glassStyle, Kicker, Module, Path, Reveal, Tick} from '../components/Primitives';
@@ -11,12 +13,12 @@ const POS = [
   {x: 960, y: 175}, {x: 470, y: 290}, {x: 400, y: 440}, {x: 470, y: 590},
   {x: 1450, y: 290}, {x: 1520, y: 440}, {x: 1450, y: 590},
 ];
-export const Q_T0 = 70, Q_DT = 12, A_T0 = 142, A_DT = 7; // mirrored by tools/sound.py
+export const Q_T0 = K.q - 17, Q_DT = 12, A_T0 = K.a, A_DT = 7; // mirrored by tools/sound.py
 const STATS = [
-  {big: '687', small: 'teacher traces from Apertus 70B', at: 232},
-  {big: 'r16 · 2 ep', small: 'LoRA · incl. counterfactual cases', at: 262},
-  {big: '32 min', small: 'on one NVIDIA H200', at: 300},
-  {big: '≈ $2.70', small: 'fine-tuning cost', at: 352},
+  {big: '687', small: 'teacher traces from Apertus 70B', at: K.s0},
+  {big: 'r16 · 2 ep', small: 'LoRA · incl. counterfactual cases', at: K.s1},
+  {big: '32 min', small: 'on one NVIDIA H200', at: K.s2},
+  {big: '≈ $2.70', small: 'fine-tuning cost', at: K.s3},
 ];
 
 export const S06Auditor: React.FC = () => {
@@ -24,7 +26,7 @@ export const S06Auditor: React.FC = () => {
   const inP = prog(f, 0, 40, easeInOut);
   const mod = prog(f, 10, 40);
   const pulse = 0.5 + 0.5 * Math.sin(f / 5);
-  const decision = prog(f, 150, 172) * (1 - prog(f, 214, 228));
+  const decision = prog(f, K.decision - 6, K.decision + 16) * (1 - prog(f, K.s0 - 26, K.s0 - 12));
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
       <Backdrop mountain={0.45} />
@@ -58,7 +60,7 @@ export const S06Auditor: React.FC = () => {
         <div>
           <div style={{fontFamily: F.mono, fontSize: 18, color: C.dim}}>proposed decision · reason_for_clerk</div>
           <div style={{fontFamily: F.body, fontStyle: 'italic', fontSize: 25, color: C.white, marginTop: 4}}>
-            {'Complete and consistent; vendor and bank details on record; not blacklisted; not paid before; amounts add up.'.slice(0, Math.max(0, Math.floor((f - 160) * 3.2)))}</div>
+            {'Complete and consistent; vendor and bank details on record; not blacklisted; not paid before; amounts add up.'.slice(0, Math.max(0, Math.floor((f - K.decision - 4) * 3.2)))}</div>
         </div>
       </div>
       {/* fine-tuning facts */}
@@ -73,8 +75,8 @@ export const S06Auditor: React.FC = () => {
           );
         })}
       </div>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 735, textAlign: 'center', opacity: prog(f, 228, 244)}}>
-        <Reveal at={228}><div style={{fontFamily: F.head, fontSize: 26, letterSpacing: 6, color: C.magenta, textTransform: 'uppercase'}}>Fine-tuned for this task</div></Reveal>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 735, textAlign: 'center', opacity: prog(f, K.s0 - 12, K.s0 + 4)}}>
+        <Reveal at={K.s0 - 12}><div style={{fontFamily: F.head, fontSize: 26, letterSpacing: 6, color: C.magenta, textTransform: 'uppercase'}}>Fine-tuned for this task</div></Reveal>
       </div>
       <Vignette />
     </AbsoluteFill>
