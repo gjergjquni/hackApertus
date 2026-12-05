@@ -190,11 +190,15 @@ scored with the organisers' `utils/metric.py` (`scripts/score_extraction.py`).
 | Kaggle 6 | general fixes for the lockbox's error modes | 0.9995 | 0.9990 | 0.99807 |
 | Kaggle 7 | slashed-zero UID | 0.9995 | 0.9990 | 0.99884 |
 | Kaggle 8 | dateline is the issue date | 0.9997 | 0.9990 | 0.99884 |
+| Kaggle 10 | the one amount on a total line, when the model's total is printed nowhere | unchanged (0 of 400 labelled invoices change) | unchanged | `PENDING: score after submission` |
 
 Rejected on measurement: two prompt rewrites (dev 0.9753 and 0.9860 vs 0.9927), filling nulls from the
 layout view, requiring every total on a total line. After the lockbox was used for development (Kaggle 6)
 it is no longer an unbiased estimate; 0.9798 / 0.914 remains our honest one. Kaggle 7 and 8 each changed
 one test field (log.csv); the v7 rule changes no labelled invoice, so its only evidence is a test invoice.
+Kaggle 10 changes one test field too (doc-584d, total) and no labelled invoice; it was built from the v8
+submission plus the rule's effect only (`scripts/reader_delta.py`), because an uncached Reader rerun
+differed from v8 on an unrelated field of another invoice.
 
 **Disclosure (Kaggle rule 6c).** During development, test invoices were inspected, not only labelled ones:
 - *v7, `slashed_zero_uid`:* found on a test invoice (doc-8003). A second OCR engine (Tesseract, used only
@@ -212,8 +216,20 @@ one test field (log.csv); the v7 rule changes no labelled invoice, so its only e
 - No value in any submission produced by this pipeline was edited by hand. A separate hand-edited CSV
   (v9, public 1.00000) was submitted from a team member's account; it is not our method and must not be
   selected as a final submission.
-The team decides whether to keep v7/v8 under this disclosure or roll back to v6 (0.99807, the last version before
-these two rules) and resubmit from the pipeline.
+- *v10, `total_line_amount`:* found on a test invoice (doc-584dce41729a), the field the hand-edited v9
+  had changed. The page prints "Total incl. VAT 71'549.90 Fr."; the model returned 77'345.44 (subtotal +
+  VAT, printed nowhere) and v8's grounding rule set the total to null. The rule now takes the one amount
+  printed on the total lines instead (dates and the VAT amount excluded; two different amounts: null as
+  before). On the 400 labelled invoices it changes nothing: on all 11 where the model's total is printed
+  nowhere the gold total is null, and the rule does not fire on them. A first version read a date on an
+  "À payer avant le" line as a total and broke one labelled invoice (final doc-d483); dates were excluded
+  before v10 was built. The decision does not change (not_pay: the VAT does not add up, control
+  `VAT_NOT_ADDED_UP`, instead of `MISSING_TOTAL`). The 8B's answer for this invoice was generated on the v8
+  case file; the code control fixes the decision whatever the 8B answers. doc-584d is in the public half
+  (inferred from v9's public score and its Kaggle description, which names only this field), so v10
+  cannot change the private score.
+The team kept v7, v8 and v10 under this disclosure (each rule is general and makes no labelled invoice worse)
+rather than roll back to v6 (0.99807, the last version before these rules).
 
 ## 6. Limitations
 

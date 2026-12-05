@@ -124,7 +124,28 @@ def test_order_number_is_not_the_invoice_number():
 
 # ------------------------------------------------------------------ amounts
 def test_total_printed_nowhere_becomes_null():
-    d = draft("Total CHF 1'751.22", blank(total=1715.22))
+    d = draft("Montant net 1'751.22", blank(total=1715.22))       # no total line: nothing to take
+    R.printed_total(d)
+    assert d.ex["total"] is None
+    d = draft("Total 1'751.22\nTotal à payer 1'890.00", blank(total=1715.22))   # two different totals
+    R.printed_total(d)
+    assert d.ex["total"] is None
+
+
+def test_total_printed_nowhere_takes_the_one_amount_on_a_total_line():
+    # the model computed subtotal + VAT; the invoice prints a (wrong) total equal to the net amount
+    text = "Net amount 71'549.90\nVAT 8.1% 71'549.90 5'795.54\nTotal incl. VAT 71'549.90 Fr."
+    d = draft(text, blank(subtotal=71549.9, total=77345.44), raw={"vat_amount": 5795.54})
+    R.printed_total(d)
+    assert d.ex["total"] == 71549.9
+    d = draft("Total 1'751.22", blank(total=1715.22))              # the model misread the printed total
+    R.printed_total(d)
+    assert d.ex["total"] == 1751.22
+
+
+def test_a_date_on_a_total_line_is_not_a_total():
+    d = draft("À PAYER AVANT LE   18.07.2024   Suisse\nMONTANT TVA   322.79", blank(total=4307.79),
+              raw={"vat_amount": 322.79})
     R.printed_total(d)
     assert d.ex["total"] is None
 
