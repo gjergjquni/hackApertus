@@ -10,8 +10,9 @@
 Decision per invoice:
 1. the Auditor's z1_decision (fine-tuned 8B, or whichever --preds you pass);
 2. if its output is invalid, the fallback Apertus prediction (prompted 70B);
-3. the veto: a 'pay' becomes 'not_pay' only on a hard fact (blacklist, already paid, failed check
-   digit, IBAN of another vendor). Code never turns not_pay into pay.
+3. the guardrail: a 'pay' becomes 'not_pay' on any payment control that code can verify (missing
+   mandatory field, check digit, vendor master, blacklist, payment history, arithmetic; see
+   reference_policy.CONTROL_VETO). Code never turns not_pay into pay.
 Every step is written to out/audit_trail.jsonl; veto and fallback rates are printed (report them).
 """
 

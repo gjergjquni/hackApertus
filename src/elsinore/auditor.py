@@ -127,10 +127,11 @@ def parse_verdict(text: str) -> str | None:
 
 def final_decision(apertus_decision: str, case_file: dict) -> tuple[str, list[str]]:
     """The veto: code may block a payment on a verifiable fact. It never approves.
-    ELSINORE_VETO=hard (default): HARD_VETO only; =controls: every payment control (CONTROL_VETO)."""
+    ELSINORE_VETO=controls (default, the shipped setting): every payment control (CONTROL_VETO);
+    =hard: only HARD_VETO (used to measure the Auditor with a minimal guardrail)."""
     import os
     from .reference_policy import CONTROL_VETO
-    veto_set = CONTROL_VETO if os.environ.get("ELSINORE_VETO", "hard") == "controls" else HARD_VETO
+    veto_set = CONTROL_VETO if os.environ.get("ELSINORE_VETO", "controls") == "controls" else HARD_VETO
     hard = [f for f in reference_findings(case_file) if f in veto_set]
     if apertus_decision == "pay" and hard:
         return "not_pay", hard
