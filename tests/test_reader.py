@@ -364,3 +364,14 @@ def test_subtotal_printed_nowhere_is_the_printed_sum_of_bases():
     d.rows = [{"rate_percent": 8.1, "base": 183180.0, "amount": 14837.58}]
     R.printed_subtotal(d)
     assert d.ex["subtotal"] == 183180.0
+
+
+def test_name_copied_across_two_cells():
+    ex = blank()
+    ex["issuer"]["name"] = "IJ   Industrieservice Jacoby S.à r.l."
+    ex["issuer"]["address"]["house_number"] = "46\n"
+    d = draft("IJ   Industrieservice Jacoby S.à r.l.   Mail rechnungen@x.lu", ex)
+    R.name_in_one_cell(d)
+    R.text_values_trimmed(d)
+    assert d.ex["issuer"]["name"] == "Industrieservice Jacoby S.à r.l."
+    assert d.ex["issuer"]["address"]["house_number"] == "46"

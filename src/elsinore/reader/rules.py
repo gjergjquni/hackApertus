@@ -28,6 +28,7 @@ from ..settings import Buyer
 from .amounts import ROUNDED_VAT, SAME_AMOUNT, SUMS_CLOSE, is_printed, parse_amount, printed_amounts, vat_of
 from .identifiers import (IBAN_LENGTH, UID_FRAGMENT_RE, UID_RE, digits_in_text, format_uid, is_subsequence,
                           iban_printed, printed_ibans, printed_reference, printed_uids)
+from .text import ROW_GAP
 from .lexicon import SUBTOTAL_LABEL_RE, CURRENCY_MARKS, LEGAL_FORM_MISREADS, LEGAL_FORM_RE, NUMBER_RE, OTHER_NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, TOTAL_LINE_RE, VAT_ON_BASE_RE
 
 # Similarity thresholds (difflib ratio) for "the same word, read differently".
@@ -418,6 +419,29 @@ def printed_currency(d: Draft) -> None:
 
 
 # ------------------------------------------------------------------ dates and address
+def name_in_one_cell(d: Draft) -> None:
+    """A name copied across two cells of a row ("IJ   Industrieservice Jacoby S.à r.l.": logo initials,
+    then the name) is the cell holding a legal form, else the longest cell."""
+    name = d.ex["issuer"].get("name")
+    if not name or ROW_GAP not in name:
+        return
+    cells = [c.strip() for c in name.split(ROW_GAP) if c.strip()]
+    new = next((c for c in cells if LEGAL_FORM_RE.search(c)), max(cells, key=len))
+    d.note(f"issuer name {name!r} -> {new!r} (one cell)")
+    d.ex["issuer"]["name"] = new
+
+
+def text_values_trimmed(d: Draft) -> None:
+    """Text values carry no surrounding whitespace ("46\n" -> "46")."""
+    def trim(o):
+        for k, v in o.items():
+            if isinstance(v, dict):
+                trim(v)
+            elif isinstance(v, str):
+                o[k] = v.strip() or None
+    trim(d.ex)
+
+
 def name_with_legal_form(d: Draft) -> None:
     """The name read lacks its legal form (a logo prints "Telecom Bianchi", the letterhead "Telecom
     Bianchi S.p.A."): the name as printed with its legal form, if exactly one such is printed."""
@@ -524,5 +548,5 @@ RULES = (
     date_under_label, date_order, printed_iban, the_printed_iban, iban_grounded, due_from_term, house_number,
     labelled_subtotal, vat_column_slip, printed_total, total_not_the_subtotal,   # amounts as printed
     reconciled_vat, printed_subtotal, completed_uid, reference_in_text, number_has_a_digit, number_after_label, glued_number_label,
-    printed_currency, zip_before_city, city_as_printed, legal_form, name_with_legal_form,
+    printed_currency, zip_before_city, city_as_printed, legal_form, name_in_one_cell, name_with_legal_form, text_values_trimmed,
 )
