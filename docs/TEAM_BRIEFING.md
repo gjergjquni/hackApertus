@@ -86,6 +86,7 @@ On the last morning we reran everything from scratch on one 16-core Windows PC, 
 | Reader (Apertus 70B, empty cache) | 382 new calls, 0 failures; extraction identical on **199/200** |
 | Validation, 80 labelled invoices | extraction **0.9990** (same as logged) |
 | Auditor (fine-tuned 8B, new H200 job) | val BA **0.9255**, 7 false payments, 0 false holds (same as logged) |
+| Auditor + guardrail on test | 200/200 valid answers; final CSV identical to v10 on **199/200** rows; 8B = final on 188, guardrail held 12 it wanted to pay, it never held what the controls passed |
 
 **The one difference, explained:** on `doc-ab2d62019076` no invoice number is printed. In v10 the model
 left the field empty and a control held the invoice. This time it filled in the purchase-order number,
