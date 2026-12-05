@@ -34,9 +34,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--preds", required=True)
 ap.add_argument("--fallback-preds", default=None)
 ap.add_argument("--infer", default="data/sft/infer.jsonl")
-ap.add_argument("--val", default="data/sft/val.jsonl")
+ap.add_argument("--val", default="data/sft/val.jsonl", help="labelled val prompts; optional (only for --report-val)")
 ap.add_argument("--reader-csv", default=None, help="id,extraction,disposition from the team pipeline")
 ap.add_argument("--out", default=None)
+ap.add_argument("--trail-out", default="out/audit_trail.jsonl")
 ap.add_argument("--report-val", action="store_true")
 a = ap.parse_args()
 
@@ -46,14 +47,17 @@ def load(path):
 
 
 preds, fallback, infer = load(a.preds), load(a.fallback_preds), load(a.infer)
-labels = {r["id"]: r["label"] for r in map(json.loads, open(a.val))}
+labels = {r["id"]: r["label"] for r in map(json.loads, open(a.val))} if Path(a.val).exists() else {}
+if a.report_val and not labels:
+    sys.exit(f"--report-val needs the labelled val prompts: {a.val} not found")
 
 trail, stats = [], Counter()
 for inv_id, row in infer.items():
     case = row["case"]
     n_lines = len(re.findall(r"^E\d+ \|", row["prompt"][1]["content"], flags=re.M))
     ans = (preds.get(inv_id) or {}).get("answer")
-    source = "auditor"
+    # "auditor" = the fine-tuned Apertus Auditor; "rulebook" = the explicit no-GPU fallback (not Apertus)
+    source = "rulebook" if (preds.get(inv_id) or {}).get("backend") == "rulebook" else "auditor"
     if ans is not None:
         cited = {int(x) for k in CHECKS for x in re.findall(r"E(\d+)", str((ans.get(k) or {}).get("a_evidence", "")))}
         if any(c < 1 or c > n_lines for c in cited):
@@ -72,8 +76,8 @@ for inv_id, row in infer.items():
                   "reference_findings": reference_findings(case),
                   "reason": (ans or {}).get("z2_reason_for_clerk")})
 
-Path("out").mkdir(exist_ok=True)
-Path("out/audit_trail.jsonl").write_text("".join(json.dumps(t, ensure_ascii=False) + "\n" for t in trail))
+Path(a.trail_out).parent.mkdir(parents=True, exist_ok=True)
+Path(a.trail_out).write_text("".join(json.dumps(t, ensure_ascii=False) + "\n" for t in trail))
 print("sources and vetoes:", dict(stats))
 
 if a.report_val:

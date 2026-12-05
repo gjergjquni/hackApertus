@@ -29,9 +29,11 @@ def main():
     ap.add_argument("--reader", required=True)
     ap.add_argument("--trail", required=True)
     ap.add_argument("--out", default="submission.csv")
+    ap.add_argument("--ids", default="data/submission.csv",
+                    help="CSV whose id column lists the test invoices, in order (Kaggle's sample submission)")
     a = ap.parse_args()
     final = {t["id"]: t["final"] for t in map(json.loads, open(ROOT / a.trail))}
-    test_ids = [r["id"] for r in csv.DictReader(open(ROOT / "data/submission.csv"))]
+    test_ids = [r["id"] for r in csv.DictReader(open(ROOT / a.ids))]
     reader = {r["id"]: r for r in csv.DictReader(open(ROOT / a.reader))}
     rows, no_decision, no_extraction = [], 0, 0
     for i in test_ids:
@@ -41,7 +43,7 @@ def main():
         no_decision += d is None
         rows.append((i, ex, d or "not_pay"))
     dropped = write_submission(rows, ROOT / a.out)
-    problems = check_submission(ROOT / a.out)
+    problems = check_submission(ROOT / a.out, template=ROOT / a.ids)
     print(json.dumps({"rows": len(rows), "dispositions": Counter(r[2] for r in rows), "no_decision": no_decision,
                       "no_extraction": no_extraction, "invoices_with_dropped_values": len(dropped),
                       "problems": problems[:10]}, default=str))

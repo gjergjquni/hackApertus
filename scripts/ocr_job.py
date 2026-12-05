@@ -8,12 +8,18 @@
 #   "huggingface_hub>=0.34",
 # ]
 # ///
-"""OCR every page of the invoice PDFs with PP-OCRv5 (open weights), on HF Jobs CPU shards.
+"""OCR every page of the invoice PDFs with PP-OCRv5 (open weights), locally (on-prem) or on HF Jobs CPU shards.
+
+On-prem (production path, `make ocr-local`): nothing is uploaded, the output is a local JSON-lines file.
+  uv run scripts/ocr_job.py --pdf-root data --splits test --out out/ocr/local/test.jsonl
+  Air-gapped: set PPOCR_MODEL_DIR to a folder holding PP-OCRv5_mobile_det/ and latin_PP-OCRv5_mobile_rec/
+  (otherwise the open weights are downloaded once from the Hub; no invoice data is sent).
 
 Why: Apertus vision through the gateway is resized to a fixed image budget and misreads digits on
 the scans and phone photos (40 dev invoices: extraction 0.34); PP-OCRv5 reads them almost exactly.
 Apertus still gives every answer: it reads this text. Born-digital pages use the PDF text layer.
 
+Dev-time only (the PDFs must already be in the HF dataset, i.e. they LEAVE the premises):
   hf jobs run --flavor cpu-upgrade --timeout 60m -s HF_TOKEN -v hf://datasets/ORG/elsinore-sft:/repo \
     ghcr.io/astral-sh/uv:python3.12-bookworm uv run /repo/scripts/ocr_job.py \
     --pdf-root /repo/pdf --shard 0 --shards 6 --hub ORG/elsinore-sft
@@ -35,6 +41,9 @@ _ocr = None
 
 
 def models():
+    local = os.environ.get("PPOCR_MODEL_DIR")
+    if local:  # air-gapped: weights copied in beforehand
+        return {m: str(Path(local) / m) for m in (DET, REC)}
     from huggingface_hub import snapshot_download
     return {m: snapshot_download(f"PaddlePaddle/{m}") for m in (DET, REC)}
 
@@ -102,20 +111,34 @@ def main():
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--shards", type=int, default=1)
     ap.add_argument("--procs", type=int, default=3)
-    ap.add_argument("--hub", required=True)
+    ap.add_argument("--hub", default=None, help="HF dataset to upload the shard to (dev-time HF Jobs only)")
+    ap.add_argument("--out", default=None, help="local output file (on-prem); default /tmp/ocr_shardKK.jsonl")
+    ap.add_argument("--splits", nargs="*", default=None, help="only these sub-folders of --pdf-root, e.g. test")
+    ap.add_argument("--ids", default=None, help="file with one invoice id per line: only these")
     ap.add_argument("--limit", type=int, default=None)
     a = ap.parse_args()
+    if not (a.hub or a.out):
+        ap.error("give --out (on-prem) or --hub (HF Jobs)")
     t0 = time.time()
     docs = sorted((str(p), p.parent.name) for p in Path(a.pdf_root).glob("*/*.pdf"))
+    docs = [d for d in docs if a.splits is None or d[1] in a.splits]
+    if a.ids:
+        keep = {line.strip() for line in open(a.ids) if line.strip()}
+        docs = [d for d in docs if Path(d[0]).stem in keep]
     docs = docs[a.shard::a.shards][: a.limit]
     print(json.dumps({"shard": a.shard, "docs": len(docs)}), flush=True)
     paths = models()
-    out = f"/tmp/ocr_shard{a.shard:02d}.jsonl"
+    out = a.out or f"/tmp/ocr_shard{a.shard:02d}.jsonl"
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    # imap (not imap_unordered): lines come out in sorted document order, so reruns give the same file
     with Pool(a.procs, initializer=init, initargs=(paths,)) as pool, open(out, "w") as f:
-        for n, rec in enumerate(pool.imap_unordered(do_doc, docs), 1):
+        for n, rec in enumerate(pool.imap(do_doc, docs), 1):
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             if n % 10 == 0:
                 print(json.dumps({"done": n, "min": round((time.time() - t0) / 60, 1)}), flush=True)
+    if not a.hub:
+        print(json.dumps({"DONE": len(docs), "out": out, "min": round((time.time() - t0) / 60, 1)}), flush=True)
+        return
     from huggingface_hub import HfApi
     HfApi().upload_file(path_or_fileobj=out, path_in_repo=f"ocr/ppocrv5b/shard{a.shard:02d}-of-{a.shards:02d}.jsonl",
                         repo_id=a.hub, repo_type="dataset")
