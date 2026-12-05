@@ -109,7 +109,7 @@ def is_subsequence(short: str, long: str) -> bool:
 
 
 # ------------------------------------------------------------------ structured references
-REFERENCE_RE = re.compile(r"RF\d{2}(?:\s{0,3}[0-9A-Z]{1,4}){1,7}|\d{2}(?:\s{0,3}\d{5}){5}")
+REFERENCE_RE = re.compile(r"RF\d{2}(?:[ \t]{0,3}[0-9A-Z]{1,4}){1,7}|\d{2}(?:[ \t]{0,3}\d{5}){5}")  # one line
 
 
 _RF_HEAD = re.compile(r"RF\d{2}(?:[ \t]{1,3}[0-9A-Z]{1,4}(?![0-9A-Z]))*")

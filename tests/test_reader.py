@@ -339,3 +339,13 @@ def test_a_number_without_digits_is_a_label():
     d = draft("NUMERO FATTURA", ex)
     R.number_has_a_digit(d)
     assert d.ex["number"] is None
+
+
+def test_a_word_ending_in_a_look_alike_does_not_join_the_amount():
+    assert is_printed(233.5, "VAT 17,50\nTotal 233,50 €")
+    assert not is_printed(1233.5, "VAT 17,50\nTotal 233,50 €")
+    assert is_printed(10500.0, "Betrag 1O'5OO.00")
+
+
+def test_reference_does_not_run_into_the_next_line():
+    assert printed_reference("RÉF. DE PAIEMENT: RF88 4405 3299 9789\nMerci") == "RF88440532999789"
