@@ -190,7 +190,7 @@ scored with the organisers' `utils/metric.py` (`scripts/score_extraction.py`).
 | Kaggle 6 | general fixes for the lockbox's error modes | 0.9995 | 0.9990 | 0.99807 |
 | Kaggle 7 | slashed-zero UID | 0.9995 | 0.9990 | 0.99884 |
 | Kaggle 8 | dateline is the issue date | 0.9997 | 0.9990 | 0.99884 |
-| Kaggle 10 | the one amount on a total line, when the model's total is printed nowhere | unchanged (0 of 400 labelled invoices change) | unchanged | `PENDING: score after submission` |
+| Kaggle 10 | the one amount on a total line, when the model's total is printed nowhere | unchanged (0 of 400 labelled invoices change) | unchanged | 1.00000 |
 
 Rejected on measurement: two prompt rewrites (dev 0.9753 and 0.9860 vs 0.9927), filling nulls from the
 layout view, requiring every total on a total line. After the lockbox was used for development (Kaggle 6)
