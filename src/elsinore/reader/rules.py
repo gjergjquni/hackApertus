@@ -427,6 +427,21 @@ def house_number(d: Draft) -> None:
         d.note("house_number found after the street in the text")
 
 
+def zip_before_city(d: Draft) -> None:
+    """The model returned no postcode: take the one printed right before the city ("L-2163 Luxemburg",
+    "2163 Luxembourg" for a city read as "Luxemburg"), if exactly one distinct postcode is."""
+    a = d.ex["issuer"]["address"]
+    city = a.get("city")
+    if a.get("zip") or not city:
+        return
+    found = {m.group(1) for m in re.finditer(r"(?<![\w-])(?:[A-Z]{1,2}-)?(\d{4,5})[ \t]+([A-Za-zÀ-ÿ'’.\-]+(?: [A-Za-zÀ-ÿ'’.\-]+)*)", d.text)
+             if difflib.SequenceMatcher(None, m.group(2)[:len(city) + 2].lower(), city.lower()).ratio() >= CITY_SIMILAR
+             or m.group(2).startswith(city)}
+    if len(found) == 1:
+        a["zip"] = found.pop()
+        d.note(f"zip {a['zip']} printed before the city {city!r}")
+
+
 def city_as_printed(d: Draft) -> None:
     """The city is kept as printed after the postcode, typos included. A printed typo repeats the same way
     on every address block; an OCR misread does not. So the spellings after the postcode vote, and the
@@ -456,5 +471,5 @@ RULES = (
     date_under_label, date_order, printed_iban, iban_grounded, due_from_term, house_number,
     labelled_subtotal, vat_column_slip, printed_total, total_not_the_subtotal,   # amounts as printed
     reconciled_vat, completed_uid, reference_in_text, number_after_label, glued_number_label,
-    printed_currency, city_as_printed, legal_form,
+    printed_currency, zip_before_city, city_as_printed, legal_form,
 )

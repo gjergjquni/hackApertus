@@ -293,3 +293,11 @@ def test_uid_digits_inside_a_payment_reference_are_not_a_printed_uid():
     d = draft("CH-6460 Altdorf UR   10 68001 57907 46220 53765 80302", ex)
     R.swiss_uid(d)
     assert d.ex["issuer"]["uid"] is None
+
+
+def test_zip_printed_before_the_city():
+    ex = blank()
+    ex["issuer"]["address"].update(zip=None, city="Luxemburg")
+    d = draft("EM   2163 Luxemburg   Internet www.engineering-muller.com", ex)
+    R.zip_before_city(d)
+    assert d.ex["issuer"]["address"]["zip"] == "2163"
