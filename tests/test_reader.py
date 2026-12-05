@@ -327,3 +327,15 @@ def test_two_line_labels_with_values_to_their_right():
         ["10 giugno 2025", 0.99, [1798, 1478, 2132, 1545]], ["SCADENZA", 0.99, [1352, 1515, 1619, 1569]],
     ]}
     assert dates_under_labels({"pages": [page]}) == {"issued_on": "2025-05-11", "due_on": "2025-06-10"}
+
+
+def test_irish_bank_code_letters_misread_as_digits():
+    assert ocr_iban("IE86V0BD85218108399310") == "IE86VOBD85218108399310"
+
+
+def test_a_number_without_digits_is_a_label():
+    ex = blank()
+    ex["number"] = "NUMERO FATTURA"
+    d = draft("NUMERO FATTURA", ex)
+    R.number_has_a_digit(d)
+    assert d.ex["number"] is None

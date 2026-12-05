@@ -36,15 +36,21 @@ DIGIT_BBAN = {"AT", "BA", "BE", "CH", "CZ", "DE", "DK", "EE", "ES", "FI", "FO", 
               "LI", "LT", "ME", "NO", "PL", "PT", "RS", "SE", "SI", "SK", "TN"}
 # Countries whose BBAN is a check letter (CIN) followed by digits.
 CIN_THEN_DIGITS = {"IT", "SM"}
+# Countries whose BBAN is a 4-letter bank code (the BIC's first 4 letters) followed by digits.
+BANK_LETTERS_THEN_DIGITS = {"IE", "GB", "NL"}
+OCR_LETTER = str.maketrans({"0": "O", "1": "I", "5": "S", "8": "B", "6": "G"})
 
 
 def ocr_iban(c: str) -> str:
-    """Undo OCR look-alikes (O->0, l->1, ...) only where the IBAN format requires a digit."""
+    """Undo OCR look-alikes where the IBAN format fixes the character class: O->0, l->1, ... where it
+    requires a digit; 0->O, 8->B, ... in a bank code that must be letters (IE, GB, NL)."""
     head = c[:2] + c[2:4].translate(OCR_DIGIT)
     if c[:2] in DIGIT_BBAN:
         return head + c[4:].translate(OCR_DIGIT)
     if c[:2] in CIN_THEN_DIGITS:
         return head + c[4] + c[5:].translate(OCR_DIGIT)
+    if c[:2] in BANK_LETTERS_THEN_DIGITS:
+        return head + c[4:8].translate(OCR_LETTER) + c[8:].translate(OCR_DIGIT)
     return head + c[4:]
 
 

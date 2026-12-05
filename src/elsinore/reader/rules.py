@@ -188,6 +188,15 @@ def reference_in_text(d: Draft) -> None:
         d.note(f"reference {ref} printed in the text (check digits valid)")
 
 
+def number_has_a_digit(d: Draft) -> None:
+    """An invoice number always has a digit (all 400 labelled ones do): a reading without one is a label
+    or a greeting ("NUMERO FATTURA", "Gentili Signori,"), not a number."""
+    n = d.ex.get("number")
+    if n is not None and not re.search(r"\d", n):
+        d.note(f"number {n!r} has no digit -> null")
+        d.ex["number"] = None
+
+
 def number_after_label(d: Draft) -> None:
     """The model returned no invoice number: take the value printed right after an invoice-number label,
     if exactly one distinct value is (dates excluded)."""
@@ -497,6 +506,6 @@ RULES = (
     vat_summary, subtotal_from_bases, skipped_vat_base,                    # VAT rows and net amount
     date_under_label, date_order, printed_iban, the_printed_iban, iban_grounded, due_from_term, house_number,
     labelled_subtotal, vat_column_slip, printed_total, total_not_the_subtotal,   # amounts as printed
-    reconciled_vat, completed_uid, reference_in_text, number_after_label, glued_number_label,
+    reconciled_vat, completed_uid, reference_in_text, number_has_a_digit, number_after_label, glued_number_label,
     printed_currency, zip_before_city, city_as_printed, legal_form, name_with_legal_form,
 )
