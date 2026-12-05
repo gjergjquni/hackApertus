@@ -402,3 +402,10 @@ def test_slashed_zero_uid_keeps_misprint_of_registered_uid():
     d = draft("UID: CHE-835.838.541", ex, registered=[("CHE-835.838.542", "Known AG")]); d.scanned = True
     R.slashed_zero_uid(d)
     assert d.ex["issuer"]["uid"] == "CHE-835.838.541"
+
+
+def test_dateline_is_the_issue_date():
+    ex = blank(); ex["issuer"]["address"]["city"] = "Moutier"; ex["issued_on"] = "2026-03-22"
+    d = draft("DATE OF SUPPLY   22.03.2026\nMoutier, 01.04.2026\nDUE DATE: 01.05.2026", ex)
+    R.dated_at_place(d)
+    assert d.ex["issued_on"] == "2026-04-01"

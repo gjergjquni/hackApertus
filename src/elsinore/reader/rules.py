@@ -29,6 +29,7 @@ from ..tools import uid_valid
 from .amounts import ROUNDED_VAT, SAME_AMOUNT, SUMS_CLOSE, is_printed, parse_amount, printed_amounts, vat_of
 from .identifiers import (IBAN_LENGTH, UID_FRAGMENT_RE, UID_RE, digits_in_text, format_uid, is_subsequence,
                           iban_printed, printed_ibans, printed_reference, printed_uids)
+from .geometry import dates_in
 from .text import ROW_GAP
 from .lexicon import SUBTOTAL_LABEL_RE, CURRENCY_MARKS, LEGAL_FORM_MISREADS, LEGAL_FORM_RE, NUMBER_RE, OTHER_NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, TOTAL_LINE_RE, VAT_ON_BASE_RE
 
@@ -511,6 +512,21 @@ def date_under_label(d: Draft) -> None:
             d.ex[f] = v
 
 
+def dated_at_place(d: Draft) -> None:
+    """A letter dateline, the issuer's city then a date ('Kilkenny, 1 December 2025'), is the date the
+    invoice was written: it outranks a supply or period date the model took instead. On the 400 labelled
+    invoices the dateline was the issue date every time it was printed (102 invoices)."""
+    city = d.ex["issuer"]["address"].get("city")
+    if not city:
+        return
+    line = r"(?:^|[ \t]{2,})" + re.escape(city) + r",[ \t]+([^\n]{6,30}?)(?:[ \t]{2,}|$)"
+    found = {ds[0] for m in re.finditer(line, d.text, re.M) if (ds := dates_in(m.group(1)))}
+    if len(found) == 1 and d.ex.get("issued_on") not in found:
+        new = found.pop()
+        d.note(f"issued_on {d.ex.get('issued_on')} -> {new} (dated at {city})")
+        d.ex["issued_on"] = new
+
+
 def date_order(d: Draft) -> None:
     i, due = d.ex.get("issued_on"), d.ex.get("due_on")
     if i and due and due < i:
@@ -578,7 +594,7 @@ def city_as_printed(d: Draft) -> None:
 RULES = (
     iban_from_qr, structured_reference, swiss_uid, slashed_zero_uid, currency_from_qr,       # identifiers vs QR payload
     vat_summary, subtotal_from_bases, skipped_vat_base,                    # VAT rows and net amount
-    date_under_label, date_order, printed_iban, the_printed_iban, iban_grounded, due_from_term, house_number,
+    date_under_label, dated_at_place, date_order, printed_iban, the_printed_iban, iban_grounded, due_from_term, house_number,
     labelled_subtotal, vat_column_slip, printed_total, total_not_the_subtotal,   # amounts as printed
     reconciled_vat, printed_subtotal, subtotal_not_the_vat, completed_uid, reference_in_text, number_has_a_digit, number_after_label, glued_number_label,
     printed_currency, zip_before_city, city_as_printed, legal_form, name_in_one_cell, name_with_legal_form, text_values_trimmed,
