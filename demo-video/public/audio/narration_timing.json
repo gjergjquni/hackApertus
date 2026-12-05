@@ -1,0 +1,187 @@
+[
+ {
+  "scene": "hook",
+  "duration": 5.596,
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 1.749,
+    "spoken": "Every invoice asks a question."
+   },
+   {
+    "start": 2.649,
+    "end": 4.996,
+    "spoken": "But not every invoice deserves to be paid."
+   }
+  ]
+ },
+ {
+  "scene": "problem",
+  "duration": 10.919,
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 4.011,
+    "spoken": "Hundreds of documents arrive, in different formats and four languages."
+   },
+   {
+    "start": 4.261,
+    "end": 10.319,
+    "spoken": "Behind them, duplicate payments, incorrect amounts, and changed bank accounts can hide in plain sight."
+   }
+  ]
+ },
+ {
+  "scene": "reveal",
+  "duration": 5.209,
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 1.237,
+    "spoken": "Meet Innovate Zee."
+   },
+   {
+    "start": 1.537,
+    "end": 4.609,
+    "spoken": "An intelligent invoice auditor, powered by Apertus."
+   }
+  ]
+ },
+ {
+  "scene": "read",
+  "duration": 10.066,
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 4.288,
+    "spoken": "First, we read digital documents, scans, and payment QR codes."
+   },
+   {
+    "start": 4.538,
+    "end": 9.466,
+    "spoken": "Apertus seventy B transforms their contents into structured financial data."
+   }
+  ]
+ },
+ {
+  "scene": "verify",
+  "duration": 10.919,
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 5.611,
+    "spoken": "Thirty-five deterministic rules check every extracted value against the printed evidence."
+   },
+   {
+    "start": 5.861,
+    "end": 10.319,
+    "spoken": "Company records then provide the facts needed to investigate each invoice."
+   }
+  ]
+ },
+ {
+  "scene": "auditor",
+  "duration": 13.266,
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 5.781,
+    "spoken": "Our fine-tuned Apertus eight B auditor answers seven audit questions, and explains its decision."
+   },
+   {
+    "start": 6.031,
+    "end": 12.666,
+    "spoken": "We trained it on six hundred and eighty-seven teacher traces, in thirty-two minutes, for about two dollars seventy."
+   }
+  ]
+ },
+ {
+  "scene": "guardrail",
+  "duration": 7.712,
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 3.477,
+    "spoken": "Fourteen payment controls add a final layer of protection."
+   },
+   {
+    "start": 3.677,
+    "end": 7.112,
+    "spoken": "Code can block a payment, but never override a rejection."
+   }
+  ]
+ },
+ {
+  "scene": "case",
+  "duration": 13.976,
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 1.813,
+    "spoken": "Consider this actual test case."
+   },
+   {
+    "start": 2.113,
+    "end": 4.012,
+    "spoken": "The supplier name looks legitimate."
+   },
+   {
+    "start": 4.312,
+    "end": 9.197,
+    "spoken": "Yet the company identifier is unknown, and the bank account belongs to another vendor."
+   },
+   {
+    "start": 10.197,
+    "end": 13.376,
+    "spoken": "Payment held, with an explanation a clerk can act on."
+   }
+  ]
+ },
+ {
+  "scene": "results",
+  "duration": 13.522,
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 5.184,
+    "spoken": "Our pipeline achieved a public Kaggle score of zero point nine nine eight zero seven."
+   },
+   {
+    "start": 5.434,
+    "end": 12.922,
+    "spoken": "A fresh rerun reproduced all two hundred OCR outputs, and one hundred and ninety-nine of two hundred extractions."
+   }
+  ]
+ },
+ {
+  "scene": "finale",
+  "duration": 12.605,
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 1.301,
+    "spoken": "Open Swiss models."
+   },
+   {
+    "start": 1.501,
+    "end": 4.125,
+    "spoken": "Deployable on the company's own infrastructure."
+   },
+   {
+    "start": 4.325,
+    "end": 7.888,
+    "spoken": "Fewer manual checks, with evidence behind every decision."
+   },
+   {
+    "start": 8.788,
+    "end": 10.281,
+    "spoken": "To pay, or not to pay."
+   },
+   {
+    "start": 10.781,
+    "end": 11.805,
+    "spoken": "Innovate Zee."
+   }
+  ]
+ }
+]
