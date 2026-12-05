@@ -128,8 +128,9 @@ can only block. A wrong field makes the invoice more likely to be **held**, not 
 
 **"Did you use the test set?"** (Answer honestly. It's in the report, section 5.)
 We viewed some test page images during development. One rule (`slashed_zero_uid`) came from a test
-invoice, so we **removed it** and don't submit those versions (v7, v8). A hand-edited CSV (v9) was
-uploaded from a team member's account. It's not our method, it isn't selected, and we disclose it to the organizers.
+invoice, so we **removed it** and don't submit those versions (v7, v8). Two files scoring 1.00000 (v9, ref 59375881, and a second
+"v10", ref 59381581) changed one test total found on a test invoice. They aren't selected, and the rule isn't in
+the submitted code. **Our finals: ref 59382057 (v10) and 59372077 (v6), both 0.99807.**
 Our submissions come from the pipeline only, and the fresh run proves it.
 
 **"How do you deploy it on-prem?"**

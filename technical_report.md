@@ -219,10 +219,12 @@ invoices were inspected, not only labelled ones; this is what happened and what 
 - *Public/private half:* `experiments/log.csv` records which half doc-8003 and doc-7795 fall in, inferred
   from the scores of the v7 and v8 submissions. Those submissions were made to test general rules, not
   to probe; the inference is recorded here so it is not hidden.
-- No value in any submission produced by this pipeline was edited by hand. A separate hand-edited CSV
-  (v9, public 1.00000) was submitted from a team member's account; it is not our method and must not be
-  selected as a final submission.
-v6 predates both rules; v10 keeps only `dated_at_place`, which was found and validated on labelled data.
+- *Two submissions scoring 1.00000 are not ours to select.* v9 (Kaggle ref 59375881) and a second file
+  named v10 (ref 59381581, commit `83b5372` on branch `claude/relaxed-lamport-5bt8o8`, rule
+  `total_line_amount`) each change one test value (doc-584d's total) that was found on a test invoice; the
+  rule changes none of the 400 labelled invoices (6c(ii)). Neither is selected, and the rule is not on the
+  submitted branch. Our v10 is Kaggle ref **59382057**.
+v6 predates all these rules; v10 (59382057) keeps only `dated_at_place`, found and validated on labelled data.
 
 ## 6. Limitations
 

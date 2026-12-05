@@ -19,7 +19,7 @@ Team InnovateZ. Everything needed to rebuild the final submission from this repo
 | Linux, `git`, Python 3.10–3.12, [`uv`](https://docs.astral.sh/uv/) (`make uv` installs it) | everything | |
 | **Kaggle API token**, competition rules accepted | downloading `data/` (PDFs, `elsinore.sqlite`, `train.csv`) | kaggle.com → Settings → API → `KAGGLE_API_TOKEN` |
 | **Apertus v1.5 70B endpoint** (OpenAI-compatible) | step 4, the Reader | the Hack Apertus gateway (URL + key), or your own vLLM server (`.env.example`) |
-| **Apertus v1.5 8B + our LoRA on a GPU** (24 GB or more) | step 6, the Auditor | your own GPU with vLLM, or Hugging Face Jobs (`HF_TOKEN`, paid, ~1.5 USD per run on an H200) |
+| **Apertus v1.5 8B + our LoRA on a GPU** (24 GB or more); accept the gated base model's terms once on its Hugging Face page (automatic approval) | step 6, the Auditor | your own GPU with vLLM, or Hugging Face Jobs (`HF_TOKEN`, paid, ~1.5 USD per run on an H200) |
 | 4+ CPU cores | step 3, OCR | ~30 s per invoice on 4 vCPU, so ~1.5–2 h for the 200 test invoices; more cores are faster |
 
 **Models (all open weights, pinned):**
@@ -44,7 +44,7 @@ make download-data                 # -> data/test/*.pdf (200), data/train/*.pdf 
 ## 3. Check that everything is in place (offline, no keys, ~1 min)
 
 ```bash
-uv run pytest tests                # 98 tests
+uv run pytest tests                # 98 tests (on Windows the organisers' scoring_test has 1 path-format failure)
 make reproduce                     # rebuilds submission.csv from artefacts/test/: expect "IDENTICAL" on levels 1, 2 and 3
 ```
 

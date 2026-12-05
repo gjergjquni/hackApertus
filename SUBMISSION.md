@@ -55,11 +55,12 @@ models run on local servers (`make predict`). There is no clerk-facing user inte
 | 1:40-2:00 | Slide 8 (deployment) | "Open Swiss models on your own hardware: no invoice leaves the building." |
 
 ## Checklist
-- [ ] GitHub repo public, latest work merged into the default branch
-- [ ] Hugging Face adapter `aaaaardi/apertus-v1.5-8b-elsinore-auditor` public
-- [ ] Team members and demo link filled in `technical_report.md`, PDF re-exported
+- [x] GitHub repo public, latest work merged into the default branch
+- [x] Hugging Face adapter `aaaaardi/apertus-v1.5-8b-elsinore-auditor` public
+- [x] Team members filled in `technical_report.md`, PDF re-exported
+- [ ] Demo link filled in `technical_report.md`, PDF and ZIP re-exported
 - [ ] Demo video recorded and uploaded (URL)
-- [ ] ZIP: `InnovateZ_Pitch.pdf` + `InnovateZ_Report.pdf`
-- [ ] Kaggle: v6 and v10 ticked as final submissions (v7, v8, v9 not ticked)
+- [x] ZIP: `InnovateZ_Pitch.pdf` + `InnovateZ_Report.pdf`
+- [ ] Kaggle: tick ref 59382057 (v10, 0.99807) and ref 59372077 (v6, 0.99807); NOT 59381581, 59375881, 59374020, 59373656
 - [ ] Tell the organisers v9 was a hand edit and is not ours
 - [ ] Keys pasted into chat revoked
