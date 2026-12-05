@@ -17,3 +17,5 @@ timestamp_utc,run_id,step,model,split,n,metric,value,notes
 2026-12-04T23:57:18Z,vision-8b,extraction,apertus-v1-5-8b (gateway vision),train-dev,40,extraction,0.29,"same as vision-70b with 8B"
 2026-12-04T23:57:18Z,reader-v2-dev,extraction,PP-OCRv5 + apertus-v1-5-70b reader + grounding,train-dev,229,extraction,0.9927,"text layer or PP-OCRv5 lines; QR decode; strict JSON; grounding rules (printed values only, check digits, city vote, VAT-on-base column slip)"
 2026-12-04T23:57:18Z,reader-v2-val,extraction,PP-OCRv5 + apertus-v1-5-70b reader + grounding,val,80,extraction,0.9979,"held out; measured twice (before/after the dev-tuned subtotal+city rules: 0.9951 -> 0.9979); remaining: 2 UID, 1 LU zip"
+2026-12-05T00:16:10Z,rulebook-rd-dev,decision,reference_policy (code findings) on Reader v2 case files,train-dev,229,balanced_accuracy,0.9805,"end-to-end from PDFs; misses: 1 number in a header table, 1 subtotal misread, 1 UID garbled by OCR, 1 logo read as number"
+2026-12-05T00:16:10Z,rulebook-rd-val,decision,reference_policy (code findings) on Reader v2 case files,val,80,balanced_accuracy,1.0000,"end-to-end from PDFs, held out"
