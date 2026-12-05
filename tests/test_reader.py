@@ -391,3 +391,30 @@ def test_dateline_is_the_issue_date():
     d = draft("DATE OF SUPPLY   22.03.2026\nMoutier, 01.04.2026\nDUE DATE: 01.05.2026", ex)
     R.dated_at_place(d)
     assert d.ex["issued_on"] == "2026-04-01"
+
+
+def test_gateway_retries_a_reset_connection(tmp_path, monkeypatch):
+    import io
+    import json as _json
+    from elsinore import gateway
+    calls = []
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(req, timeout):
+        calls.append(1)
+        if len(calls) == 1:
+            raise ConnectionResetError(104, "Connection reset by peer")
+        return Resp(_json.dumps({"choices": [{"message": {"content": "{}"}}]}).encode())
+
+    monkeypatch.setattr(gateway, "CACHE", tmp_path)
+    monkeypatch.setattr(gateway.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(gateway.time, "sleep", lambda s: None)
+    monkeypatch.setenv("LLM_BASE_URL", "http://localhost:9/v1")
+    out = gateway.chat("m", [{"role": "user", "content": "x"}])
+    assert len(calls) == 2 and out["choices"][0]["message"]["content"] == "{}"

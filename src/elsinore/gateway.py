@@ -4,12 +4,13 @@ Reads LLM_BASE_URL and LLM_API_KEY from the environment (or takes base_url / api
 for a separate on-prem Auditor endpoint). LLM_API_KEY may be unset for a local server without a key.
 Disk cache keyed by (model, messages, params, prompt_version), so reruns replay identical answers;
 the cache is read before the environment, so a fully cached run needs no endpoint at all.
-Retries 429/5xx with backoff and honours Retry-After; never retries 400/401/402/403.
+Retries 429/5xx and dropped connections with backoff and honours Retry-After; never retries 400/401/402/403.
 """
 
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import random
@@ -57,7 +58,8 @@ def chat(model: str, messages: list[dict], *, schema: dict | None = None, temper
                 time.sleep(min(wait, 60))
                 continue
             raise GatewayError(f"HTTP {e.code}: {e.read()[:300]!r}") from e
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as e:
+            # dropped or reset connections (ConnectionResetError, RemoteDisconnected, IncompleteRead) are transient
             if attempt < retries:
                 time.sleep(2 ** attempt + random.random())
                 continue
