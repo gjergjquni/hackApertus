@@ -83,8 +83,13 @@ def format_uid(digits: str) -> str:
 
 
 def digits_in_text(digits: str, text: str) -> bool:
-    """Grounding: the digit sequence occurs in the text (separators and OCR look-alikes ignored)."""
-    return digits in re.sub(r"\D", "", text.translate(OCR_DIGIT))
+    """Grounding of a UID: its digits follow a "CHE" printed in the text (within the next 24 characters;
+    separators and OCR look-alikes ignored). Anywhere in the text's digits is not enough: a long payment
+    reference holds almost any 9-digit run."""
+    for m in re.finditer(r"CHE", text):
+        if digits in re.sub(r"\D", "", text[m.end():m.end() + 24].translate(OCR_DIGIT)):
+            return True
+    return False
 
 
 def printed_uids(text: str, exclude: str) -> list[str]:

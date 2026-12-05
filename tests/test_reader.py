@@ -285,3 +285,11 @@ def test_iban_made_from_the_reference_is_not_grounded():
     d = draft("IBAN CH93 0076 2O11 6238 5295 7", ex)     # printed, one OCR misread
     R.iban_grounded(d)
     assert d.ex["payment"]["iban"] == "CH9300762011623852957"
+
+
+def test_uid_digits_inside_a_payment_reference_are_not_a_printed_uid():
+    ex = blank()
+    ex["issuer"]["uid"] = "CHE-106.800.157"
+    d = draft("CH-6460 Altdorf UR   10 68001 57907 46220 53765 80302", ex)
+    R.swiss_uid(d)
+    assert d.ex["issuer"]["uid"] is None
