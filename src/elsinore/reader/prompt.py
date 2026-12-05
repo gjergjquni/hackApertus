@@ -34,7 +34,9 @@ SCHEMA = {"name": "invoice", "strict": True, "schema": {
 
 
 def _v2(b: Buyer) -> str:
-    """The prompt measured for Kaggle submission 2 (the team's extraction prompt + Reader rules)."""
+    """The prompt measured for Kaggle submission 2: the team's extraction prompt + the Reader's rules.
+    Two of its lines disagree with later ones (due_on, vat_rate); later lines win, and code accepts the
+    VAT rate as a fraction or in percent. Rewrites scored lower (see PROMPTS)."""
     return f"""You extract data from vendor invoices received by {b.name} \
 ({b.address_line}, VAT {b.uid}). {b.short_name} is always the CUSTOMER: \
 never return {b.short_name}'s name, address or VAT number. The ISSUER is the vendor who sent the invoice.
@@ -82,6 +84,9 @@ Candidates marked "check digits valid" are almost certainly read correctly.
   Due date): return it, even when a payment term ("30 Tage netto") is printed as well."""
 
 
+# Measured on 229 dev invoices (same OCR, same rules): v2 0.9927 (twice, uncached rerun identical score);
+# v2 without its contradictory lines 0.9860; a rewritten, contradiction-free prompt 0.9753 (the model
+# then often returned the buyer as issuer). The explicit key list and the redundant rules of v2 help.
 PROMPTS = {"v2": _v2}
 
 
