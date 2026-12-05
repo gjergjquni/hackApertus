@@ -67,8 +67,11 @@ for a human. We automate both.
   trusted? not already paid? amounts add up? Then pay or not_pay with a one-paragraph explanation.
 - **How it was trained:** LoRA (rank 16) on 687 example decisions written by the 70B as teacher and filtered
   for consistency; 2 epochs, 32 minutes on one H200 GPU, about 2.70 USD (experiments/log.csv, runA).
-- **Guardrail:** after the model, code re-checks the hard payment controls. It can only turn pay into hold,
-  never the reverse. On the test set it blocked 12 payments (audit trail).
+- **Guardrail:** after the model, code re-checks 14 payment controls. It can only turn pay into hold,
+  never the reverse. On the test set it held 13 invoices the 8B wanted to pay (9 arithmetic, 2 missing total,
+  2 IBAN differs). The 8B never held an invoice the controls passed, so **the final pay/hold column equals
+  the code controls on all 200 test invoices**. Be precise when asked: Apertus 70B extracts the fields every
+  control runs on; the 8B gives the checklist, the clerk's reason and a second opinion (agrees on 187 of 200).
 - **Why a small fine-tuned model:** the decision is narrow and repetitive, so a small model learns it well,
   runs on one modest GPU, and gives a readable reason a clerk can check.
 
@@ -79,6 +82,8 @@ for a human. We automate both.
 | Extraction on 400 labelled invoices | dev 0.9997 / val 0.9990 / final 1.0000 | log.csv reader-v8 |
 | Honest held-out estimate (lockbox, opened once with v5) | extraction 0.9798, decision BA 0.914 | log.csv lockbox |
 | Reproducible | `make reproduce`: same CSV byte for byte, Reader replayed from cache | this machine, 2026-12-05 |
+| Full rerun from the PDFs | new OCR jobs, 70B with empty cache, 8B on a new GPU job: **byte-identical CSV** | log.csv fresh-*, docs/FINAL_AUDIT.md |
+| Decision accuracy, 8B alone / with guardrail | val 0.926 / 1.000, final 0.979 / 1.000 (both sets were used in development) | log.csv fresh-auditor |
 
 ---
 
@@ -88,9 +93,9 @@ for a human. We automate both.
 | Step | Size per invoice | Time per invoice | Where measured |
 |---|---|---|---|
 | 1. OCR (PP-OCRv5 mobile, CPU) | 2 pages typical | **~13 s per scanned page** (4 vCPU); 0 s for digital PDFs | 12 test PDFs, 24 pages, 4.4 min |
-| 2. Reader (Apertus-70B) | 2 calls x ~2,200 tokens in, ~300 out | **8.2 s** median (was 17.5 s before the two calls ran in parallel) | 8 test invoices, shared gateway, uncached |
+| 2. Reader (Apertus-70B) | 2 calls x ~2,200 tokens in, ~300 out | **8.2 s** median (was 17.5 s before the two calls ran in parallel); **600 invoices in 6.8 min** at 24 parallel requests | shared gateway, uncached |
 | 3.+4. Rules + case file | | **~20 ms** | all 200 test invoices |
-| 5. Auditor (fine-tuned 8B) | ~1,400 tokens in, ~560 out | 200 invoices in 18.2 min on one H200, incl. model loading | log.csv infer-test |
+| 5. Auditor (fine-tuned 8B) | ~1,400 tokens in, ~560 out | 368 invoices in 14.2 min on one H200, incl. model loading | log.csv fresh-auditor |
 
 **One invoice end to end:** about 8 s (digital PDF) to about 35 s (2-page scan on CPU), plus the Auditor's
 answer: about 10 s on one mid-range GPU (**estimate**: 560 tokens at roughly 50 tokens/s single stream).
@@ -106,13 +111,13 @@ The slowest piece is CPU OCR, not the language models.
 | PP-OCRv5 mobile | | small | CPU, no GPU needed |
 
 ### Can it handle 1,000 invoices per hour?
-Yes, with the right setup (**estimate**, from the measured token counts):
-- **Language models:** 1,000 invoices per hour means about 170 generated tokens per second for the 70B and
-  about 155 for the 8B, summed over all invoices in flight. A serving engine with batching (vLLM) on the
-  hardware above produces several times that, because it answers many invoices at once.
+Yes. Measured for the language models, estimated for OCR:
+- **Reader (70B):** 600 invoices in 6.8 minutes with 24 requests in parallel, about **5,300 per hour**
+  (shared event gateway).
+- **Auditor (8B):** 368 invoices in 14.2 minutes on one H200, about **1,600 per hour**.
 - **OCR is the real limit:** at 13 s per page on 4 CPU cores, 2,000 scanned pages per hour need about 7
   such machines, or one GPU running the same OCR models (seconds become fractions of a second per page).
-- **Measured parallelism so far:** the dev runs used 8 parallel Reader workers against the gateway without errors.
+- **OCR rerun, measured:** 600 invoices in 27 minutes on 24 cloud CPU jobs (8 vCPU each), including setup.
 
 ### How it would be used in practice
 - **Straight-through processing:** clean invoices from known vendors are paid without a human touching them.
@@ -138,8 +143,8 @@ SQLite file, and `make predict` runs the whole chain on one machine with no exte
 | The Reader's two calls run in parallel | latency per invoice 17.5 s -> 8.2 s | same CSV byte for byte (`make reproduce`, levels 1-3) |
 
 ### Worth doing next (ordered by value for the time it takes)
-1. **Update the technical report's deployment section** with the measured table above (30 min). The judges
-   asked about VRAM, latency and throughput; today the report does not answer them.
+1. **Done:** the technical report's deployment section has the measured table; the full audit is in
+   `docs/FINAL_AUDIT.md`. Next code clean-up: move the v1 code to `legacy/`, pin the job dependencies.
 2. **A small review screen for the clerk** (half a day): upload a PDF, see the fields, the decision and its
    reasons, with the evidence highlighted. This is what makes it sellable and what the second jury will
    understand. The repo has an older web app (`make app`) that only covers the v1 pipeline.
@@ -159,5 +164,5 @@ validation cycle again.
 
 ### The selling points, in three lines
 - Pays the routine invoices automatically and explains every hold in plain language.
-- Catches fraud patterns (changed IBAN, duplicates, fake vendors) with checks that can be audited.
+- Catches fraud patterns (changed IBAN, duplicates, unregistered vendors) with checks that can be audited.
 - Runs entirely on Swiss, open models on the customer's own hardware: no invoice leaves the building.

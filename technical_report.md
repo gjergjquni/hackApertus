@@ -14,10 +14,13 @@ the failures, is a row of [experiments/log.csv](experiments/log.csv).
 ## 1. Summary
 
 For each invoice (born-digital PDF, scan or phone photo; DE/FR/IT/EN) the system extracts the printed
-fields and decides `pay` / `not_pay`. **Apertus gives the answers**: Apertus v1.5 70B reads every
-invoice, and a fine-tuned Apertus v1.5 8B audits it. Code supplies facts (OCR, check digits, lookups in
-the company records, arithmetic), keeps every extracted value grounded in what is printed, and can only
-block a payment, never approve one.
+fields and decides `pay` / `not_pay`. **Apertus reads every invoice and explains every decision**:
+Apertus v1.5 70B extracts the fields (94% of the test field values are exactly what it returned), and a
+fine-tuned Apertus v1.5 8B answers a seven-question audit checklist with evidence and a reason. Code supplies
+facts (OCR, check digits, lookups in the company records, arithmetic), keeps every extracted value grounded
+in what is printed, and runs 14 payment controls on the extracted fields that can only block a payment, never
+approve one. In the submitted file the pay/hold column equals those controls on all 200 invoices; the 8B
+agrees on 187 and never holds an invoice the controls pass (section 3, `docs/FINAL_AUDIT.md`).
 
 | | Result | Source |
 |---|---|---|
@@ -26,10 +29,11 @@ block a payment, never approve one.
 | Extraction and decision, final lockbox 80, opened once (v5) | 0.9798 / BA 0.914: our honest generalisation estimate | log.csv (final-lockbox) |
 | Decision balanced accuracy, val 80, end to end from PDFs | 1.000 with the guardrail; Auditor alone 0.926 (7 false payments) | log.csv (infer-rd-test) |
 | Test decisions in `submission.csv` | 92 pay / 108 not_pay | `submission.csv` |
+| Full rerun from the PDFs (fresh OCR, uncached 70B, fresh 8B on GPU) | byte-identical to the v8 CSV | log.csv fresh-*, `docs/FINAL_AUDIT.md` |
 
 ## 2. Architecture
 
-![Architecture: Apertus reads every invoice and makes every decision; code verifies](docs/img/architecture.png)
+![Architecture: Apertus reads every invoice and explains every decision; code controls can only block](docs/img/architecture.png)
 
 ```
 invoice PDF ─┬─ page has a text layer (>200 chars) → PDF text                      scripts/ocr_job.py
@@ -87,8 +91,10 @@ Each of these has the on-prem equivalent above (same scripts: `ocr_job.py --out`
 `local_auditor.py` instead of `infer_job.py`). The committed v8 `submission.csv` was produced on the
 dev-time path. On the machine that produced it, `make freeze` then `make reproduce` rebuilt it byte for byte
 at all three levels: CSV writer, Reader replayed from its cache (no network), and guardrail replayed from the
-Auditor's answers. A full `make predict` from the PDFs on fresh on-prem hardware has not been run (it needs a
-GPU for the Auditor); its expected differences are in section 7.
+Auditor's answers. On 2026-12-05 the whole chain was also rerun from the PDFs with nothing reused: new OCR
+jobs, the 70B with an empty cache (1,140 calls), the Auditor on a new GPU job; the result was byte-identical
+to the submitted file (log.csv fresh-*). What has not been run is the same chain on our own GPUs (vLLM for the
+70B and the 8B); this container has no GPU.
 
 ### Deployment, latency and throughput
 
@@ -97,16 +103,16 @@ Measured on 2026-12-05 unless marked *estimate*; token counts from the gateway's
 | Step | Per invoice | Time per invoice |
 |---|---|---|
 | OCR, PP-OCRv5 mobile on CPU | typical 2 pages | ~13 s per scanned page on 4 vCPU (12 test PDFs); 0 s for born-digital PDFs |
-| Reader, Apertus v1.5 70B | 2 calls x ~2,200 tokens in, ~300 out | 8.2 s median, shared gateway, uncached, both views at once (17.5 s when sequential) |
+| Reader, Apertus v1.5 70B | 2 calls x ~2,200 tokens in, ~300 out | 8.2 s median, shared gateway, uncached, both views at once (17.5 s when sequential); 600 invoices in 6.8 min at 24 parallel requests (~5,300/h) |
 | Grounding rules + case file | | ~20 ms |
-| Auditor, Apertus v1.5 8B + LoRA | ~1,400 tokens in, ~560 out | 200 invoices in 18.2 min on one H200, incl. model loading; ~10 s single stream on a mid-range GPU (*estimate*) |
+| Auditor, Apertus v1.5 8B + LoRA | ~1,400 tokens in, ~560 out | 368 invoices in 14.2 min on one H200 incl. model loading, batch 16 (~1,600/h); ~10 s single stream on a mid-range GPU (*estimate*) |
 
 - **VRAM** (*estimate*, weights only): Auditor 8B in bf16 ~16 GB, one 24 GB GPU (its fine-tuning peaked at
   31.1 GB, measured); Reader 70B ~140 GB in bf16 (2-4 x 80 GB), ~70 GB in FP8, ~40 GB in 4-bit (accuracy to be
   re-measured). PP-OCRv5 mobile needs no GPU.
-- **1,000 invoices per hour** (*estimate*): about 170 generated tokens/s for the 70B and 155 for the 8B, summed
-  over invoices in flight, well within one batched vLLM server per model. CPU OCR is the limit: 2,000 scanned
-  pages per hour need ~7 such 4-vCPU machines, or the same models on one GPU.
+- **1,000 invoices per hour:** measured above for both language-model steps (Reader ~5,300/h on the shared
+  gateway, Auditor ~1,600/h on one H200). CPU OCR is the limit (*estimate*): 2,000 scanned pages per hour need
+  ~7 machines with 4 vCPU, or the same models on one GPU. The OCR rerun did 600 invoices in 27 min on 24 x 8 vCPU jobs.
 
 ### Models used (development and runtime)
 
@@ -152,6 +158,11 @@ Measured on 2026-12-05 unless marked *estimate*; token counts from the gateway's
   discarded (`scripts/apply_auditor.py`).
 - **Block-only veto, fail safe.** 14 payment controls verifiable by code turn `pay` into `not_pay`;
   no valid model answer gives `not_pay` (`NO_VALID_MODEL_OUTPUT`). Code never approves a payment.
+- **Who decides, measured.** On test the 8B said `pay` on 13 invoices where a control failed (9 arithmetic,
+  2 missing total, 2 IBAN differs from the registered one) and the guardrail held them; it never held an invoice
+  that the controls passed. The pay/hold column therefore equals the controls on all 200 test invoices (and on
+  val and final). Every control runs on the fields Apertus 70B extracted; the 8B's role is the checklist answers,
+  the clerk's reason and a second opinion. Arithmetic is the 8B's weak spot.
 
 ## 4. Data
 
@@ -207,11 +218,14 @@ these two rules) and resubmit from the pipeline.
 ## 6. Limitations
 
 - OCR misreads that no check digit can catch stay (val: one UID digit, 409 for 609).
-- The Auditor alone makes false payments on OCR-read val (7 of 80, log.csv infer-rd-test); the guardrail
-  removes them; on the full Kaggle 2 test run the Auditor and the rulebook disagreed on 0 of 200
-  invoices (log.csv infer-rd-test). Later versions re-ran the Auditor only on changed case files.
-- The Reader on the gateway is slightly non-deterministic: an uncached rerun gave 205/229 identical raw
-  answers with the same score (log.csv prompt-v2-rerun).
+- The Auditor alone makes false payments (val 7 of 80, BA 0.926; final 2 of 80, BA 0.979; log.csv
+  fresh-auditor); the guardrail removes them. Its decisions add no hold beyond the code controls.
+- The Reader on the gateway is slightly non-deterministic: the final uncached rerun changed one field of one
+  of 600 invoices (dev), none on test (log.csv fresh-reader). Answers are cached by request hash for replay.
+- Job dependencies are lower-bounded, not pinned (`torch`, `transformers`, `opencv`); the OCR rerun decoded one
+  extra QR code on a dev invoice. The v1 baseline code (~2,575 lines in `src/invoice`, `src/webapp`) is not on
+  the submitted path and is kept only for `make app` / `predict-v1` (`docs/FINAL_AUDIT.md`).
+- No labelled set is untouched any more; the honest held-out estimate is the v5 lockbox (0.9798 / BA 0.914).
 - The Auditor base is a third-party text-only conversion of Apertus v1.5 8B, not a `swiss-ai` repository.
 
 ## 7. Reproducibility
@@ -232,7 +246,7 @@ the Reader from its cache and the guardrail from the Auditor answers, with no ne
 from the PDFs can differ in: the Reader's answers when its cache is not present (gateway or server
 nondeterminism, above), PP-OCRv5 floating point on another CPU, and the Auditor's greedy decoding on
 another GPU or batch size (bf16). The guardrail and the submission writer are deterministic.
-Exact commit: `TODO`.
+Pipeline code as rerun on 2026-12-05: commit `2cc59cc` (branch `claude/wonderful-mendel-5sg1nt`); later commits change only documents.
 
 ## License
 

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="820" viewBox="0 0 1600 820" font-family="Helvetica, Arial, sans-serif">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8A94A3"/></marker></defs>
 <rect width="1600" height="820" fill="#FFFFFF"/>
-<text x="60" y="64" font-size="32" font-weight="700" fill="#1C2430">ELSINORE invoice auditor: Apertus reads every invoice and makes every decision</text>
-<text x="60" y="98" font-size="18" fill="#5B6676">Open models only (PP-OCRv5, Apertus v1.5 70B, Apertus v1.5 8B + our LoRA). Code verifies Apertus and can only make it stricter.</text>
+<text x="60" y="64" font-size="32" font-weight="700" fill="#1C2430">ELSINORE invoice auditor: Apertus reads every invoice and explains every decision</text>
+<text x="60" y="98" font-size="18" fill="#5B6676">Open models only (PP-OCRv5, Apertus v1.5 70B, Apertus v1.5 8B + our LoRA). Code verifies Apertus and can only block a payment, never approve one.</text>
 <rect x="60" y="200" width="250" height="150" rx="14" fill="#EEF1F5" stroke="#3D4A5C" stroke-width="2"/>
 <text x="185.0" y="234" text-anchor="middle" font-size="21" font-weight="700" fill="#1C2430">1  Read the page</text>
 <text x="185.0" y="264" text-anchor="middle" font-size="16" fill="#5B6676">PDF text layer, or</text>
@@ -51,10 +51,10 @@
 <text x="260" y="534" font-size="17" fill="#5B6676"> the other 6% were changed by rules: mostly to a value printed on the invoice, or to empty when printed nowhere.</text>
 <circle cx="98" cy="576" r="9" fill="#B4232A"/>
 <text x="120" y="582" font-size="19" font-weight="700" fill="#B4232A">Apertus 8B</text>
-<text x="260" y="582" font-size="17" fill="#1C2430">made all 200 pay / hold decisions, each with evidence and a reason;</text>
-<text x="260" y="606" font-size="17" fill="#5B6676"> the guardrail turned 12 of its "pay" answers into "hold", and can never approve.</text>
+<text x="260" y="582" font-size="17" fill="#1C2430">answered the 7 questions with evidence and a reason on all 200; agreed with the code controls on 187;</text>
+<text x="260" y="606" font-size="17" fill="#5B6676"> on the other 13 it said pay where a control failed, and the guardrail held them. It never held one the controls passed.</text>
 <circle cx="98" cy="648" r="9" fill="#3D4A5C"/>
 <text x="120" y="654" font-size="19" font-weight="700" fill="#3D4A5C">Code</text>
 <text x="260" y="654" font-size="17" fill="#1C2430">check digits, arithmetic, database lookups: exact, free and auditable;</text>
-<text x="260" y="678" font-size="17" fill="#5B6676"> it verifies Apertus, it does not replace it.</text>
+<text x="260" y="678" font-size="17" fill="#5B6676"> run on the fields Apertus extracted. In the final file, every hold has a failed control behind it.</text>
 </svg>

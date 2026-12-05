@@ -10,8 +10,8 @@ def box(x,y,w,h,fill,stroke,title,lines,tcol=INK,bold=True,r=14,sw=2):
 def arrow(x1,y1,x2,y2,c=LINE,dash=False):
     d=' stroke-dasharray="6 5"' if dash else ''
     o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="2.5" marker-end="url(#a)"{d}/>')
-o.append(f'<text x="60" y="64" font-size="32" font-weight="700" fill="{INK}">ELSINORE invoice auditor: Apertus reads every invoice and makes every decision</text>')
-o.append(f'<text x="60" y="98" font-size="18" fill="{MUTED}">Open models only (PP-OCRv5, Apertus v1.5 70B, Apertus v1.5 8B + our LoRA). Code verifies Apertus and can only make it stricter.</text>')
+o.append(f'<text x="60" y="64" font-size="32" font-weight="700" fill="{INK}">ELSINORE invoice auditor: Apertus reads every invoice and explains every decision</text>')
+o.append(f'<text x="60" y="98" font-size="18" fill="{MUTED}">Open models only (PP-OCRv5, Apertus v1.5 70B, Apertus v1.5 8B + our LoRA). Code verifies Apertus and can only block a payment, never approve one.</text>')
 # main flow
 Y=200; BW=250; BH=150; G=55; X0=60
 steps=[
@@ -40,8 +40,8 @@ o.append(f'<rect x="{X0}" y="{fy}" width="{fw}" height="300" rx="14" fill="#FFFF
 o.append(f'<text x="{X0+28}" y="{fy+42}" font-size="22" font-weight="700" fill="{INK}">How much of the answer comes from Apertus (200 test invoices, measured)</text>')
 facts=[
  (AP,"Apertus 70B","94% of the 3,000 field values are exactly what it returned;"," the other 6% were changed by rules: mostly to a value printed on the invoice, or to empty when printed nowhere."),
- (AP,"Apertus 8B","made all 200 pay / hold decisions, each with evidence and a reason;"," the guardrail turned 12 of its \"pay\" answers into \"hold\", and can never approve."),
- (GR,"Code","check digits, arithmetic, database lookups: exact, free and auditable;"," it verifies Apertus, it does not replace it."),
+ (AP,"Apertus 8B","answered the 7 questions with evidence and a reason on all 200; agreed with the code controls on 187;"," on the other 13 it said pay where a control failed, and the guardrail held them. It never held one the controls passed."),
+ (GR,"Code","check digits, arithmetic, database lookups: exact, free and auditable;"," run on the fields Apertus extracted. In the final file, every hold has a failed control behind it."),
 ]
 for i,(c,h,a,b) in enumerate(facts):
     yy=fy+90+i*72
