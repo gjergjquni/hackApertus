@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from invoice.qrbill import parse as parse_qr
+from .paymentcodes import parse_payment_code
 
 ROW_GAP = "   "  # separates the cells of one visual row
 
@@ -72,11 +72,10 @@ def document_text(doc: dict) -> str:
 
 
 def qr_bill(doc: dict) -> dict | None:
-    """The first Swiss QR-bill payload on the document, parsed field by field (SIX implementation
-    guidelines), or None."""
+    """The first payment code on the document (Swiss QR-bill, else EPC QR), parsed field by field, or None."""
     for p in doc["pages"]:
         for payload in p.get("qr") or []:
-            q = parse_qr(payload)
+            q = parse_payment_code(payload)
             if q:
                 return q
     return None

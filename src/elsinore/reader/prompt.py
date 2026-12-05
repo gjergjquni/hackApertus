@@ -94,7 +94,7 @@ def qr_summary(q: dict | None) -> str:
     if not q:
         return "(no QR-bill decoded)"
     c = q.get("creditor") or {}
-    return "\n".join([
+    return "\n".join(([f"standard: {q['standard']}"] if q.get("standard") else []) + [
         f"IBAN: {q.get('iban')}",
         f"creditor (payee): {json.dumps(c, ensure_ascii=False)}",
         f"amount: {q.get('amount')}  currency: {q.get('currency')}",

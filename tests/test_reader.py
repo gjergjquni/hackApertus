@@ -58,6 +58,20 @@ def test_printed_reference_needs_valid_check_digits():
     assert printed_reference("Referenz 21 00000 00003 13947 14300 09018") is None
 
 
+def test_reference_wrapped_across_lines():
+    assert printed_reference("Causale: RF71 0352 4150\n6555\nIVA: CHE") == "RF71035241506555"
+    assert printed_reference("Payment reference: RF60 1976   31000\n9134 2431   Registered office:") == "RF60197691342431"
+    assert printed_reference("Causale: RF71 0352 4150\n6556") is None          # check digits fail
+
+
+def test_epc_qr_code_is_decoded():
+    from elsinore.reader.paymentcodes import parse_payment_code
+    q = parse_payment_code("BCD\n002\n1\nSCT\nFZEHLUBV\nSyrdall Talent S.A.\nLU239427812339470342\nEUR131664.32\n\n"
+                           "RF60197691342431\n")
+    assert (q["iban"], q["amount"], q["currency"], q["reference"]) == ("LU239427812339470342", "131664.32", "EUR",
+                                                                        "RF60197691342431")
+
+
 # ------------------------------------------------------------------ identifiers
 def test_reference_must_be_structured():
     d = draft("", blank(payment={"iban": None, "reference": "Fattura 2025-0001"}))
