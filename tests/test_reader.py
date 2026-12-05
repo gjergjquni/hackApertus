@@ -256,3 +256,11 @@ def test_date_under_its_label_in_a_header_table():
         ["Due date 02.01.2025", 0.99, [494, 1542, 873, 1612]],   # another label with its value: not a value
     ]}
     assert dates_under_labels({"pages": [page]}) == {"issued_on": "2026-01-20", "due_on": "2026-02-03"}
+
+
+def test_legal_form_misread_by_an_accent():
+    ex = blank()
+    ex["issuer"]["name"] = "Ruchet Precision Särl"
+    d = draft("", ex)
+    R.legal_form(d)
+    assert d.ex["issuer"]["name"] == "Ruchet Precision Sàrl"

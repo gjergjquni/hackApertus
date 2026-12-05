@@ -105,3 +105,6 @@ DUE_DATE_LABELS = (
     "scadenza", "data di scadenza", "scadenza pagamento", "pagabile entro",
     "due date", "due on", "pay by", "payment due", "payable by", "payable until",
 )
+
+# Legal forms OCR misreads by an accent ("Särl" for the Swiss "Sàrl"): misread -> as printed (case-sensitive).
+LEGAL_FORM_MISREADS = {r"\bS[äáâ]rl\b": "Sàrl", r"\bS[äáâ]RL\b": "SÀRL"}

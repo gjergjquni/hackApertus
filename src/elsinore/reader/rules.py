@@ -28,7 +28,7 @@ from ..settings import Buyer
 from .amounts import ROUNDED_VAT, SAME_AMOUNT, SUMS_CLOSE, is_printed, parse_amount, printed_amounts, vat_of
 from .identifiers import (IBAN_LENGTH, UID_FRAGMENT_RE, UID_RE, digits_in_text, format_uid, is_subsequence,
                           printed_ibans, printed_reference, printed_uids)
-from .lexicon import CURRENCY_MARKS, NUMBER_RE, OTHER_NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, TOTAL_LINE_RE, VAT_ON_BASE_RE
+from .lexicon import CURRENCY_MARKS, LEGAL_FORM_MISREADS, NUMBER_RE, OTHER_NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, TOTAL_LINE_RE, VAT_ON_BASE_RE
 
 # Similarity thresholds (difflib ratio) for "the same word, read differently".
 IBAN_SIMILAR = 0.80          # a printed IBAN replaces the read one only if it is this close
@@ -368,6 +368,19 @@ def printed_currency(d: Draft) -> None:
 
 
 # ------------------------------------------------------------------ dates and address
+def legal_form(d: Draft) -> None:
+    """A legal form misread by one accent ("Ruchet Precision Särl") is written as the form is printed."""
+    name = d.ex["issuer"].get("name")
+    if not name:
+        return
+    fixed = name
+    for pat, form in LEGAL_FORM_MISREADS.items():
+        fixed = re.sub(pat, form, fixed)
+    if fixed != name:
+        d.ex["issuer"]["name"] = fixed
+        d.note(f"issuer name {name!r} -> {fixed!r} (legal form)")
+
+
 def date_under_label(d: Draft) -> None:
     """A header table prints the date right under its label (geometry.dates_under_labels): that pairing
     outranks the model's, which reads the cells in text order. On 240 dev invoices it was right on all
@@ -431,5 +444,5 @@ RULES = (
     date_under_label, date_order, printed_iban, due_from_term, house_number,
     labelled_subtotal, vat_column_slip, printed_total, total_not_the_subtotal,   # amounts as printed
     reconciled_vat, completed_uid, reference_in_text, number_after_label, glued_number_label,
-    printed_currency, city_as_printed,
+    printed_currency, city_as_printed, legal_form,
 )
