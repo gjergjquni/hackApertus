@@ -207,7 +207,10 @@ def read(doc):
     due_from_term(ex, text, notes)
     house_number(ex, text, notes)
     grounded_amounts(ex, text, q, rows, notes)
+    reconcile_vat(ex, text, rows, notes)
+    completed_uid(ex, text, notes)
     grounded_reference(ex, text, notes)
+    grounded_number(ex, text, notes)
     printed_currency(ex, text, notes)
     city_after_zip(ex, text, notes)
     return ex, rows, raw, notes
@@ -405,7 +408,106 @@ def base_on(ex, text, rows, notes):
         if base != st and abs(round(base * r / 100, 2) - st) <= 0.011:
             notes.append(f"subtotal {st} -> {base} ({st} is the {r}% VAT on the printed base {base})")
             ex["subtotal"] = base
+            rows[:] = [{"rate_percent": r, "base": base, "amount": st}]  # the VAT line it proves
             return
+
+
+NUMBER_LABEL = re.compile(
+    r"(?i)(?:Rechnungs?[- ]?(?:Nr|Nummer)\.?|Beleg[- ]?Nr\.?|R[ée]f\.?\s+facture|N[°o]\.?\s+(?:de\s+)?facture|"
+    r"Facture\s+(?:N[°o]\.?|Nr\.?)|Fattura\s+(?:N[°o.]?|Nr\.?|numero)|Numero\s+fattura|N\.\s+fattura|"
+    r"Invoice\s+(?:No\.?|Number|Nr\.?|#))\s*:?[ \t]+([A-Z]{0,4}[-\s]?\d[\w/\-.]*)")
+DATE_LIKE = re.compile(r"\d{1,2}[./]\d{1,2}[./]\d{2,4}$")
+
+
+def printed_number(text):
+    """The value printed right after an invoice-number label, if exactly one distinct value is."""
+    vals = {m.group(1).strip(" .") for m in NUMBER_LABEL.finditer(text)}
+    vals = {v for v in vals if not DATE_LIKE.match(v)}
+    return vals.pop() if len(vals) == 1 else None
+
+
+def grounded_number(ex, text, notes):
+    if ex.get("number") is None:
+        v = printed_number(text)
+        if v:
+            ex["number"] = v
+            notes.append(f"number {v!r} printed after an invoice-number label")
+
+
+RATE_RE = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?)\s?%")
+
+
+def reconciles(rows, st, tot):
+    if not rows or tot is None:
+        return False
+    if any(r.get("base") is None or r.get("amount") is None or r.get("rate_percent") is None for r in rows):
+        return False
+    b, a = sum(r["base"] for r in rows), sum(r["amount"] for r in rows)
+    rates_ok = all(abs(round(r["base"] * r["rate_percent"] / 100, 2) - r["amount"]) <= 0.011 for r in rows)
+    return rates_ok and abs(b + a - tot) <= 0.02 and (st is None or abs(b - st) <= 0.02)
+
+
+def reconcile_vat(ex, text, rows, notes):
+    """The VAT summary is the set of printed numbers that reconciles: one (base, VAT) pair per printed rate
+    with VAT = rate x base, bases + VAT = the printed total. Used only when the rows read do not reconcile,
+    and only if exactly one printed set does (a misprinted VAT or total reconciles with nothing: kept)."""
+    st, tot = ex.get("subtotal"), ex.get("total")
+    if tot is None or reconciles(rows, st, tot):
+        return
+    import itertools
+    nums = set()
+    for m in re.finditer(AMT, text.translate(OCR_DIGIT)):
+        try:
+            nums.add(amount(m.group(1)))
+        except ValueError:
+            pass
+    rates = {float(m.group(1).replace(",", ".")) for m in RATE_RE.finditer(text)}
+    rates = sorted(r for r in rates if 0 < r < 30)
+    zero = any(float(m.group(1).replace(",", ".")) == 0 for m in RATE_RE.finditer(text))
+    pairs = {r: [(b, round(b * r / 100, 2)) for b in nums if b > 0 and round(b * r / 100, 2) in nums] for r in rates}
+    sols = set()
+    for k in (1, 2, 3):
+        for rs in itertools.combinations([r for r in rates if pairs[r]], k):
+            for combo in itertools.product(*(pairs[r] for r in rs)):
+                rest = round(tot - sum(b + a for b, a in combo), 2)
+                if abs(rest) <= 0.02:
+                    sols.add(tuple(zip(rs, combo)))
+                elif zero and rest > 0 and rest in nums:
+                    sols.add(tuple(zip(rs, combo)) + ((0.0, (rest, 0.0)),))
+            if len(sols) > 1:
+                return
+    if len(sols) == 1:
+        new = [{"rate_percent": r, "base": b, "amount": a} for r, (b, a) in sols.pop()]
+        notes.append(f"VAT rows {[(r.get('rate_percent'), r.get('base'), r.get('amount')) for r in rows]} -> "
+                     f"{[(r['rate_percent'], r['base'], r['amount']) for r in new]} (the printed set that reconciles to the total)")
+        rows[:] = new
+
+
+def _subseq(short, long):
+    it = iter(long)
+    return all(ch in it for ch in short)
+
+
+def completed_uid(ex, text, notes):
+    """A UID printed but cut by OCR ('CHE-89187.193', 8 of 9 digits) is completed from the company records
+    only if exactly one registered company has those digits in order AND the issuer's name."""
+    if ex["issuer"]["uid"]:
+        return
+    import difflib
+    import sqlite3
+    name = (ex["issuer"].get("name") or "").lower()
+    toks = {re.sub(r"\D", "", m.group(1)) for m in re.finditer(r"CHE[\s\-.:]*([\d.\s\-]{7,14})", text)}
+    toks = {t for t in toks if 7 <= len(t) <= 8}
+    if not toks or not name:
+        return
+    db = sqlite3.connect(ROOT / "data/elsinore.sqlite")
+    known = db.execute("select uid, name from vendors union select uid, name from blacklist").fetchall()
+    hits = {u for u, n in known for t in toks
+            if _subseq(t, re.sub(r"\D", "", u)) and difflib.SequenceMatcher(None, (n or "").lower(), name).ratio() >= 0.85}
+    if len(hits) == 1:
+        u = hits.pop()
+        notes.append(f"uid {u} completed from the company records (printed {sorted(toks)} with digits lost by OCR)")
+        ex["issuer"]["uid"] = u
 
 
 REF_RE = re.compile(r"RF\d{2}(?:\s{0,3}[0-9A-Z]{1,4}){1,7}|\d{2}(?:\s{0,3}\d{5}){5}")
