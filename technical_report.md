@@ -1,4 +1,4 @@
-# Technical report — ELSINORE invoice auditor, `team name`
+# Technical report — ELSINORE invoice auditor, InnovateZ
 
 A deeper write-up than the README: what we built, how it works, and what the numbers say.
 The long version, with every grounding rule, is [docs/SYSTEM.md](docs/SYSTEM.md); every run, including
@@ -7,7 +7,7 @@ the failures, is a row of [experiments/log.csv](experiments/log.csv).
 - **Challenge partner:** Artificialy
 - **Challenge:** To Pay, or Not to Pay, that is the question
 - **Event:** On-site Basel
-- **Team:** `team name` — `member`, `member`, `member`
+- **Team:** InnovateZ — `member`, `member`, `member`
 - **Demo:** `link to video`
 - **Fine-tuned model (HF hub):** https://huggingface.co/aaaaardi/apertus-v1.5-8b-elsinore-auditor (revision `8fb7851c5559bd6d81c8f31c7cbc7394083fd38c`; `TODO: make public before submitting`)
 
@@ -28,6 +28,8 @@ block a payment, never approve one.
 | Test decisions in `submission.csv` | 92 pay / 108 not_pay | `submission.csv` |
 
 ## 2. Architecture
+
+![Architecture: Apertus reads every invoice and makes every decision; code verifies](docs/img/architecture.png)
 
 ```
 invoice PDF ─┬─ page has a text layer (>200 chars) → PDF text                      scripts/ocr_job.py
@@ -83,8 +85,28 @@ data, `challenge_description.md` §5): to finish in 24 h we ran some steps on cl
 
 Each of these has the on-prem equivalent above (same scripts: `ocr_job.py --out` instead of `--hub`,
 `local_auditor.py` instead of `infer_job.py`). The committed v8 `submission.csv` was produced on the
-dev-time path. `TODO: run make predict on-prem once and report here whether out/submission.csv is
-byte-identical to submission.csv (expected differences: section 7).`
+dev-time path. On the machine that produced it, `make freeze` then `make reproduce` rebuilt it byte for byte
+at all three levels: CSV writer, Reader replayed from its cache (no network), and guardrail replayed from the
+Auditor's answers. A full `make predict` from the PDFs on fresh on-prem hardware has not been run (it needs a
+GPU for the Auditor); its expected differences are in section 7.
+
+### Deployment, latency and throughput
+
+Measured on 2026-12-05 unless marked *estimate*; token counts from the gateway's usage fields and the Auditor's tokenizer.
+
+| Step | Per invoice | Time per invoice |
+|---|---|---|
+| OCR, PP-OCRv5 mobile on CPU | typical 2 pages | ~13 s per scanned page on 4 vCPU (12 test PDFs); 0 s for born-digital PDFs |
+| Reader, Apertus v1.5 70B | 2 calls x ~2,200 tokens in, ~300 out | 8.2 s median, shared gateway, uncached, both views at once (17.5 s when sequential) |
+| Grounding rules + case file | | ~20 ms |
+| Auditor, Apertus v1.5 8B + LoRA | ~1,400 tokens in, ~560 out | 200 invoices in 18.2 min on one H200, incl. model loading; ~10 s single stream on a mid-range GPU (*estimate*) |
+
+- **VRAM** (*estimate*, weights only): Auditor 8B in bf16 ~16 GB, one 24 GB GPU (its fine-tuning peaked at
+  31.1 GB, measured); Reader 70B ~140 GB in bf16 (2-4 x 80 GB), ~70 GB in FP8, ~40 GB in 4-bit (accuracy to be
+  re-measured). PP-OCRv5 mobile needs no GPU.
+- **1,000 invoices per hour** (*estimate*): about 170 generated tokens/s for the 70B and 155 for the 8B, summed
+  over invoices in flight, well within one batched vLLM server per model. CPU OCR is the limit: 2,000 scanned
+  pages per hour need ~7 such 4-vCPU machines, or the same models on one GPU.
 
 ### Models used (development and runtime)
 
@@ -98,7 +120,7 @@ byte-identical to submission.csv (expected differences: section 7).`
 | *Experiments only:* Apertus v1.5 70B / 8B vision, prompted 70B / 8B Auditor | gateway ids | baselines, not shipped | — | gateway |
 | *Experiments only:* Tesseract 5 (deu+fra+ita+eng) | system package | second-OCR witness (`scripts/tesseract_ocr.py`) | — | local |
 | *v1 baseline only:* EasyOCR 1.7.2 (`craft_mlt_25k`, `latin_g2`) | easyocr 1.7.2 | OCR of the v1 pipeline and the demo app | — | local |
-| Claude (Anthropic) | `TODO: version` | coding assistant (docs/PIPELINE_NOTES.md) | never | development only |
+| Claude (Anthropic), via Claude Code | hosted assistant | coding assistant (docs/PIPELINE_NOTES.md) | never | development only |
 
 ## 3. Use of Apertus
 
