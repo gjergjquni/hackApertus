@@ -35,7 +35,7 @@ th{color:#5b6676;font-weight:600}
   <p style="font-size:22px;color:#e89a9e;margin-bottom:18px;letter-spacing:1px">HACK APERTUS BASEL · ARTIFICIALY CHALLENGE</p>
   <h1 style="font-size:60px">To pay, or not to pay:<br>an invoice auditor built on Apertus</h1>
   <p class="sub" style="font-size:26px;margin-top:24px">Reads every invoice, checks it, decides pay or hold and explains why. On-prem, open models only.</p>
-  <p style="font-size:24px;margin-top:40px"><b>InnovateZ</b> &nbsp;·&nbsp; Kaggle public score 0.99807</p>
+  <p style="font-size:24px;margin-top:40px"><b>InnovateZ</b> &nbsp;·&nbsp; Jeta, Gjergj, Egzona, Ardi, Olta</p>
  </div>
  <div class="foot"><span>github.com/gjergjquni/hackApertus</span><span>1</span></div>
 </section>
@@ -110,23 +110,23 @@ th{color:#5b6676;font-weight:600}
  </table>
  <ul style="margin-top:26px">
   <li>Every number is a row of <code>experiments/log.csv</code>, failures included.</li>
-  <li>A full rerun from the PDFs (new OCR, uncached Apertus 70B, Auditor on a new GPU) gives the submitted file byte for byte.</li>
+  <li>Rerun from scratch on the final day (new OCR, Apertus 70B with an empty cache, Auditor on a new GPU): <b>199 of 200</b> test extractions identical, validation extraction <b>0.9990</b> and Auditor accuracy <b>0.926</b> again.</li>
  </ul>
  <div class="foot"><span>InnovateZ</span><span>7</span></div>
 </section>
 
 <section class="s">
- <h2>Deployment: on-prem, open models, one rack</h2>
+ <h2>Speed and memory: on-prem, open models</h2>
  <table>
-  <tr><th>Step</th><th>Hardware</th><th>Time per invoice</th></tr>
-  <tr><td>OCR (PP-OCRv5)</td><td>CPU</td><td>~13 s per scanned page; 0 s for digital PDFs</td></tr>
-  <tr><td>Reader (Apertus 70B)</td><td>~70 GB in FP8 (1-2 x 80 GB GPUs)*</td><td>8.2 s; 600 in 6.8 min in parallel</td></tr>
-  <tr><td>Checks + company records</td><td>CPU</td><td>0.02 s</td></tr>
-  <tr><td>Auditor (Apertus 8B + LoRA)</td><td>one 24 GB GPU*</td><td>~10 s*; 368 in 14.2 min on one H200</td></tr>
+  <tr><th>Step</th><th>Hardware / memory</th><th>Per invoice (measured)</th></tr>
+  <tr><td>OCR (PP-OCRv5 mobile)</td><td>CPU only</td><td>0 s for digital PDFs; ~13 s per scanned page on 4 cores</td></tr>
+  <tr><td>Reader (Apertus 70B)</td><td>~70 GB in FP8 (1 x 80 GB GPU)*</td><td><b>8.2 s</b> alone; <b>0.7 s</b> each at 24 in parallel</td></tr>
+  <tr><td>Checks + <b>pay/hold decision</b></td><td>CPU</td><td><b>0.02 s</b>: the decision is ready here</td></tr>
+  <tr><td>Auditor reason (Apertus 8B + LoRA)</td><td>~16 GB, one 24 GB GPU*</td><td>2.3 s each in batches (368 in 14.2 min, one H200)</td></tr>
  </table>
  <ul style="margin-top:22px">
-  <li><b>1,000 invoices per hour:</b> measured ~5,300/h for the Reader and ~1,600/h for the Auditor; OCR needs one GPU or ~7 CPU servers*.</li>
-  <li>No invoice leaves the building: no external API at runtime.</li>
+  <li><b>1,000 invoices per hour:</b> Reader ~5,300/h, Auditor ~1,600/h, measured. Scanned-page OCR needs one GPU or ~7 CPU servers*.</li>
+  <li><b>Path to 4 s per invoice:</b> dedicated vLLM server instead of the shared gateway, OCR on GPU, reason written only for holds. Each change is re-measured on the 400 labelled invoices before it ships.</li>
  </ul>
  <div class="foot"><span>Measured 2026-12-05; * = estimate</span><span>8</span></div>
 </section>
@@ -150,7 +150,7 @@ th{color:#5b6676;font-weight:600}
   <li><b>Faster and smaller:</b> OCR on GPU, a quantised 70B on one GPU, shorter Auditor answers. Re-measure accuracy before adopting each.</li>
   <li><b>Connect to the ERP</b> (SAP, Abacus, Bexio) for vendor data and payment release.</li>
  </ul>
- <p style="margin-top:36px;font-size:26px"><b>Thank you.</b> InnovateZ</p>
+ <p style="margin-top:36px;font-size:26px"><b>Thank you.</b> InnovateZ: Jeta, Gjergj, Egzona, Ardi, Olta</p>
  <div class="foot"><span>github.com/gjergjquni/hackApertus</span><span>10</span></div>
 </section>
 </body></html>

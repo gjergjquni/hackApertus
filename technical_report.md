@@ -7,7 +7,7 @@ the failures, is a row of [experiments/log.csv](experiments/log.csv).
 - **Challenge partner:** Artificialy
 - **Challenge:** To Pay, or Not to Pay, that is the question
 - **Event:** On-site Basel
-- **Team:** InnovateZ — `member`, `member`, `member`
+- **Team:** InnovateZ: Jeta, Gjergj, Egzona, Ardi, Olta
 - **Demo:** `link to video`
 - **Fine-tuned model (HF hub):** https://huggingface.co/aaaaardi/apertus-v1.5-8b-elsinore-auditor (revision `8fb7851c5559bd6d81c8f31c7cbc7394083fd38c`, public)
 
@@ -29,7 +29,7 @@ agrees on 187 and never holds an invoice the controls pass (section 3, `docs/FIN
 | Extraction and decision, final lockbox 80, opened once (v5) | 0.9798 / BA 0.914: our honest generalisation estimate | log.csv (final-lockbox) |
 | Decision balanced accuracy, val 80, end to end from PDFs | 1.000 with the guardrail; Auditor alone 0.926 (7 false payments) | log.csv (infer-rd-test) |
 | Test decisions in `submission.csv` | 92 pay / 108 not_pay | `submission.csv` |
-| Full rerun from the PDFs (fresh OCR, uncached 70B, fresh 8B on GPU) | byte-identical to the v8 CSV; v10 differs from v8 only by the removed rule (1 field) | log.csv fresh-*, `docs/FINAL_AUDIT.md` |
+| Full rerun from the PDFs, twice (fresh OCR, uncached 70B, fresh 8B on GPU) | morning: byte-identical to the v8 CSV; final day on one 16-core PC: OCR text identical on 200/200, extraction identical on 199/200, val extraction 0.9990 and 8B val BA 0.926 reproduced | log.csv fresh-*, rerun-2 |
 
 ## 2. Architecture
 
@@ -110,9 +110,15 @@ Measured on 2026-12-05 unless marked *estimate*; token counts from the gateway's
 - **VRAM** (*estimate*, weights only): Auditor 8B in bf16 ~16 GB, one 24 GB GPU (its fine-tuning peaked at
   31.1 GB, measured); Reader 70B ~140 GB in bf16 (2-4 x 80 GB), ~70 GB in FP8, ~40 GB in 4-bit (accuracy to be
   re-measured). PP-OCRv5 mobile needs no GPU.
-- **1,000 invoices per hour:** measured above for both language-model steps (Reader ~5,300/h on the shared
-  gateway, Auditor ~1,600/h on one H200). CPU OCR is the limit (*estimate*): 2,000 scanned pages per hour need
-  ~7 machines with 4 vCPU, or the same models on one GPU. The OCR rerun did 600 invoices in 27 min on 24 x 8 vCPU jobs.
+- **1,000 invoices per hour:** measured for both language-model steps (Reader ~5,300/h on the shared
+  gateway, i.e. 0.7 s per invoice at 24 in parallel; Auditor ~1,600/h, 2.3 s per invoice batched on one H200).
+  CPU OCR is the limit: the fresh run of 2026-12-05 read the 200 test invoices in 107 min on one 16-core PC;
+  2,000 scanned pages per hour need ~7 machines with 4 vCPU or one GPU (*estimate*).
+- **Latency of one invoice, and the 4-second target:** the pay/hold decision is final after the 14 controls
+  (20 ms), so the critical path is OCR + Reader; the Auditor's reason can follow asynchronously. A digital PDF
+  takes 8.2 s (median) on the shared gateway. The path to 4 s, each step to be re-measured on the 400 labelled
+  invoices before adoption: a dedicated vLLM server (no queueing behind other teams), PP-OCRv5 on GPU, and
+  the Auditor's reason generated only for holds. We did not ship any of these untested.
 
 ### Models used (development and runtime)
 
@@ -127,6 +133,7 @@ Measured on 2026-12-05 unless marked *estimate*; token counts from the gateway's
 | *Experiments only:* Tesseract 5 (deu+fra+ita+eng) | system package | second-OCR witness (`scripts/tesseract_ocr.py`) | — | local |
 | *v1 baseline only:* EasyOCR 1.7.2 (`craft_mlt_25k`, `latin_g2`) | easyocr 1.7.2 | OCR of the v1 pipeline and the demo app | — | local |
 | Claude (Anthropic), via Claude Code | hosted assistant | coding assistant (docs/PIPELINE_NOTES.md) | never | development only |
+| ChatGPT (OpenAI) | hosted assistant | hackathon strategy and research before the event; no code, data or answers | never | development only |
 
 ## 3. Use of Apertus
 
@@ -222,8 +229,10 @@ v6 predates both rules; v10 keeps only `dated_at_place`, which was found and val
 - OCR misreads that no check digit can catch stay (val: one UID digit, 409 for 609).
 - The Auditor alone makes false payments (val 7 of 80, BA 0.926; final 2 of 80, BA 0.979; log.csv
   fresh-auditor); the guardrail removes them. Its decisions add no hold beyond the code controls.
-- The Reader on the gateway is slightly non-deterministic: the final uncached rerun changed one field of one
-  of 600 invoices (dev), none on test (log.csv fresh-reader). Answers are cached by request hash for replay.
+- The Reader on the gateway is slightly non-deterministic: the morning rerun changed one field of 600 invoices
+  (dev); the final-day rerun changed one test field (an order number taken as the invoice number where none is
+  printed, which flips that decision to pay). We did not add a rule for it: it would be tuned on a test invoice.
+  Answers are cached by request hash for replay.
 - Job dependencies are lower-bounded, not pinned (`torch`, `transformers`, `opencv`); the OCR rerun decoded one
   extra QR code on a dev invoice. The v1 baseline code (~2,575 lines in `src/invoice`, `src/webapp`) is not on
   the submitted path and is kept only for `make app` / `predict-v1` (`docs/FINAL_AUDIT.md`).
