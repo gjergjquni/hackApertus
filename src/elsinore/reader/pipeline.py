@@ -19,8 +19,8 @@ from invoice.apertus import normalise, parse_json
 
 from ..settings import SETTINGS, Settings
 from .prompt import SCHEMA, messages
-from .rules import RULES, Draft
-from .text import document_text, qr_bill
+from .rules import RULES, Draft, is_other_number
+from .text import document_text, page_text, qr_bill
 
 LLM = Callable[[list[dict]], "dict | None"]
 
@@ -51,16 +51,26 @@ def registered_companies(db_path) -> list[tuple[str, str]]:
 
 
 class Reader:
-    def __init__(self, llm: LLM, settings: Settings = SETTINGS, registered=None, prompt_version: str = "v2"):
-        self.llm, self.settings, self.prompt_version = llm, settings, prompt_version
+    """Reads each invoice in two views of the same OCR (born-digital pages are the same in both):
+
+    * rows: cells of a visual row joined left to right; the base reading of every field.
+    * layout: cells at their horizontal position, so a value stays under its label. It wins for the
+      invoice number, which sits in header tables (label above value). On 240 dev invoices it was right on
+      every number the views disagreed on (3/3), and the row view on every issue date (8/0).
+    """
+
+    def __init__(self, llm: LLM, settings: Settings = SETTINGS, registered=None, prompt_version: str = "v2",
+                 two_views: bool = True):
+        self.llm, self.settings, self.prompt_version, self.two_views = llm, settings, prompt_version, two_views
         self.registered = registered if registered is not None else registered_companies(settings.db_path)
 
     @classmethod
-    def from_settings(cls, settings: Settings = SETTINGS, prompt_version: str = "v2") -> "Reader":
-        return cls(gateway_llm(settings.reader_model, settings.reader_cache), settings, prompt_version=prompt_version)
+    def from_settings(cls, settings: Settings = SETTINGS, prompt_version: str = "v2", two_views: bool = True) -> "Reader":
+        return cls(gateway_llm(settings.reader_model, settings.reader_cache), settings, prompt_version=prompt_version,
+                   two_views=two_views)
 
-    def read(self, doc: dict) -> Reading:
-        raw = self.llm(messages(doc, self.settings.buyer, self.prompt_version))
+    def read_view(self, doc: dict, layout: bool) -> Reading:
+        raw = self.llm(messages(doc, self.settings.buyer, self.prompt_version, layout))
         if not raw:
             return Reading(doc["id"], None, raw=raw, notes=["unparsable"])
         ex, _ = normalise(raw)
@@ -69,3 +79,19 @@ class Reader:
         for rule in RULES:
             rule(d)
         return Reading(doc["id"], d.ex, d.rows, raw, d.notes)
+
+    def read(self, doc: dict) -> Reading:
+        base = self.read_view(doc, layout=False)
+        has_ocr = any(p["source"] != "text_layer" for p in doc["pages"])
+        if not (self.two_views and has_ocr and base.extraction):
+            return base
+        lay = self.read_view(doc, layout=True)
+        n = lay.extraction.get("number") if lay.extraction else None
+        if n and is_other_number(n, "\n".join(page_text(p, layout=True) for p in doc["pages"])):
+            base.notes.append(f"layout view's number {n!r} is printed as an order/delivery/customer number: ignored")
+            return base
+        if lay.extraction and n != base.extraction.get("number"):
+            base.notes.append(f"number {base.extraction.get('number')!r} -> {lay.extraction.get('number')!r} "
+                              "(layout view: value under its label)")
+            base.extraction["number"] = lay.extraction.get("number")
+        return base

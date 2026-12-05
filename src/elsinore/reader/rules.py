@@ -28,7 +28,7 @@ from ..settings import Buyer
 from .amounts import ROUNDED_VAT, SAME_AMOUNT, SUMS_CLOSE, is_printed, parse_amount, printed_amounts, vat_of
 from .identifiers import (IBAN_LENGTH, UID_FRAGMENT_RE, UID_RE, digits_in_text, format_uid, is_subsequence,
                           printed_ibans, printed_reference, printed_uids)
-from .lexicon import CURRENCY_MARKS, NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, TOTAL_LINE_RE, VAT_ON_BASE_RE
+from .lexicon import CURRENCY_MARKS, NUMBER_RE, OTHER_NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, TOTAL_LINE_RE, VAT_ON_BASE_RE
 
 # Similarity thresholds (difflib ratio) for "the same word, read differently".
 IBAN_SIMILAR = 0.80          # a printed IBAN replaces the read one only if it is this close
@@ -174,6 +174,14 @@ def number_after_label(d: Draft) -> None:
         v = vals.pop()
         d.ex["number"] = v
         d.note(f"number {v!r} printed after an invoice-number label")
+
+
+def is_other_number(n: str, layout_text: str) -> bool:
+    """n is printed right after an order, PO, delivery-note or customer label (and never after an
+    invoice-number label) in the layout text, where a label and the value beside it belong together."""
+    other = {m.group(1).strip(" .") for m in OTHER_NUMBER_RE.finditer(layout_text) if re.search(r"\d", m.group(1))}
+    labelled = {m.group(1).strip(" .") for m in NUMBER_RE.finditer(layout_text)}
+    return n in other and n not in labelled
 
 
 # ------------------------------------------------------------------ VAT and amounts

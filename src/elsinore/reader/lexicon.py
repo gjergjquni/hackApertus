@@ -31,6 +31,16 @@ NUMBER_LABELS = (
     r"Invoice\s+(?:No\.?|Number|Nr\.?|#)",                                               # en
 )
 
+# Labels of OTHER numbers an invoice prints, which are never the invoice number.
+OTHER_NUMBER_LABELS = (
+    r"PO(?:\s+number|\s+no\.?|\s*#)?", r"(?:your\s+)?order(?:\s+no\.?|\s+number)?", r"delivery\s+(?:note|no\.?)",
+    r"client\s+id", r"customer\s+(?:no\.?|number|id)",                                           # en
+    r"Bestell(?:ung|-?Nr\.?|nummer)", r"Auftrags?-?(?:Nr\.?|nummer)?", r"Lieferschein(?:-?Nr\.?)?",
+    r"Kunden-?(?:Nr\.?|nummer)",                                                                # de
+    r"(?:N[°o]\s+de\s+)?commande", r"BL\s*n[°o*]?", r"N[°o]\s+client",                          # fr
+    r"(?:N\.\s+)?ordine", r"DDT", r"(?:codice\s+)?cliente",                                     # it
+)
+
 # Labels of the gross amount to pay ("total").
 TOTAL_LABELS = (
     r"total", r"totale", r"gesamt", r"betrag", r"summe", r"endbetrag", r"zu\s+zahlen",   # en/de/it
@@ -60,6 +70,7 @@ NUMBER_RE = re.compile(r"(?i)(?:" + _alt(NUMBER_LABELS) + r")\s*:?[ \t]+([A-Z]{0
 VAT_ON_BASE_RE = re.compile(
     r"(?i)\b(?:" + _alt(VAT_WORDS) + r")[^\d\n]{0,12}\d{1,2}(?:[.,]\d{1,2})?\s*%[^\d\n]{0,4}"
     r"\b(?:" + _alt(BASE_PREPOSITIONS) + r")\b\s*(?:" + _alt(CURRENCY_TOKENS) + r")?\s*" + AMOUNT)
+OTHER_NUMBER_RE = re.compile(r"(?i)\b(?:" + _alt(OTHER_NUMBER_LABELS) + r")[ \t]*:?[ \t]*([A-Z0-9][\w/\-.]*)")
 TOTAL_LINE_RE = re.compile(r"(?i)" + _alt(TOTAL_LABELS))
 TERM_RE = re.compile(r"(\d{1,3})\s*(?:" + _alt(DAY_WORDS) + r")", re.I)
 RATE_RE = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?)\s?%")

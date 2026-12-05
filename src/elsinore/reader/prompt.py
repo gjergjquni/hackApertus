@@ -103,10 +103,10 @@ def qr_summary(q: dict | None) -> str:
     ])
 
 
-def messages(doc: dict, buyer: Buyer, version: str = "v2") -> list[dict]:
+def messages(doc: dict, buyer: Buyer, version: str = "v2", layout: bool = False) -> list[dict]:
     q = qr_bill(doc)
     body = "\n\n".join(
-        f"===== page {p['page']} ({'PDF text' if p['source'] == 'text_layer' else 'OCR'}) =====\n{page_text(p)}"
+        f"===== page {p['page']} ({'PDF text' if p['source'] == 'text_layer' else 'OCR'}) =====\n{page_text(p, layout)}"
         for p in doc["pages"])
     user = f"Swiss QR-bill payload (decoded from the QR code):\n{qr_summary(q)}\n\nInvoice text:\n{body[:MAX_TEXT_CHARS]}"
     return [{"role": "system", "content": PROMPTS[version](buyer)}, {"role": "user", "content": user}]

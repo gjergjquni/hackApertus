@@ -101,6 +101,13 @@ def test_number_after_label_in_each_language():
         assert d.ex["number"] is not None, text
 
 
+def test_order_number_is_not_the_invoice_number():
+    layout = "   PO NUMBER          PO-474219            Elsinore Research AG\n   Invoice\n   Your order   ORD-113717"
+    assert R.is_other_number("PO-474219", layout) and R.is_other_number("ORD-113717", layout)
+    assert not R.is_other_number("2025-0001", "Rechnung Nr. 2025-0001\nAuftrag 2025-0001")
+    assert not R.is_other_number("0021/2025", "Faktura-Nr.   Kundennummer   Auftrags-Nr.\n0021/2025")
+
+
 # ------------------------------------------------------------------ amounts
 def test_total_printed_nowhere_becomes_null():
     d = draft("Total CHF 1'751.22", blank(total=1715.22))
@@ -169,7 +176,7 @@ def test_reader_end_to_end_with_fake_model(tmp_path):
     answer = {**blank(total=108.10, subtotal=100.0), "issuer": {**blank()["issuer"], "uid": "CHE-116.281.710"},
               "payment": {"iban": "CH93 0076 2011 6238 5295 7", "reference": RF},
               "vat_amount": 8.1, "vat_rate": 8.1, "vat_rows": []}
-    reader = Reader(llm=lambda msgs: copy.deepcopy(answer), settings=Settings(root=tmp_path), registered=[])
+    reader = Reader(llm=lambda msgs: copy.deepcopy(answer), settings=Settings(root=tmp_path), registered=[], two_views=False)
     r = reader.read(doc)
     assert r.extraction["payment"] == {"iban": IBAN, "reference": RF}
     assert r.extraction["issuer"]["uid"] == "CHE-116.281.710"
@@ -183,3 +190,23 @@ def test_prompt_names_the_configured_buyer():
     doc = {"id": "x", "pages": [{"page": 1, "source": "text_layer", "text_layer": "", "qr": []}]}
     system = messages(doc, other)[0]["content"]
     assert "Acme Holding AG" in system and "CHE-111.222.333" in system and "Elsinore" not in system
+
+
+def test_layout_view_keeps_values_under_labels():
+    from elsinore.reader.text import layout_from_lines
+    lines = [["NUMÉRO DE FACTURE", 1, [100, 100, 500, 130]], ["ÉCHÉANCE", 1, [900, 100, 1100, 130]],
+             ["2024-0013", 1, [100, 150, 300, 180]], ["29.09.2024", 1, [900, 150, 1100, 180]]]
+    top, below = layout_from_lines(lines)
+    assert top.index("ÉCHÉANCE") == below.index("29.09.2024")
+
+
+def test_number_comes_from_the_layout_view(tmp_path):
+    lines = [["Rechnung", 1, [0, 0, 100, 20]], ["Nr. 7", 1, [2000, 0, 2100, 20]]]
+    doc = {"id": "d", "pages": [{"page": 1, "source": "ocr", "qr": [], "lines": lines}]}
+
+    def llm(msgs):  # answers differently per view: rows view joins the cells with ROW_GAP
+        row_view = "Rechnung   Nr. 7" in msgs[1]["content"]
+        return {**blank(number="LOGO" if row_view else "7"), "vat_rows": [], "vat_amount": None, "vat_rate": None}
+
+    r = Reader(llm=llm, settings=Settings(root=tmp_path), registered=[]).read(doc)
+    assert r.extraction["number"] == "7" and any("layout view" in n for n in r.notes)

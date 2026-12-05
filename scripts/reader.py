@@ -41,11 +41,12 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--prompt", default="v2")
+    ap.add_argument("--one-view", action="store_true", help="row view only (no layout view for the invoice number)")
     a = ap.parse_args()
 
     docs = load_documents(a.ocr)
     ids = select_ids(docs, a.split, a.ids)[: a.limit]
-    reader = Reader.from_settings(prompt_version=a.prompt)
+    reader = Reader.from_settings(prompt_version=a.prompt, two_views=not a.one_view)
 
     def read(i: str) -> Reading:
         try:
