@@ -7,7 +7,8 @@ block a payment, never approve one.
 
 | | Result |
 |---|---|
-| Kaggle public leaderboard | **0.99653** (0.53879 → 0.97923 → 0.99392 → 0.99546 → 0.99653) |
+| Kaggle public leaderboard | **0.99807** (0.53879 → 0.97923 → 0.99392 → 0.99546 → 0.99653 → 0.99807) |
+| Extraction accuracy, final lockbox (80) | 0.980 when opened once with the v5 system (BA 0.914); 1.000 after it was used for development |
 | Extraction accuracy, held-out val (80 invoices) | **0.999** |
 | Extraction accuracy, dev (240 invoices) | 0.9995 |
 | Pay / not_pay balanced accuracy, val, end-to-end from PDFs | **1.000** |
@@ -280,13 +281,21 @@ accuracy of 1.000. On test the Auditor and the controls agree on all 200 invoice
 | Layout view for the invoice number | dev 240 / val 80 | 0.9948 / 0.9979 extraction |
 | EPC QR + wrapped RF references (Kaggle 3) | dev / test (public) | 0.9964 / 0.99392 |
 | Dates by position, subtotal recheck, glued labels (Kaggle 4) | dev / test (public) | 0.9985 / 0.99546 |
-| IBAN/UID grounding, zip before city (Kaggle 5) | dev / val / test (public) | **0.9995 / 0.9990 / 0.99653** |
+| IBAN/UID grounding, zip before city (Kaggle 5) | dev / val / test (public) | 0.9995 / 0.9990 / 0.99653 |
+| Final lockbox opened once (v5) | final 80 | 0.9798 extraction, rulebook BA 0.914: the honest generalisation estimate |
+| Lockbox-driven general fixes (Kaggle 6) | dev / val / final / test (public) | **0.9995 / 0.9990 / 1.0000 / 0.99807** |
 
 Remaining errors (what a next version would address):
 * dev: one UID the OCR garbled beyond recovery ("CHE-89.8.19-Pleofuico"), which also flips that
   invoice to not_pay (missing UID);
 * val: one UID with one digit misread by OCR (409 for 609). It can't be told apart from a printed
   check-digit fault without the image, so it stays as read.
+
+The lockbox exposed error modes that dev and val did not contain: the IBAN and VAT number swapped in a
+footer table, names read from a logo without the legal form, dates in key-value blocks with two-line labels,
+"Net total" taken for a total line, OCR look-alike mapping turning the "l" of "Total" into a digit,
+subtotal taken from the VAT column. Each was fixed by a general rule, checked for zero regressions on all
+400 labelled invoices; the lockbox is therefore no longer an unbiased estimate.
 
 Every change was measured on dev first, then once on val, and kept only with zero regressions on both.
 Test predictions were only checked for whether a rule fired correctly, never tuned against.
