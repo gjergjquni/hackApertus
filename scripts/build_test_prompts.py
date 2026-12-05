@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 from elsinore.casefile import build_case_file  # noqa: E402
+from elsinore.settings import SETTINGS  # noqa: E402
 from elsinore.counterfactuals import STANDARD_RATES, vat_rows_for  # noqa: E402
 from elsinore.evidence import evidence_lines  # noqa: E402
 from elsinore.tools import CompanyRecords, VatRow  # noqa: E402
@@ -38,7 +39,7 @@ def num(v):
 
 
 def main() -> int:
-    db = CompanyRecords(str(ROOT / "data/elsinore.sqlite"))
+    db = CompanyRecords(str(SETTINGS.db_path))
     test_ids = [r["id"] for r in csv.DictReader(open(ROOT / "data/submission.csv", newline=""))]
     out_csv = ROOT / "out/reader_predictions_test.csv"
     out_dir = ROOT / "data/sft_test"

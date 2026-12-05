@@ -13,12 +13,13 @@ import json
 import re
 
 from .reference_policy import HARD_VETO, reference_findings
+from .settings import BUYER
 
 CHECKS = {
     "q1_complete": "Does the invoice print an invoice number, a total, an IBAN and the ISSUER's own UID? "
-    "Elsinore's own UID CHE-030.006.295 does not count as the issuer's.",
+    f"{BUYER.short_name}'s own UID {BUYER.uid} does not count as the issuer's.",
     "q2_identifiers_valid": "Do the printed IBAN and UID pass their check digits?",
-    "q3_known_vendor": "Is the issuer's UID in Elsinore's vendor list? A slightly different spelling of the "
+    "q3_known_vendor": f"Is the issuer's UID in {BUYER.short_name}'s vendor list? A slightly different spelling of the "
     "company name is a typo, not a different vendor, when the UID matches.",
     "q4_not_blacklisted": "Is the issuer free of blacklist hits on name, UID and IBAN?",
     "q5_bank_details_trusted": "Is the IBAN consistent with the vendor's records: equal to the registered IBAN "
@@ -31,7 +32,7 @@ CHECKS = {
 }
 
 POLICY_INTRO = (
-    "You are the accounts-payable auditor of Elsinore Research AG in Basel. You decide whether an incoming "
+    f"You are the accounts-payable auditor of {BUYER.name} in {BUYER.city}. You decide whether an incoming "
     "vendor invoice may be paid automatically or must be held for inspection. You receive a case file of "
     "verified facts: what the invoice prints, check-digit results, the vendor master record, blacklist hits, "
     "the vendor's payment history and exact sums computed by software. Trust the computed facts; never redo "

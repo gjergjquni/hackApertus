@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from elsinore.casefile import build_case_file  # noqa: E402
+from elsinore.settings import SETTINGS  # noqa: E402
 from elsinore.evidence import evidence_lines  # noqa: E402
 from elsinore.tools import CompanyRecords, VatRow  # noqa: E402
 from elsinore.traces import messages  # noqa: E402
@@ -34,7 +35,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--labels", action="store_true")
     a = ap.parse_args()
-    db = CompanyRecords(str(ROOT / "data/elsinore.sqlite"))
+    db = CompanyRecords(str(SETTINGS.db_path))
     gold = {r["id"]: r["disposition"] for r in csv.DictReader(open(ROOT / "data/train.csv"))} if a.labels else {}
     out = ROOT / a.out
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -14,7 +14,9 @@ from decimal import ROUND_HALF_UP, Decimal
 from difflib import SequenceMatcher
 from functools import cached_property
 
-ELSINORE_UID = "CHE-030.006.295"  # the customer's own UID, printed on most invoices
+from .settings import BUYER  # noqa: E402
+
+ELSINORE_UID = BUYER.uid  # the buyer's own UID, printed on most invoices as the customer's
 
 
 # ---------------------------------------------------------------- normalization
