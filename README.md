@@ -1,3 +1,5 @@
+> **System overview:** see [`docs/SYSTEM.md`](docs/SYSTEM.md): architecture, models, data, rules, measurements, how to run.
+
 # Hack Apertus Basel — Challenge Partner: Artificialy
 
 `team name`
