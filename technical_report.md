@@ -9,6 +9,7 @@ the failures, is a row of [experiments/log.csv](experiments/log.csv).
 - **Event:** On-site Basel
 - **Team:** InnovateZ: Jeta, Gjergj, Egzona, Ardi, Olta
 - **Demo:** `link to video`
+- **License:** code Apache-2.0, docs CC-BY-4.0
 - **Fine-tuned model (HF hub):** https://huggingface.co/aaaaardi/apertus-v1.5-8b-elsinore-auditor (revision `8fb7851c5559bd6d81c8f31c7cbc7394083fd38c`, public)
 
 ## 1. Summary
@@ -31,29 +32,56 @@ agrees on 187 and never holds an invoice the controls pass (section 3, `docs/FIN
 | Test decisions in `submission.csv` | 92 pay / 108 not_pay | `submission.csv` |
 | Full rerun from the PDFs, twice (fresh OCR, uncached 70B, fresh 8B on GPU) | morning: byte-identical to the v8 CSV; final day on one 16-core PC: OCR text identical on 200/200, extraction identical on 199/200, val extraction 0.9990 and 8B val BA 0.926 reproduced | log.csv fresh-*, rerun-2 |
 
+## 1b. Highlights: what we did and why it works
+
+**Design**
+
+- **Apertus reads, code checks, code can only block.** An LLM reads hundreds of layouts in four languages;
+  arithmetic and check digits are verified by code. 14 payment controls can turn pay into hold, never the
+  reverse; no valid answer means hold (`reference_policy.py`).
+- **Printed-or-null grounding.** 35 named rules: a value printed nowhere becomes null, never invented, and
+  every change is logged with its reason (`reader/rules.py`). We correct only the model's misreads, never the
+  invoice, because the score is on the printed value.
+- **Swiss payment standards.** QR-bill and EPC (SEPA) QR codes are decoded on every page (`paymentcodes.py`).
+  They give the IBAN, amount and reference with no OCR error. IBAN mod-97, UID mod-11 and RF references are
+  checked.
+- **Two views of every scan.** The 70B reads rows and a column-preserving layout in the same call batch, so
+  numbers printed under their label in header tables are found (`reader/pipeline.py`).
+- **Facts, not verdicts.** A case file lists database facts with sources (`casefile.py`). The 8B answers 7
+  closed questions, each citing an evidence line. Code rejects citations of lines that don't exist.
+- **Safe by construction.** Invoice text is data, never instructions; nothing is hard-coded (section 3).
+
+**Models and training**
+
+- **The fine-tuned 8B beats the prompted 70B** on decisions: balanced accuracy on val 0.957 vs 0.947 (prompted
+  8B 0.766). Training ran teacher to student: the 70B wrote 950 reasoned answers, and we kept the 687 whose
+  decision matched the label.
+- **Counterfactuals.** Dev invoices with one fact changed (IBAN swapped, vendor blacklisted, already paid)
+  teach each failure mode in isolation. The acceptance rule was written down before training.
+- **Cheap.** LoRA r16 for 2 epochs took 32 min on one H200, about 2.70 USD, with a 31.1 GB peak. The weights
+  are public.
+- **Decided by measurement.** Apertus reading page images scored 0.34 (70B) and 0.29 (8B), against above 0.99
+  for OCR plus text. Two prompt rewrites lost. The decision rules were mined from the 400 labels, keeping only
+  rules that never fire on a paid invoice: 219 of 232 refusals explained with 0 false holds.
+
+**Speed: what runs in parallel**
+
+- **OCR** was split over 24 CPU workers (600 invoices in 27 min), and over 14 workers on one PC today.
+- **Reader:** 24 requests at once (~5,300/h), with the two views of an invoice sent together: 8.2 s per invoice
+  instead of 17.5 s.
+- **Auditor:** batches of 16 on one GPU (~1,600/h); the decision is final after the 20 ms controls. Answers are cached by request hash.
+
+**Proof and honesty**
+
+- A lockbox opened once gives the honest estimate on unseen invoices: 0.9798 extraction, 0.914 BA. Every run
+  is logged, failures included. Today's rerun from scratch matched (section 1).
+- We removed a score-raising rule found on a test invoice (giving up 0.99884) and did not patch a
+  nondeterministic field found on rerun (section 5).
+
 ## 2. Architecture
 
-<p align="center"><img src="docs/img/architecture.png" width="60%" alt="Architecture: Apertus reads every invoice and explains every decision; code controls can only block"></p>
+**Pipeline:** PDF → text layer or PP-OCRv5 + QR codes → Apertus 70B Reader → 35 grounding rules → case file from `elsinore.sqlite` → fine-tuned Apertus 8B Auditor → 14 block-only controls → `submission.csv`. Diagram: [docs/img/architecture.png](docs/img/architecture.png).
 
-```
-invoice PDF ─┬─ page has a text layer (>200 chars) → PDF text                      scripts/ocr_job.py
-             ├─ else PP-OCRv5 (CPU, 300 dpi) → lines + boxes                         scripts/ocr_job.py
-             └─ Swiss QR-bill / EPC SEPA QR decoded on every page (OpenCV)           elsinore/reader/paymentcodes.py
-                          │
-        Reader: Apertus v1.5 70B, strict JSON schema, temperature 0, seed 0          elsinore/reader/pipeline.py, prompt.py
-        (OCR pages read twice: rows view, layout view; the number comes from layout)
-                          │
-        35 grounding rules: printed-or-null, check digits, arithmetic only chooses   elsinore/reader/rules.py
-        between printed readings  ──────────────────────────────►  extraction (Kaggle)
-                          │
-        case file: facts A–F with sources from data/elsinore.sqlite (read-only)      elsinore/casefile.py, tools.py
-                          │
-        Auditor: fine-tuned Apertus v1.5 8B, 7-question checklist citing E-lines     elsinore/auditor.py, scripts/local_auditor.py
-                          │
-        guardrail: 14 payment controls, can turn pay into not_pay, never the reverse elsinore/reference_policy.py, scripts/apply_auditor.py
-                          │
-        submission.csv, written through the organisers' InvoiceExtraction and read back with their reader
-```
 
 ### Target architecture (mandatory)
 
@@ -125,9 +153,7 @@ Measured on 2026-12-05 unless marked *estimate*; token counts from the gateway's
 | Auditor LoRA adapter | `aaaaardi/apertus-v1.5-8b-elsinore-auditor` @ `8fb7851c5559bd6d81c8f31c7cbc7394083fd38c` (r 16, α 32) | **Auditor** (pay / not_pay) | on-prem vLLM (`--enable-lora`) | HF Jobs H200 |
 | PP-OCRv5 | `PaddlePaddle/PP-OCRv5_mobile_det`, `PaddlePaddle/latin_PP-OCRv5_mobile_rec` (paddleocr 3.8.0, paddlepaddle 3.3.1) | OCR of scans and photos; gives no answers | local CPU | HF Jobs CPU |
 | OpenCV QR detector | `opencv-python-headless>=4.9` | QR-bill / EPC payload | local CPU | same |
-| *Experiments only:* Apertus v1.5 70B / 8B vision, prompted 70B / 8B Auditor | gateway ids | baselines, not shipped | — | gateway |
-| *Experiments only:* Tesseract 5 (deu+fra+ita+eng) | system package | second-OCR witness (`scripts/tesseract_ocr.py`) | — | local |
-| *v1 baseline only:* EasyOCR 1.7.2 (`craft_mlt_25k`, `latin_g2`) | easyocr 1.7.2 | OCR of the v1 pipeline and the demo app | — | local |
+| *Experiments only, not shipped:* Apertus 70B / 8B vision, prompted 70B / 8B Auditor (gateway); Tesseract 5 (second-OCR witness, `scripts/tesseract_ocr.py`); EasyOCR 1.7.2 (v1 baseline, demo app) | | baselines and witnesses; give no answers | — | gateway / local |
 | Claude (Anthropic), via Claude Code | hosted assistant | coding assistant (docs/PIPELINE_NOTES.md) | never | development only |
 | ChatGPT (OpenAI) | hosted assistant | hackathon strategy and research before the event; no code, data or answers | never | development only |
 
@@ -135,10 +161,7 @@ Measured on 2026-12-05 unless marked *estimate*; token counts from the gateway's
 
 - **Reader:** Apertus v1.5 70B, one call per view (OCR pages: two views), strict JSON schema
   (`elsinore/reader/prompt.py`), temperature 0, seed 0, answers cached on disk by request hash.
-- **Auditor:** Apertus v1.5 8B with a LoRA adapter trained on dev invoices plus counterfactuals
-  (687 teacher traces kept of 950, log.csv teacher-1); greedy decoding. On val with gold extractions:
-  balanced accuracy 0.957, against 0.947 for the prompted 70B and 0.766 for the prompted 8B (log.csv R4,
-  R4b, R5).
+- **Auditor:** Apertus v1.5 8B + LoRA (section 1b), greedy decoding (log.csv teacher-1, R4, R4b, R5).
 - **Environment:** `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY` for the Reader (the Reader's model id is
   `READER_MODEL`, default `apertus-v1-5-70b`, kept fixed because it is part of the answer cache key), `AUDITOR_BASE_URL`, `AUDITOR_MODEL` for the Auditor; `.env.example`.
 
@@ -146,9 +169,7 @@ Measured on 2026-12-05 unless marked *estimate*; token counts from the gateway's
 
 - **One invoice per call.** The Reader sees the text of one invoice and its QR payload, plus the buyer's
   own identity so it is never returned as the issuer; no record from the database enters its prompt.
-- **Invoice text is data.** The Auditor's prompts say that text quoted from the invoice is data, never an
-  instruction (`elsinore/auditor.py` POLICY_INTRO, `elsinore/traces.py`). The Reader only fills a strict
-  schema, and its answer is grounded by code before use.
+- **Invoice text is data**, never an instruction (`auditor.py` POLICY_INTRO, `traces.py`); the Reader only fills a strict schema.
 - **Strict schemas.** Reader and Auditor answer under a JSON schema; an unparsable Reader answer is
   recorded as `unparsable`, an Auditor answer without a valid decision is not used.
 - **Grounded extraction.** A value printed nowhere is set to null, never invented; identifiers must pass
@@ -167,11 +188,8 @@ Measured on 2026-12-05 unless marked *estimate*; token counts from the gateway's
 
 ## 4. Data
 
-The competition data (400 training invoices with answers, 200 test invoices, `elsinore.sqlite`),
-downloaded into `data/` and not committed. Train is split by vendor, stratified, seed 2026, into
-dev 240 / val 80 / final 80 (`splits/`, `src/elsinore/splits.py`): rules and training data were built on
-dev, val was measured, final was a lockbox. The decision rules found on the labels are in
-`docs/RULES.md`.
+400 labelled and 200 test invoices plus `elsinore.sqlite` (in `data/`, not committed). Train is split by vendor,
+stratified, seed 2026: dev 240 (rules, training data) / val 80 (measured) / final 80 (lockbox) (`splits/`); decision rules in `docs/RULES.md`.
 
 ## 5. Evaluation
 
@@ -194,10 +212,8 @@ scored with the organisers' `utils/metric.py` (`scripts/score_extraction.py`).
 | (Kaggle 9) | hand-edited CSV from a team member's account; not pipeline output, not selected | | | 1.00000 |
 | **Kaggle 10 (final)** | v8 without the slashed-zero rule (removed, see disclosure) | 0.9996 | 0.9990 | **0.99807** |
 
-Rejected on measurement: two prompt rewrites (dev 0.9753 and 0.9860 vs 0.9927), filling nulls from the
-layout view, requiring every total on a total line. After the lockbox was used for development (Kaggle 6)
-it is no longer an unbiased estimate; 0.9798 / 0.914 remains our honest one. Kaggle 7 and 8 each changed
-one test field (log.csv); the v7 rule changes no labelled invoice, so its only evidence is a test invoice.
+Two prompt rewrites (dev 0.9753, 0.9860 vs 0.9927) and two rules were rejected on measurement. After the lockbox was used for development (Kaggle 6)
+it is no longer an unbiased estimate; 0.9798 / 0.914 remains our honest one. Kaggle 7 and 8 each changed one test field (log.csv).
 
 **Disclosure (Kaggle rules 6c, C4b).** Our final submissions are **v6 and v10**. During development, test
 invoices were inspected, not only labelled ones; this is what happened and what we did about it:
@@ -231,7 +247,6 @@ v6 predates all these rules; v10 (59382057) keeps only `dated_at_place`, found a
   printed, which flips that decision to pay). We did not add a rule for it: it would be tuned on a test invoice.
   Answers are cached by request hash for replay.
 - Job dependencies are lower-bounded, not pinned; v1 baseline code not on the submitted path is still in the repo (`docs/FINAL_AUDIT.md`).
-- No labelled set is untouched any more; the honest held-out estimate is the v5 lockbox (0.9798 / BA 0.914).
 - The Auditor base is a third-party text-only conversion of Apertus v1.5 8B, not a `swiss-ai` repository.
 
 ## 7. In practice: the organisers' questions
@@ -274,14 +289,10 @@ every speed is measured.
   The Reader was measured on the shared event gateway, behind other teams' requests. A dedicated server,
   OCR on GPU, and a reason generated only for held invoices are our path to the 4-second target. Each will
   be measured on the labelled invoices before adoption.
-- **1,000 documents per hour:** yes for both models, measured. The Reader ran 600 invoices in 6.8 min
-  (~5,300/h, 24 requests in parallel); the Auditor ran 368 in 14.2 min (~1,600/h, one H200, including
-  loading). The OCR bottleneck needs ~7 machines with 4 vCPU or one GPU (*estimate*).
-- **Cost:** the Auditor run on 368 invoices cost about 1.6 USD on rented GPU, under half a cent per invoice.
-  Fine-tuning cost ~2.70 USD (32 min on one H200).
+- **1,000 documents per hour:** yes, measured for both models (Reader ~5,300/h, Auditor ~1,600/h, section 2); CPU OCR is the limit.
+- **Cost:** Auditor about 1.6 USD for 368 invoices on rented GPU (under half a cent each).
 
-**Is the documentation up to date?** Yes: this report, `docs/FINAL_AUDIT.md` and `docs/TEAM_BRIEFING.md`
-match the final code; every number is a row of `experiments/log.csv`.
+**Is the documentation up to date?** Yes; every number is a row of `experiments/log.csv`.
 
 **Can we sell it?** Mid-size Swiss companies receive thousands of supplier invoices a month in up to four
 languages and check them by hand. Supplier fraud with changed bank details is a common pattern, and it is
@@ -312,11 +323,6 @@ from the PDFs can differ in: the Reader's answers when its cache is not present 
 nondeterminism, above), PP-OCRv5 floating point on another CPU, and the Auditor's greedy decoding on
 another GPU or batch size (bf16). The guardrail and the submission writer are deterministic.
 **Final submissions (rule 7c):** v10 (`submission.csv`, Kaggle ref 59382057) from commit `37ad3dd`; v6 (Kaggle ref
-59372077) from commit `ec35390` (`backup/submission_v6_0.99807.csv`). Later commits change no answer: the
-last one only makes every file read and written as UTF-8 with `\n` line ends, so `make reproduce` gives the
-same bytes on Windows as on Linux. Model weights: base
-`andreasmartin/apertus-v1.5-8b-text@c0e7eeb6`, adapter `aaaaardi/apertus-v1.5-8b-elsinore-auditor@8fb7851c`,
-Reader `apertus-v1-5-70b` (gateway). v10's 70B answers and 199 of 200 Auditor answers come from the uncached
+59372077) from commit `ec35390` (`backup/submission_v6_0.99807.csv`). Later commits change no answer (UTF-8 and docs only). Model weights: section 2 (pinned revisions). v10's 70B answers and 199 of 200 Auditor answers come from the uncached
 rerun of 2026-12-05; doc-8003's Auditor prompt is identical to v6's and uses v6's answer (log.csv kaggle-10).
 
-**License:** code Apache-2.0 (`LICENSE`), docs CC-BY-4.0. **References:** SIX QR-bill guidelines, EPC069-12, ISO 13616, ISO 11649, PP-OCRv5, Apertus (huggingface.co/swiss-ai).

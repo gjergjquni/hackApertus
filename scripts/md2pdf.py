@@ -2,7 +2,7 @@
 import sys, subprocess, pathlib, markdown
 src, out = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
 body = markdown.markdown(src.read_text(encoding="utf-8"), extensions=["tables", "fenced_code", "sane_lists"])
-css = """@page{size:A4;margin:14mm 15mm}
+css = """@page{size:A4;margin:11mm 13mm}
 body{font-family:Helvetica,Arial,sans-serif;font-size:9.6pt;line-height:1.38;color:#1c2430}
 h1{font-size:17pt;margin:0 0 6px} h2{font-size:12.5pt;margin:14px 0 5px;border-bottom:1px solid #d5dae1;padding-bottom:2px}
 h3{font-size:10.5pt;margin:10px 0 4px} p,li{margin:3px 0} ul{padding-left:18px;margin:3px 0}
