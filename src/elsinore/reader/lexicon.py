@@ -107,4 +107,4 @@ DUE_DATE_LABELS = (
 )
 
 # Legal forms OCR misreads by an accent ("Särl" for the Swiss "Sàrl"): misread -> as printed (case-sensitive).
-LEGAL_FORM_MISREADS = {r"\bS[äáâ]rl\b": "Sàrl", r"\bS[äáâ]RL\b": "SÀRL"}
+LEGAL_FORM_MISREADS = {r"\bS[äáâå]rl\b": "Sàrl", r"\bS[ÄÁÂÅ]RL\b": "SÀRL"}
