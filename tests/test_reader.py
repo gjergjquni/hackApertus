@@ -301,3 +301,19 @@ def test_zip_printed_before_the_city():
     d = draft("EM   2163 Luxemburg   Internet www.engineering-muller.com", ex)
     R.zip_before_city(d)
     assert d.ex["issuer"]["address"]["zip"] == "2163"
+
+
+def test_iban_read_as_a_vat_number_is_replaced_by_the_printed_iban():
+    ex = blank()
+    ex["payment"]["iban"] = "IT17400050914"
+    d = draft("E-mail   IT37H9320287526839284227463   CHE-130.686.112 IVA   IT17400050914", ex)
+    R.the_printed_iban(d)
+    assert d.ex["payment"]["iban"] == "IT37H9320287526839284227463"
+
+
+def test_name_completed_with_its_printed_legal_form():
+    ex = blank()
+    ex["issuer"]["name"] = "Telecom Bianchi"
+    d = draft("Telecom Bianchi\nTelecom Bianchi S.p.A.   Tel. +39 02 97728094", ex)
+    R.name_with_legal_form(d)
+    assert d.ex["issuer"]["name"] == "Telecom Bianchi S.p.A."

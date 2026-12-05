@@ -28,7 +28,7 @@ from ..settings import Buyer
 from .amounts import ROUNDED_VAT, SAME_AMOUNT, SUMS_CLOSE, is_printed, parse_amount, printed_amounts, vat_of
 from .identifiers import (IBAN_LENGTH, UID_FRAGMENT_RE, UID_RE, digits_in_text, format_uid, is_subsequence,
                           iban_printed, printed_ibans, printed_reference, printed_uids)
-from .lexicon import CURRENCY_MARKS, LEGAL_FORM_MISREADS, NUMBER_RE, OTHER_NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, TOTAL_LINE_RE, VAT_ON_BASE_RE
+from .lexicon import CURRENCY_MARKS, LEGAL_FORM_MISREADS, LEGAL_FORM_RE, NUMBER_RE, OTHER_NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, TOTAL_LINE_RE, VAT_ON_BASE_RE
 
 # Similarity thresholds (difflib ratio) for "the same word, read differently".
 IBAN_SIMILAR = 0.80          # a printed IBAN replaces the read one only if it is this close
@@ -134,6 +134,20 @@ def printed_iban(d: Draft) -> None:
     if best and difflib.SequenceMatcher(None, best, iban).ratio() >= IBAN_SIMILAR:
         d.note(f"iban {iban} -> {best} (printed, check digits valid)")
         d.ex["payment"]["iban"] = best
+
+
+def the_printed_iban(d: Draft) -> None:
+    """The model returned no IBAN, or something that is no IBAN of its country (a VAT number, a cut
+    string: wrong length), while exactly one valid IBAN is printed: that one. A wrong-length reading
+    cannot be a misprinted IBAN, so nothing printed as a fault is replaced."""
+    iban = d.ex["payment"]["iban"]
+    if iban and IBAN_LENGTH.get(iban[:2]) == len(iban):
+        return
+    found = set(printed_ibans(d.text))
+    if len(found) == 1:
+        new = found.pop()
+        d.note(f"iban {iban} -> {new} (the one valid IBAN printed)")
+        d.ex["payment"]["iban"] = new
 
 
 def iban_grounded(d: Draft) -> None:
@@ -378,6 +392,19 @@ def printed_currency(d: Draft) -> None:
 
 
 # ------------------------------------------------------------------ dates and address
+def name_with_legal_form(d: Draft) -> None:
+    """The name read lacks its legal form (a logo prints "Telecom Bianchi", the letterhead "Telecom
+    Bianchi S.p.A."): the name as printed with its legal form, if exactly one such is printed."""
+    name = d.ex["issuer"].get("name")
+    if not name or LEGAL_FORM_RE.search(name):
+        return
+    found = {m.group(0) for m in re.finditer(re.escape(name) + r",?[ \t]+" + LEGAL_FORM_RE.pattern, d.text)}
+    if len(found) == 1:
+        new = found.pop()
+        d.note(f"issuer name {name!r} -> {new!r} (printed with its legal form)")
+        d.ex["issuer"]["name"] = new
+
+
 def legal_form(d: Draft) -> None:
     """A legal form misread by one accent ("Ruchet Precision Särl") is written as the form is printed."""
     name = d.ex["issuer"].get("name")
@@ -468,8 +495,8 @@ def city_as_printed(d: Draft) -> None:
 RULES = (
     iban_from_qr, structured_reference, swiss_uid, currency_from_qr,       # identifiers vs QR payload
     vat_summary, subtotal_from_bases, skipped_vat_base,                    # VAT rows and net amount
-    date_under_label, date_order, printed_iban, iban_grounded, due_from_term, house_number,
+    date_under_label, date_order, printed_iban, the_printed_iban, iban_grounded, due_from_term, house_number,
     labelled_subtotal, vat_column_slip, printed_total, total_not_the_subtotal,   # amounts as printed
     reconciled_vat, completed_uid, reference_in_text, number_after_label, glued_number_label,
-    printed_currency, zip_before_city, city_as_printed, legal_form,
+    printed_currency, zip_before_city, city_as_printed, legal_form, name_with_legal_form,
 )

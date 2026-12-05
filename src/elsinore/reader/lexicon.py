@@ -108,3 +108,12 @@ DUE_DATE_LABELS = (
 
 # Legal forms OCR misreads by an accent ("Särl" for the Swiss "Sàrl"): misread -> as printed (case-sensitive).
 LEGAL_FORM_MISREADS = {r"\bS[äáâå]rl\b": "Sàrl", r"\bS[ÄÁÂÅ]RL\b": "SÀRL"}
+
+# Legal forms that close a company name (CH, DE, AT, FR, IT, LU, PT, ES, UK, US, NL, Nordics).
+LEGAL_FORMS = (
+    r"AG", r"GmbH", r"SA", r"S\.A\.", r"Sàrl", r"S\.à\s?r\.l\.", r"SARL", r"SAS", r"Sagl", r"S\.p\.A\.", r"SpA",
+    r"S\.r\.l\.", r"Srl", r"S\.n\.c\.", r"S\.a\.s\.", r"KG", r"OHG", r"e\.K\.", r"Lda\.?", r"Ltd\.?", r"Limited",
+    r"plc", r"Inc\.?", r"LLC", r"B\.V\.", r"BV", r"N\.V\.", r"NV", r"Oy", r"AB", r"A/S", r"ApS", r"S\.L\.", r"Kft\.",
+    r"s\.r\.o\.", r"EURL", r"Genossenschaft",
+)
+LEGAL_FORM_RE = re.compile(r"(?<!\w)(?:" + _alt(LEGAL_FORMS) + r")(?![\w])")
