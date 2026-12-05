@@ -8,6 +8,7 @@ positions where the standard requires a digit.
 
 from __future__ import annotations
 
+import difflib
 import re
 
 from invoice.checks import compact, iban_ok, reference_ok
@@ -57,6 +58,19 @@ def printed_ibans(text: str) -> list[str]:
             c = c[:n]
             out += [x for x in (c, ocr_iban(c)) if iban_ok(x)]
     return out
+
+
+def iban_printed(iban: str, text: str, similar: float) -> bool:
+    """Grounding: some string printed in the text that starts like an IBAN (an IBAN country code and two
+    digits; never "RF", the structured-reference prefix) is at least `similar` alike to the IBAN, spaces
+    ignored, OCR misreads tolerated."""
+    t = re.sub(r"\s", "", text).upper()
+    for m in re.finditer(r"([A-Z]{2})\d{2}", t):
+        if m.group(1) in IBAN_LENGTH:
+            w = t[m.start():m.start() + len(iban)]
+            if difflib.SequenceMatcher(None, iban, w).ratio() >= similar:
+                return True
+    return False
 
 
 # ------------------------------------------------------------------ Swiss UID

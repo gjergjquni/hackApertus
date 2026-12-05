@@ -27,7 +27,7 @@ from invoice.checks import clean_iban, compact, iban_ok, reference_ok
 from ..settings import Buyer
 from .amounts import ROUNDED_VAT, SAME_AMOUNT, SUMS_CLOSE, is_printed, parse_amount, printed_amounts, vat_of
 from .identifiers import (IBAN_LENGTH, UID_FRAGMENT_RE, UID_RE, digits_in_text, format_uid, is_subsequence,
-                          printed_ibans, printed_reference, printed_uids)
+                          iban_printed, printed_ibans, printed_reference, printed_uids)
 from .lexicon import CURRENCY_MARKS, LEGAL_FORM_MISREADS, NUMBER_RE, OTHER_NUMBER_RE, RATE_RE, SUBTOTAL_RE, TERM_RE, TOTAL_LINE_RE, VAT_ON_BASE_RE
 
 # Similarity thresholds (difflib ratio) for "the same word, read differently".
@@ -134,6 +134,16 @@ def printed_iban(d: Draft) -> None:
     if best and difflib.SequenceMatcher(None, best, iban).ratio() >= IBAN_SIMILAR:
         d.note(f"iban {iban} -> {best} (printed, check digits valid)")
         d.ex["payment"]["iban"] = best
+
+
+def iban_grounded(d: Draft) -> None:
+    """An IBAN printed nowhere (not in the text, not in the payment code) was made up (e.g. from the
+    reference's digits): null, so a missing IBAN stays visible as a finding."""
+    iban = d.ex["payment"]["iban"]
+    q_iban = compact(d.qr.get("iban") or "") if d.qr else ""
+    if iban and iban != q_iban and not iban_printed(iban, d.text, IBAN_SIMILAR):
+        d.note(f"iban {iban} is printed nowhere (not grounded) -> null")
+        d.ex["payment"]["iban"] = None
 
 
 def completed_uid(d: Draft) -> None:
@@ -443,7 +453,7 @@ def city_as_printed(d: Draft) -> None:
 RULES = (
     iban_from_qr, structured_reference, swiss_uid, currency_from_qr,       # identifiers vs QR payload
     vat_summary, subtotal_from_bases, skipped_vat_base,                    # VAT rows and net amount
-    date_under_label, date_order, printed_iban, due_from_term, house_number,
+    date_under_label, date_order, printed_iban, iban_grounded, due_from_term, house_number,
     labelled_subtotal, vat_column_slip, printed_total, total_not_the_subtotal,   # amounts as printed
     reconciled_vat, completed_uid, reference_in_text, number_after_label, glued_number_label,
     printed_currency, city_as_printed, legal_form,

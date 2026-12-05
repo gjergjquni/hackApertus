@@ -272,3 +272,16 @@ def test_city_cut_off_at_the_page_edge_does_not_vote():
     d = draft("2300 La Chaux-de-Fonds\nRue du Simplon 26 CH-2300 La Chaux-de-Fon\nRue du Simplon 26 CH-2300 La Chaux-de-Fon", ex)
     R.city_as_printed(d)
     assert d.ex["issuer"]["address"]["city"] == "La Chaux-de-Fonds"
+
+
+def test_iban_made_from_the_reference_is_not_grounded():
+    ex = blank()
+    ex["payment"]["iban"] = "CH47794360804607"
+    d = draft("Ref.-Nr.: RF34 7943 6080 4607", ex)
+    R.iban_grounded(d)
+    assert d.ex["payment"]["iban"] is None
+    ex = blank()
+    ex["payment"]["iban"] = "CH9300762011623852957"
+    d = draft("IBAN CH93 0076 2O11 6238 5295 7", ex)     # printed, one OCR misread
+    R.iban_grounded(d)
+    assert d.ex["payment"]["iban"] == "CH9300762011623852957"
