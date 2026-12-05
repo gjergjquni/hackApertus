@@ -289,6 +289,18 @@ def skipped_vat_base(d: Draft) -> None:
         d.note(f"subtotal {st} -> {d.ex['subtotal']} (skipped VAT base {gap} is printed)")
 
 
+def printed_subtotal(d: Draft) -> None:
+    """A subtotal printed nowhere is replaced by the sum of the VAT bases, if that sum is printed and
+    closes subtotal + VAT = total; otherwise it stays (no number is invented)."""
+    st, tot = d.ex.get("subtotal"), d.ex.get("total")
+    if st is None or tot is None or is_printed(st, d.text) or not d.rows or d.vat_total is None:
+        return
+    bases = round(sum(r["base"] for r in d.rows), 2)
+    if is_printed(bases, d.text) and abs(bases + d.vat_total - tot) <= SUMS_CLOSE:
+        d.note(f"subtotal {st} is printed nowhere -> {bases} (sum of VAT bases, printed; + VAT = total)")
+        d.ex["subtotal"] = bases
+
+
 def labelled_subtotal(d: Draft) -> None:
     """The subtotal is the amount printed next to a net-amount label, if exactly one distinct amount is
     (an amount equal to a VAT row's VAT is not a net amount)."""
@@ -511,6 +523,6 @@ RULES = (
     vat_summary, subtotal_from_bases, skipped_vat_base,                    # VAT rows and net amount
     date_under_label, date_order, printed_iban, the_printed_iban, iban_grounded, due_from_term, house_number,
     labelled_subtotal, vat_column_slip, printed_total, total_not_the_subtotal,   # amounts as printed
-    reconciled_vat, completed_uid, reference_in_text, number_has_a_digit, number_after_label, glued_number_label,
+    reconciled_vat, printed_subtotal, completed_uid, reference_in_text, number_has_a_digit, number_after_label, glued_number_label,
     printed_currency, zip_before_city, city_as_printed, legal_form, name_with_legal_form,
 )

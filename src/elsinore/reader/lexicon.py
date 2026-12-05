@@ -21,6 +21,8 @@ SUBTOTAL_LABELS = (
     r"netto\s?total", r"net\s+total",                                     # de/en
     r"totale?\s+(?:netto|escl)",                                          # it
     r"imponibile",                                                        # it (bare)
+    r"net\s+amount", r"amount\s+(?:excl|before)",                          # en
+    r"montant\s+(?:net|HT)", r"importo\s+netto",                          # fr/it
 )
 
 # Labels of the invoice's own number (not order, delivery note, customer or PO numbers).

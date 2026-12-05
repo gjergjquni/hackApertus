@@ -355,3 +355,12 @@ def test_net_total_is_not_a_total_line():
     assert not R.is_total_line("VAT % Taxable amount   Net total   35.234,00")
     assert R.is_total_line("Total 233,50 €")
     assert R.is_total_line("Totale fattura EUR 12'735.00")
+
+
+def test_subtotal_printed_nowhere_is_the_printed_sum_of_bases():
+    ex = blank()
+    ex.update(subtotal=178179.42, total=198017.58)
+    d = draft("Net amount   183'180.-\n8.1%   183'180.-   14'837.58\nTotal incl. VAT   198'017.58", ex)
+    d.rows = [{"rate_percent": 8.1, "base": 183180.0, "amount": 14837.58}]
+    R.printed_subtotal(d)
+    assert d.ex["subtotal"] == 183180.0
