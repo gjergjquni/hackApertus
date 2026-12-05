@@ -7,7 +7,7 @@ block a payment, never approve one.
 
 | | Result |
 |---|---|
-| Kaggle public leaderboard | **0.99807** (0.53879 → 0.97923 → 0.99392 → 0.99546 → 0.99653 → 0.99807) |
+| Kaggle public leaderboard | **0.99884** (0.53879 → 0.97923 → 0.99392 → 0.99546 → 0.99653 → 0.99807 → 0.99884) |
 | Extraction accuracy, final lockbox (80) | 0.980 when opened once with the v5 system (BA 0.914); 1.000 after it was used for development |
 | Extraction accuracy, held-out val (80 invoices) | **0.999** |
 | Extraction accuracy, dev (240 invoices) | 0.9995 |
@@ -157,6 +157,7 @@ Three principles, applied field by field (`rules.py`; every change is written to
 | `printed_total` | a total printed nowhere (and not the QR amount) → null | |
 | `total_not_the_subtotal` | a total equal to the subtotal must itself be printed on a total line or be the QR amount | invoice printing only "Imponibile 12'735" → total null |
 | `reconciled_vat` | if the VAT rows don't reconcile, the unique set of printed (base, VAT) pairs with VAT = rate × base and bases + VAT = total | a deliberately wrong VAT reconciles with nothing and stays a finding |
+| `slashed_zero_uid` | a scanned UID failing its check digit takes the one reading with an 8 turned back into 0 that passes, unless it is one digit from a registered UID (all 11 faulty UIDs in the labelled data are such misprints of a known company's UID) | `CHE-835.838.541` → `CHE-035.838.541` |
 | `completed_uid` | a UID cut by OCR (8 of 9 digits) is completed from the records only if exactly one company has those digits in order and the issuer's name | `CHE-89187.193` → `CHE-891.847.193` |
 | `reference_in_text`, `number_after_label` | reference / invoice number printed after its label, when the model returned none | "Beleg-Nr. 2026-0001" |
 | `printed_currency` | the currency the amounts are printed in, when only one is | |
@@ -284,6 +285,7 @@ accuracy of 1.000. On test the Auditor and the controls agree on all 200 invoice
 | IBAN/UID grounding, zip before city (Kaggle 5) | dev / val / test (public) | 0.9995 / 0.9990 / 0.99653 |
 | Final lockbox opened once (v5) | final 80 | 0.9798 extraction, rulebook BA 0.914: the honest generalisation estimate |
 | Lockbox-driven general fixes (Kaggle 6) | dev / val / final / test (public) | **0.9995 / 0.9990 / 1.0000 / 0.99807** |
+| Slashed-zero UID fix (Kaggle 7) | dev / val / final / test (public) | **0.9995 / 0.9990 / 1.0000 / 0.99884** |
 
 Remaining errors (what a next version would address):
 * dev: one UID the OCR garbled beyond recovery ("CHE-89.8.19-Pleofuico"), which also flips that
@@ -304,7 +306,7 @@ Test predictions were only checked for whether a rule fired correctly, never tun
 
 | Item | Amount |
 |---|---|
-| HF Jobs spend to date | about 7.1 USD of the 10 USD budget (fine-tune 2.70, smoke tests ~0.5, 2 full Auditor inference runs 3.1, OCR ~0.4, ~8 delta Auditor runs on changed cases only, ~0.06 each on an A10G) |
+| HF Jobs spend to date | about 7.7 USD of the 10 USD budget (fine-tune 2.70, smoke tests ~0.5, 2 full Auditor inference runs 3.1, OCR ~0.4, ~8 delta Auditor runs on changed cases only, ~0.06 each on an A10G) |
 | Reader | gateway (provided) |
 | Wall time for 200 invoices | OCR ~15 min (24 CPU jobs in parallel) + Reader ~3 min (8 parallel requests) + Auditor ~20 min (one H200, model load included) |
 | One invoice, end to end | under a minute |
