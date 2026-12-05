@@ -317,3 +317,13 @@ def test_name_completed_with_its_printed_legal_form():
     d = draft("Telecom Bianchi\nTelecom Bianchi S.p.A.   Tel. +39 02 97728094", ex)
     R.name_with_legal_form(d)
     assert d.ex["issuer"]["name"] == "Telecom Bianchi S.p.A."
+
+
+def test_two_line_labels_with_values_to_their_right():
+    from elsinore.reader.geometry import dates_under_labels
+    page = {"source": "ocr", "lines": [
+        ["DATA", 0.99, [1353, 1297, 1490, 1349]], ["11 maggio 2025", 0.99, [1801, 1330, 2145, 1395]],
+        ["EMISSIONE", 0.99, [1355, 1365, 1634, 1419]], ["DATA DI", 0.99, [1355, 1446, 1561, 1497]],
+        ["10 giugno 2025", 0.99, [1798, 1478, 2132, 1545]], ["SCADENZA", 0.99, [1352, 1515, 1619, 1569]],
+    ]}
+    assert dates_under_labels({"pages": [page]}) == {"issued_on": "2025-05-11", "due_on": "2025-06-10"}

@@ -70,22 +70,49 @@ def _overlap(a, b) -> float:
     return inter / max(1, min(a[2] - a[0], b[2] - b[0]))
 
 
-def dates_under_labels(doc: dict) -> dict[str, str]:
+def _union(a, b):
+    return [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+
+
+def _label_boxes(boxes, labels):
+    """Boxes that are a label, alone or with the box right under it ("DATA DI" / "SCADENZA"):
+    (box of the label, box of its last line)."""
+    for t, b in boxes:
+        if _is_label(t, labels):
+            yield b, b
+        h = b[3] - b[1]
+        for t2, b2 in boxes:
+            if b2 is not b and 0 <= b2[1] - b[3] + 0.3 * h <= 0.8 * h and _overlap(b, b2) >= 0.5 \
+                    and _is_label(t + " " + t2, labels):
+                yield _union(b, b2), b2
+
+
+def _value_of(label, last, boxes) -> str | None:
+    """The bare date printed right under the label (a header table) or, failing that, to its right with
+    its middle within the label's height (a key-value block; a two-line label's value sits between
+    the lines)."""
+    h = last[3] - last[1]
+    below = [(b[1], t) for t, b in boxes
+             if (b[1] + b[3]) / 2 > (label[1] + label[3]) / 2 + 0.5 * h and b[1] - label[3] <= MAX_GAP * h
+             and _overlap(label, b) >= MIN_OVERLAP]
+    d = bare_date(min(below)[1]) if below else None
+    if d:
+        return d
+    right = [(b[0], t) for t, b in boxes
+             if b[0] >= label[2] - 0.2 * h and label[1] <= (b[1] + b[3]) / 2 <= label[3]]
+    return bare_date(min(right)[1]) if right else None
+
+
+def dates_under_labels(doc: dict, labels_by_field: dict | None = None) -> dict[str, str]:
     """{"issued_on": ..., "due_on": ...} for each field whose label boxes have exactly one distinct date
-    printed right under them; fields without such a label are absent."""
-    found: dict[str, set] = {f: set() for f in _LABELS}
+    printed beside or right under them; fields without such a label are absent."""
+    labels_by_field = labels_by_field or _LABELS
+    found: dict[str, set] = {f: set() for f in labels_by_field}
     for page in doc["pages"]:
         boxes = [(t, b) for t, _s, b, *_ in page.get("lines") or []] if page["source"] != "text_layer" else []
-        for field, labels in _LABELS.items():
-            for t, lb in boxes:
-                if not _is_label(t, labels):
-                    continue
-                h = lb[3] - lb[1]
-                below = [(b[1], t2) for t2, b in boxes
-                         if b is not lb and (b[1] + b[3]) / 2 > (lb[1] + lb[3]) / 2
-                         and b[1] - lb[3] <= MAX_GAP * h and _overlap(lb, b) >= MIN_OVERLAP]
-                if below:
-                    d = bare_date(min(below)[1])
-                    if d:
-                        found[field].add(d)
+        for field, labels in labels_by_field.items():
+            for label, last in _label_boxes(boxes, labels):
+                d = _value_of(label, last, boxes)
+                if d:
+                    found[field].add(d)
     return {f: v.pop() for f, v in found.items() if len(v) == 1}

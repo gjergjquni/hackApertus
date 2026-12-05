@@ -92,12 +92,14 @@ MONTHS = {
 }
 
 # Labels of the issue date and the due date, as printed over a header-table column (accents stripped,
-# lower case). Bare "date"/"datum" are left out: they also head delivery and order dates.
+# lower case). A bare "Date"/"Datum"/"Data" cell counts too: as a whole cell (not "Date de prestation") it
+# headed the issue date on all 41 of the 400 labelled invoices where it held one.
 ISSUE_DATE_LABELS = (
     "rechnungsdatum", "fakturadatum", "ausstellungsdatum", "belegdatum",
     "date d'emission", "date demission", "date de facture", "date de facturation", "date facture",
     "data fattura", "data emissione", "data documento", "data di emissione",
     "invoice date", "issue date", "date of issue", "issued on",
+    "date", "datum", "data",
 )
 DUE_DATE_LABELS = (
     "fallig am", "faellig am", "falligkeit", "faelligkeit", "falligkeitsdatum", "zahlbar bis",
